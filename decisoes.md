@@ -717,3 +717,18 @@ assinantes, CAC R$ 118, CRM de R$ 40 mil/mês), como pedem o passo a passo v1 (0
   (b) tirar o número e só citar o incidente. Afeta também o slide 2 (hipótese de driver por
   segmento: GPS falho pesa nos Ativos ao ar livre) e o slide 6 (riscos). Decidir antes de
   fechar os slides 1, 2 e 6.
+- **Handoff da sessão de 08/12/2026 (Board Deck).** Feito: mock dos 6 slides em
+  `artefatos/board_deck_mock.html` (estrutura do passo a passo v1; lacunas tracejadas) e
+  slide 1 com números do ouro (B1–B2). Próximo passo combinado: **slide 2**. Achado a
+  transformar em etapa de ouro antes de entrar no deck (conta avulsa, ainda não reproduzível):
+  na campanha de 10/08, os **Parados** (L, 31/07) saem *mais* quando contatados — 36,5%
+  (151/414) contra 9,1% no controle (13/143), Fisher p ≈ 4e-11, nas três ofertas. Candidatos
+  a "não acordar" e inverte a prioridade do Artefato 1 (Parados eram "ação imediata"). Nos
+  Ativos, desafio e cupom baixam a saída 3–4 p.p.; Veteranos inconclusivo. Fazer
+  `notebooks/campanha_segmentos_ouro.py` → `3.ouro/campanha_segmentos.csv` +
+  `artefatos/09_campanha_segmentos.html` (efeito por segmento × oferta, com IC), registrar
+  decisões e estender H4 a todos os segmentos (alimenta a taxa de reversão do slide 5).
+  Pendente com o Pedro: o conteúdo da devolutiva do Artefato 1 (08/12), para o "antes e
+  depois" do slide 2. `notebooks/modelo_arvore_ouro.py` e `artefatos/08_modelo_arvore.html`
+  seguem fora do git: sobrepõem o `08_validacao_arvore` do Marcos e usam LTV de R$ 287
+  (case v2), o que fere B1; decidir se aproveita algo ou descarta.
