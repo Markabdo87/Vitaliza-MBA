@@ -706,3 +706,14 @@ assinantes, CAC R$ 118, CRM de R$ 40 mil/mês), como pedem o passo a passo v1 (0
 - H5: o aceite real do cupom decide se o corte do mensal deve ser baixo (recall) ou alto (precisão).
   Medir no próximo teste (uso do cupom, não só clique).
 - Comparar com o modelo da Tecnologia em 26/11: recall na folha de maior risco e AUC acima de 0,64.
+
+### Board Deck (Artefato 2)
+
+- **Slide 1, chamados do incidente de GPS (mai–jun/2026): contar ou tirar o número?** Em
+  aberto (08/12/2026). O "por que agora" cita o incidente com uma lacuna `[n] tickets`. O número
+  não sai limpo do ouro: `categoria_atendente` diverge do texto em 33,6% (S9), então contar por
+  categoria (693 `tecnico` em mai–jun) não mede GPS. Opções: (a) contar pelo `texto_cliente`
+  (regra de texto ou extração com IA, que vira decisão S/B nova e talvez tabela de ouro);
+  (b) tirar o número e só citar o incidente. Afeta também o slide 2 (hipótese de driver por
+  segmento: GPS falho pesa nos Ativos ao ar livre) e o slide 6 (riscos). Decidir antes de
+  fechar os slides 1, 2 e 6.
