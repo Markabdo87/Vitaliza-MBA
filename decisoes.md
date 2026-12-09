@@ -732,3 +732,18 @@ assinantes, CAC R$ 118, CRM de R$ 40 mil/mês), como pedem o passo a passo v1 (0
   depois" do slide 2. `notebooks/modelo_arvore_ouro.py` e `artefatos/08_modelo_arvore.html`
   seguem fora do git: sobrepõem o `08_validacao_arvore` do Marcos e usam LTV de R$ 287
   (case v2), o que fere B1; decidir se aproveita algo ou descarta.
+- **Handoff da sessão de 09/12/2026 (material do curso e devolutiva).** A devolutiva do
+  Artefato 1 chegou: correção do G07 por critério (seis "atende", cinco "atende
+  parcialmente"), nota demonstrativa 7,00 e um "Para ajustar" por seção. Resolve a pendência
+  com o Pedro. O texto completo está guardado fora do git, em
+  `../material-do-curso/devolutivas/`, com os slides das Aulas 2, 4, 7 e 8: o item 1.1 da
+  correção pede tirar do repositório público a base bruta e os PDFs do curso, então nada
+  disso é versionado. Decidido em 09/12 manter o que já está em `documentos/` e em
+  `dados/1.bronze/` por enquanto; se o grupo fechar a remoção, tirar do git e ignorar.
+  O comentário do professor na devolutiva do Artefato 2 confirma a base: "usem somente o case
+  v1", e o ROI é requisito da entrega final, não da parcial — as duas coisas batem com B1.
+  Ajustes da correção que atingem o deck: (a) um só jogo de nomes para os segmentos, porque
+  "Parados" hoje são 560 numa segmentação e 2.766 na outra; (b) personas descritas pelo que
+  ficou fora do modelo (aquisição, relógio, idade, nível do cadastro), não só pelas quatro
+  variáveis do k-means; (c) recomendação assumida pelo grupo no fim do deck, sem "proposto,
+  falta o grupo"; (d) corrigir a G1, que registra 5,68%/6,67% e a tabela dá 5,62%/6,62%.
