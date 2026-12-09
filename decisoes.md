@@ -12,7 +12,7 @@ Como funciona:
   mudam juntos, no mesmo commit.
 - IDs: prefixo da seção + número, nunca reaproveitado. Em uso: `U` usuários · `A` assinaturas ·
   `E` eventos de assinatura · `P` pagamentos · `M` uso mensal · `T` atividades · `Z` amizades · `C` campanha ago/26 · `O` onboarding ·
-  `F` feed · `Q` pesquisa de saída · `S` tickets de suporte · `G` churn mensal (ouro) · `K` quem saiu em jul–set/26 (ouro) · `W` por que saem (ouro) · `L` segmentação (ouro) · `N` segmentos k-means de nove variáveis (ouro) · `R` recusas de cobrança (ouro) · `X` conciliação dos segmentos (ouro) · `H` validação com árvore de decisão (ouro).
+  `F` feed · `Q` pesquisa de saída · `S` tickets de suporte · `G` churn mensal (ouro) · `K` quem saiu em jul–set/26 (ouro) · `W` por que saem (ouro) · `L` segmentação (ouro) · `N` segmentos k-means de nove variáveis (ouro) · `R` recusas de cobrança (ouro) · `X` conciliação dos segmentos (ouro) · `H` validação com árvore de decisão (ouro) · `B` Board Deck (Artefato 2).
 - Decisão revista não se apaga: risque a antiga e aponte para a nova.
 - "Em aberto", no fim, é a lista de pendências: toda sessão que termina com algo pela
   metade deixa uma linha lá.
@@ -29,6 +29,7 @@ Passo a passo em `.claude/skills/registrar-decisao/SKILL.md`.
 | Preço do anual | R$ 299,90; R$ 239,90 no 1º ano com cupom de influenciador | enunciado, seção 03 |
 | Taxa por cobrança | 15% App Store e Google Play · 3,5% cartão · 0,99% Pix Automático | enunciado, seção 03 |
 | Arredondamento | comercial (meio para cima), por linha: 39,90 na loja deixa R$ 33,92 | enunciado, seção 03 |
+| Números das entregas | sempre do nosso ouro; os do enunciado, dos slides e das aulas são referência para conferir, não para copiar | decisão do grupo (B1) |
 
 ## Visão geral da prata
 
@@ -486,6 +487,17 @@ treino ao ar livre: 29,8% de decisão de sair no teste e 33,3% no grupo controle
 contra 15,4% na persona. Com o desafio (falso positivo quase sem custo) e com o cupom aceito só por
 quem clica, o maior valor está em contatar quase toda a persona (recall alto); com o cupom usado por
 todos, o único corte com valor positivo é o mais alto (0,69, precisão 30%).
+
+## Board Deck (Artefato 2) (`3.ouro/*` → `artefatos/board_deck_mock.html`)
+
+Deck de 6 slides para o Conselho (entrega 18/12/2026). Base financeira: **case v1** (14.753
+assinantes, CAC R$ 118, CRM de R$ 40 mil/mês), como pedem o passo a passo v1 (02/12) e a Aula 9
+(08/12); o `.docx` "RETIFICADO" traz números do case v2 e não é usado.
+
+| # | Problema | Decisão | Motivo | Efeito na contagem |
+|---|---|---|---|---|
+| B1 | Número do deck diferente do número do enunciado ou da aula | **Usar o nosso** (ouro), com a fonte no rodapé; o da aula vira nota de conferência quando divergir | Os números dependem da limpeza; o passo a passo exige que todo número tenha origem e que o deck mostre trabalho próprio | — |
+| B2 | Perdas por mês no slide 1 | **Média de `perdas`** do recorte total do `churn_mensal.csv`, jan–set/2026, e não 6,6% × 14.753 (conta da aula) | Média medida, não aproximação (B1) | 924/mês em 2026 (630/mês em 2025, +47%), contra ≈ 970 da aula; × CAC R$ 118 ≈ R$ 109 mil/mês, R$ 1,31 mi/ano |
 
 ## Em aberto
 

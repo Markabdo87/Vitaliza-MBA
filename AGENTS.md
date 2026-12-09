@@ -265,6 +265,8 @@ de referência e cruzamentos de uma vez; rode depois de mexer em qualquer notebo
 
 ## Regras de trabalho
 
+- Números das entregas saem sempre dos nossos dados (ouro). Os do enunciado, dos slides e das
+  aulas são referência para conferir: podem variar um pouco conforme a limpeza (B1).
 - Mostre a regra junto com o número: a mesma conta dá resultados diferentes conforme o
   arquivo e a regra (o próprio enunciado avisa). Diga qual arquivo, filtro e corte usou.
 - Não use informação posterior ao corte (30/09/2026) em variáveis de modelo.

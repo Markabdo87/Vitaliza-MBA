@@ -87,22 +87,22 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
 <!-- 1. DIAGNÓSTICO -->
 <section class="slide">
   <div class="topo"><span class="pergunta">1 · O que está acontecendo e por que agir agora?</span><span class="num">01</span></div>
-  <h1>O churn subiu de 5,6% para 6,6% ao mês, e 2 em cada 3 saídas acontecem onde a Vitaliza não vê o motivo</h1>
+  <h1>A Vitaliza perde 924 assinantes por mês, 47% mais que em 2025, e 2 em cada 3 saem sem dizer por quê</h1>
   <div class="corpo c3" style="grid-template-rows:auto 1fr">
-    <div class="card"><span class="rot">Churn mensal</span><span class="kpi">6,6%</span><span>jan–set/2026, contra 5,6% em 2025</span><span class="nota">case v1 · reproduzido em <code>churn_mensal_ouro.py</code> (G1)</span></div>
-    <div class="card"><span class="rot">Assinaturas perdidas</span><span class="kpi roxo">≈ 970<span style="font-size:.4em">/mês</span></span><span>6,6% × 14.753 assinantes pagantes</span><span class="nota">conta do grupo · base case v1 (30/09/2026)</span></div>
-    <div class="card"><span class="rot">Custo de repor cada uma</span><span class="kpi roxo">R$ 118</span><span>≈ R$ 114 mil/mês só para repor a base</span><span class="nota">case v1 · 970 × R$ 118</span></div>
+    <div class="card"><span class="rot">Churn mensal</span><span class="kpi">6,6%</span><span>jan–set/2026, contra 5,6% em 2025</span><span class="nota">média mensal, recorte total · <code>churn_mensal_ouro.py</code> (G1)</span></div>
+    <div class="card"><span class="rot">Assinaturas perdidas</span><span class="kpi roxo">924<span style="font-size:.4em">/mês</span></span><span>contra 630/mês em 2025 (+47%)</span><span class="nota">média de perdas jan–set/26 · <code>churn_mensal_ouro.py</code> (B2); a aula estima ≈ 970</span></div>
+    <div class="card"><span class="rot">Custo de repor</span><span class="kpi roxo">R$ 1,3 mi<span style="font-size:.4em">/ano</span></span><span>924 × CAC de R$ 118 ≈ R$ 109 mil por mês</span><span class="nota">CAC 2026: case v1, seção 03 · conta do grupo</span></div>
     <div class="card borda" style="grid-column:1/3">
       <span class="rot">Por que agora</span>
       <ul class="l">
         <li>O churn subiu sem causa conhecida; o incidente de GPS de mai–jun/26 é candidato (<span class="gap">[n] tickets</span>, <code>tickets_suporte_prata.py</code>).</li>
-        <li>2.271 das 3.389 saídas de jun–set/26 foram pela loja: dois avisos, sem tela de cancelamento nem motivo.</li>
+        <li>2.271 das 3.389 saídas de jun–set/26 foram pela loja: dois avisos, sem tela de cancelamento nem motivo (<code>saidas_ouro.py</code>).</li>
         <li>O Strava disputa o mesmo corredor com personalização (Athlete Intelligence, compra do Runna).</li>
       </ul>
     </div>
     <div class="card escuro"><span class="rot">A pergunta deste deck</span><span style="font-family:var(--titulo);font-size:1.35em;line-height:1.2">Em quem agir, com qual mensagem e quanto isso rende, dentro de R$ 40 mil/mês?</span></div>
   </div>
-  <div class="rodape"><span>Fontes: enunciado do case v1 (seções 01 e 03); <b>churn_mensal_ouro.py</b></span><span>Base financeira única: case v1</span></div>
+  <div class="rodape"><span>Fontes: <b>churn_mensal_ouro.py</b> (recorte total, G1/B2), <b>saidas_ouro.py</b> (W2); CAC: case v1, seção 03</span><span>Base financeira única: case v1</span></div>
 </section>
 
 <!-- 2. QUEM CANCELA -->
