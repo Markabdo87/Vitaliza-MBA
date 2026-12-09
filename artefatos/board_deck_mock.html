@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Board Deck Vitaliza · Grupo 07 · MOCK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;700&family=Platypi:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Board Recommendation Deck — Artefato 2 (Negócios), Módulo 2.
+   MOCK de estrutura: o que está entre colchetes é lacuna a preencher com número do
+   notebook indicado. Base financeira: case v1 (14.753 assinantes, 6,6%, CAC R$ 118).
+   Navegação: ← → ou espaço; "p" imprime (um slide por página). */
+:root{
+  --roxo:#2e2640; --coral:#ff4545; --verde:#066d73; --verde-claro:#d8ecec;
+  --cinza-escuro:#b2b6bf; --cinza-medio:#caced6; --cinza-claro:#e6eaeb; --branco:#fff;
+  --titulo:'Platypi',Georgia,serif; --texto:'Manrope',Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#1b1626;font-family:var(--texto);color:var(--roxo)}
+.deck{height:100%;display:flex;align-items:center;justify-content:center}
+.slide{
+  width:min(100vw,177.78vh);height:min(56.25vw,100vh);
+  background:var(--branco);position:relative;display:none;flex-direction:column;
+  padding:3.2% 4.5% 2.6%;overflow:hidden;font-size:min(1.25vw,2.22vh);
+}
+.slide.ativo{display:flex}
+.slide::before{content:"";position:absolute;left:0;top:0;bottom:0;width:.55%;background:var(--coral)}
+.topo{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:1.2em}
+.pergunta{font-size:.85em;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--verde)}
+.num{font-family:var(--titulo);font-size:.95em;color:var(--cinza-escuro)}
+h1{font-family:var(--titulo);font-weight:700;font-size:2.35em;line-height:1.12;max-width:88%;margin-bottom:.9em}
+h1 .gap{font-family:var(--texto);font-weight:600}
+.corpo{flex:1;display:grid;gap:1.2em;min-height:0}
+.rodape{display:flex;justify-content:space-between;font-size:.72em;color:#6b6f78;border-top:1px solid var(--cinza-claro);padding-top:.6em;margin-top:1em}
+.rodape b{color:var(--roxo)}
+.gap{background:#fff3f3;border:1px dashed var(--coral);color:#c02f2f;border-radius:4px;padding:0 .3em;font-weight:600;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+h1 .gap{font-size:.62em;vertical-align:.15em}
+.corpo>*{min-width:0}
+.nota{font-size:.78em;color:#6b6f78}
+.card{background:var(--cinza-claro);border-radius:10px;padding:1em 1.1em;display:flex;flex-direction:column;gap:.45em}
+.card.escuro{background:var(--roxo);color:var(--branco)}
+.card.verde{background:var(--verde-claro)}
+.card.borda{background:var(--branco);border:1.5px solid var(--cinza-medio)}
+.rot{font-size:.72em;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--verde)}
+.escuro .rot{color:#ff9a9a}
+.kpi{font-family:var(--titulo);font-size:3em;line-height:1;color:var(--coral)}
+.kpi.roxo{color:var(--roxo)}
+.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+table{width:100%;border-collapse:collapse;font-size:.9em}
+th{text-align:left;font-size:.75em;letter-spacing:.06em;text-transform:uppercase;color:var(--verde);padding:.45em .5em;border-bottom:2px solid var(--roxo)}
+td{padding:.5em;border-bottom:1px solid var(--cinza-claro);vertical-align:top}
+td:first-child{font-weight:700}
+.tag{display:inline-block;font-size:.7em;font-weight:700;padding:.15em .5em;border-radius:99px;background:var(--roxo);color:#fff}
+.tag.coral{background:var(--coral)}.tag.verde{background:var(--verde)}.tag.cinza{background:var(--cinza-escuro)}
+ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
+.timeline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8em;position:relative}
+.marco{border-top:4px solid var(--coral);padding-top:.5em}
+.marco .s{font-family:var(--titulo);font-size:1.3em}
+.capa{background:var(--roxo);color:var(--branco)}
+.capa::before{background:var(--coral)}
+.capa h1{color:#fff;font-size:3em;margin-top:auto}
+.capa .rodape{border-color:#4a4160;color:#b9b2cc}
+.capa .rodape b{color:#fff}
+.faixa-mock{position:fixed;top:.6em;right:.8em;z-index:9;background:var(--coral);color:#fff;font:700 12px var(--texto);padding:.35em .8em;border-radius:99px;letter-spacing:.06em}
+.nav{position:fixed;bottom:.6em;left:50%;transform:translateX(-50%);color:#b9b2cc;font:12px var(--texto)}
+@media print{
+  @page{size:16in 9in;margin:0}
+  html,body{background:#fff}.faixa-mock,.nav{display:none}
+  .deck{display:block}.slide{display:flex!important;width:16in;height:9in;font-size:20px;page-break-after:always}
+}
+</style>
+</head>
+<body>
+<div class="faixa-mock">MOCK · estrutura, não números finais</div>
+<main class="deck">
+
+<!-- CAPA -->
+<section class="slide capa ativo">
+  <div class="topo"><span class="pergunta" style="color:#ff9a9a">Conselho de Administração · Vitaliza</span><span class="num">dez/2026</span></div>
+  <h1>Plano de Inteligência de Retenção<br>nov–dez/2026</h1>
+  <p style="font-size:1.25em;max-width:70%;color:#d9d4e6">Em quem agir, com qual mensagem e quanto isso rende, dentro dos R$ 40 mil por mês de CRM.</p>
+  <div class="rodape" style="margin-top:auto"><span><b>Camila Ferraz</b> · VP de Crescimento e Retenção</span><span>Grupo 07 · MBA Inteli · Módulo 2</span></div>
+</section>
+
+<!-- 1. DIAGNÓSTICO -->
+<section class="slide">
+  <div class="topo"><span class="pergunta">1 · O que está acontecendo e por que agir agora?</span><span class="num">01</span></div>
+  <h1>O churn subiu de 5,6% para 6,6% ao mês, e 2 em cada 3 saídas acontecem onde a Vitaliza não vê o motivo</h1>
+  <div class="corpo c3" style="grid-template-rows:auto 1fr">
+    <div class="card"><span class="rot">Churn mensal</span><span class="kpi">6,6%</span><span>jan–set/2026, contra 5,6% em 2025</span><span class="nota">case v1 · reproduzido em <code>churn_mensal_ouro.py</code> (G1)</span></div>
+    <div class="card"><span class="rot">Assinaturas perdidas</span><span class="kpi roxo">≈ 970<span style="font-size:.4em">/mês</span></span><span>6,6% × 14.753 assinantes pagantes</span><span class="nota">conta do grupo · base case v1 (30/09/2026)</span></div>
+    <div class="card"><span class="rot">Custo de repor cada uma</span><span class="kpi roxo">R$ 118</span><span>≈ R$ 114 mil/mês só para repor a base</span><span class="nota">case v1 · 970 × R$ 118</span></div>
+    <div class="card borda" style="grid-column:1/3">
+      <span class="rot">Por que agora</span>
+      <ul class="l">
+        <li>O churn subiu sem causa conhecida; o incidente de GPS de mai–jun/26 é candidato (<span class="gap">[n] tickets</span>, <code>tickets_suporte_prata.py</code>).</li>
+        <li>2.271 das 3.389 saídas de jun–set/26 foram pela loja: dois avisos, sem tela de cancelamento nem motivo.</li>
+        <li>O Strava disputa o mesmo corredor com personalização (Athlete Intelligence, compra do Runna).</li>
+      </ul>
+    </div>
+    <div class="card escuro"><span class="rot">A pergunta deste deck</span><span style="font-family:var(--titulo);font-size:1.35em;line-height:1.2">Em quem agir, com qual mensagem e quanto isso rende, dentro de R$ 40 mil/mês?</span></div>
+  </div>
+  <div class="rodape"><span>Fontes: enunciado do case v1 (seções 01 e 03); <b>churn_mensal_ouro.py</b></span><span>Base financeira única: case v1</span></div>
+</section>
+
+<!-- 2. QUEM CANCELA -->
+<section class="slide">
+  <div class="topo"><span class="pergunta">2 · O que os dados dizem sobre quem cancela?</span><span class="num">02</span></div>
+  <h1><span class="gap">[conclusão]</span> Ex.: o risco está nos Parados, mas o dinheiro em risco está nos Ativos ao ar livre</h1>
+  <div class="corpo" style="grid-template-columns:minmax(0,3fr) minmax(0,1.25fr)">
+    <table>
+      <thead><tr><th>Segmento (comportamento)</th><th>Assinantes · % base</th><th>Saída 60 d</th><th>Valor</th><th>Valor × Risco</th></tr></thead>
+      <tbody>
+        <tr><td>Ativos ao ar livre</td><td><span class="gap">[n] · [%]</span></td><td><span class="gap">[%]</span></td><td><span class="gap">[plano / tempo de casa]</span></td><td><span class="tag coral">Agir já</span></td></tr>
+        <tr><td>Parados</td><td><span class="gap">[n] · [%]</span></td><td><span class="gap">[%]</span></td><td><span class="gap">[…]</span></td><td><span class="tag verde">Agir barato</span></td></tr>
+        <tr><td>Ativos em ambiente fechado</td><td><span class="gap">[n] · [%]</span></td><td><span class="gap">[%]</span></td><td><span class="gap">[…]</span></td><td><span class="tag cinza">Monitorar</span></td></tr>
+        <tr><td>Veteranos</td><td><span class="gap">[n] · [%]</span></td><td><span class="gap">[%]</span></td><td><span class="gap">[…]</span></td><td><span class="tag">Não acordar</span></td></tr>
+        <tr><td style="color:#6b6f78">Já desligou a renovação</td><td><span class="gap">[n]</span></td><td>—</td><td colspan="2" class="nota">fora do agrupamento (L2): já decidiu; vai para o Caminho A</td></tr>
+      </tbody>
+    </table>
+    <div style="display:flex;flex-direction:column;gap:1em">
+      <div class="card verde"><span class="rot">O que mudou desde o Artefato 1</span><span><span class="gap">[mudança 1]</span> após a autoavaliação de 24/11 e a devolutiva de 08/12, e por quê.</span><span class="nota">obrigatório · ex.: persona ≠ segmento; disparo pelo dado, não pelo nome</span></div>
+      <div class="card borda"><span class="rot">Não acordar</span><span><span class="gap">[grupo]</span> fica fora: <span class="gap">[evidência da campanha de ago/26: tratado × controle]</span></span></div>
+      <p class="nota">Idade e gênero descrevem; não disparam ação.</p>
+    </div>
+  </div>
+  <div class="rodape"><span>Fontes: <b>segmentos_ouro.py</b> (L1–L8, 31/07/26), <b>segmentos_plano_ouro.py</b> (X2), <b>campanha_ago26_prata.py</b></span><span>Números do arquivo, base de 14.753</span></div>
+</section>
+
+<!-- 3. AS DUAS APOSTAS -->
+<section class="slide">
+  <div class="topo"><span class="pergunta">3 · O que cada caminho entrega?</span><span class="num">03</span></div>
+  <h1>Agir no cancelamento é barato e certeiro, mas só enxerga 1 em cada 3 saídas</h1>
+  <div class="corpo">
+    <table>
+      <thead><tr><th style="width:16%"></th><th style="width:42%">A · Agir no cancelamento</th><th>B · Agir antes, com o score de 60 dias</th></tr></thead>
+      <tbody>
+        <tr><td>Como</td><td>Oferta na tela do site ou entre os dois avisos da loja</td><td>Modelo pontua a base; regra de contato decide quem recebe o quê</td></tr>
+        <tr><td>Alcance</td><td>Só os 30% do site: 1.118 das 3.389 saídas de jun–set/26</td><td>Toda a base pagante (14.753), antes da decisão</td></tr>
+        <tr><td>Impacto R$</td><td><span class="gap">[R$/mês · premissa de reversão]</span></td><td><span class="gap">[R$/mês · uplift × alcançados]</span></td></tr>
+        <tr><td>Risco</td><td>Na loja chega tarde e sem motivo; cliente já decidiu</td><td>Depende do modelo; gasta teto do CRM (1.500 WhatsApp, 300 CS) com quem ficaria; pode acordar o grupo "não acordar"</td></tr>
+        <tr><td>Strava</td><td>Reativo: não diferencia o produto</td><td>Personalização preditiva no mesmo terreno do Athlete Intelligence</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="rodape"><span>Fontes: enunciado do case v1 (saídas jun–set/26, tetos de CRM); <b>saidas_ouro.py</b> (W2–W4)</span><span>Este slide compara; o 4 decide.</span></div>
+</section>
+
+<!-- 4. A RECOMENDAÇÃO -->
+<section class="slide">
+  <div class="topo"><span class="pergunta">4 · O que vocês propõem?</span><span class="num">04</span></div>
+  <h1><span class="gap">[caminho]</span> Ex.: B nos Ativos ao ar livre com corte em <span class="gap">[score]</span>, A como rede para quem já desligou</h1>
+  <div class="corpo" style="grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto 1fr">
+    <div class="card escuro">
+      <span class="rot">Por quê, em três argumentos</span>
+      <ul class="l"><li><span class="gap">[argumento 1]</span></li><li><span class="gap">[argumento 2]</span></li><li><span class="gap">[melhor objeção do caminho descartado, respondida com número]</span></li></ul>
+    </div>
+    <div class="card verde">
+      <span class="rot">Threshold e preço do erro</span>
+      <span>Frase de 24/11: <span class="gap">"Para [X], [precisão/recall] pesa mais porque…"</span></span>
+      <span>Antes do César: <span class="gap">[corte]</span> → depois (26/11): <span class="gap">[corte]</span></span>
+      <span>Precisão <span class="gap">[%]</span> · Recall <span class="gap">[%]</span> · alcança <span class="gap">[n]</span>/mês</span>
+      <span class="nota">Quem fica de fora: risco aceito pelo Conselho, não erro do modelo. Fonte: <b>validacao_arvore_ouro.py</b> (H1–H6)</span>
+    </div>
+    <div class="card borda" style="grid-column:1/2">
+      <span class="rot">Três clientes reais</span>
+      <table style="font-size:.85em"><thead><tr><th>user_id</th><th>Segmento</th><th>Score</th><th>Corte</th><th>Ação</th></tr></thead>
+      <tbody>
+        <tr><td><span class="gap">[id]</span></td><td>Ar livre</td><td><span class="gap">[0,xx]</span></td><td>dentro</td><td>WhatsApp + desafio</td></tr>
+        <tr><td><span class="gap">[id]</span></td><td>Ar livre</td><td><span class="gap">[0,xx]</span></td><td>fora</td><td>push mensal</td></tr>
+        <tr><td><span class="gap">[id]</span></td><td>Veteranos</td><td><span class="gap">[0,xx]</span></td><td>—</td><td>não contatar</td></tr>
+      </tbody></table>
+    </div>
+    <div class="card borda">
+      <span class="rot">Marcos das 10 semanas</span>
+      <div class="timeline">
+        <div class="marco"><div class="s">Sem. 2</div><span class="gap">[score em produção + piloto]</span></div>
+        <div class="marco"><div class="s">Sem. 6</div><span class="gap">[1ª leitura de uplift × controle]</span></div>
+        <div class="marco"><div class="s">Sem. 10</div><span class="gap">[escala ou corte]</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="rodape"><span>Fontes: <b>validacao_arvore_ouro.py</b>, scores em 30/09/26; aula do Prof. César (26/11)</span><span>Threshold provisório até a calibração final</span></div>
+</section>
+
+<!-- 5. PLANO E MÉTRICAS -->
+<section class="slide">
+  <div class="topo"><span class="pergunta">5 · Quanto custa, quanto volta e como acompanhamos?</span><span class="num">05</span></div>
+  <h1><span class="gap">[conclusão]</span> Ex.: R$ [x] mil/mês, dentro do teto de CRM, preservam R$ [y] mil no cenário realista</h1>
+  <div class="corpo" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:auto 1fr">
+    <table style="grid-column:1/3;font-size:.82em">
+      <thead><tr><th>Segmento</th><th>Gatilho</th><th>Degrau e canal</th><th>Oferta (case)</th><th>Custo/contato</th><th>Métrica</th></tr></thead>
+      <tbody>
+        <tr><td>Ativos ao ar livre</td><td>score ≥ <span class="gap">[corte]</span></td><td>mid · WhatsApp (GenAI)</td><td><span class="gap">[desafio / 30% × 3 meses]</span></td><td>R$ 0,40 + oferta</td><td>saída 60 d × controle</td></tr>
+        <tr><td>Parados</td><td><span class="gap">[sinal]</span></td><td>low · push / e-mail</td><td>plano personalizado</td><td>≈ R$ 0,01</td><td>volta a treinar</td></tr>
+        <tr><td>Já desligou (A)</td><td>renovação desligada</td><td>high · CS (≤ 300/mês)</td><td><span class="gap">[pausa 60 d / 1 mês grátis]</span></td><td>R$ 18,00</td><td>religação</td></tr>
+        <tr><td>Não acordar</td><td><span class="gap">[regra]</span></td><td>nenhum contato</td><td>—</td><td>R$ 0</td><td>churn estável</td></tr>
+      </tbody>
+    </table>
+    <div class="card borda">
+      <span class="rot">ROI · premissas escritas</span>
+      <table style="font-size:.82em"><thead><tr><th></th><th>Pessimista</th><th>Realista</th><th>Otimista</th></tr></thead>
+      <tbody>
+        <tr><td>Uplift (premissa)</td><td><span class="gap">[pp]</span></td><td><span class="gap">[pp]</span></td><td><span class="gap">[pp]</span></td></tr>
+        <tr><td>Cancelamentos evitados</td><td><span class="gap">[n]</span></td><td><span class="gap">[n]</span></td><td><span class="gap">[n]</span></td></tr>
+        <tr><td>Margem preservada</td><td><span class="gap">[R$]</span></td><td><span class="gap">[R$]</span></td><td><span class="gap">[R$]</span></td></tr>
+        <tr><td>Custo (canal + oferta + IA)</td><td colspan="3"><span class="gap">[R$ ≤ 40 mil]</span> · tokens: <span class="gap">[R$]</span></td></tr>
+        <tr><td>ROI · payback</td><td><span class="gap">[x]</span></td><td><span class="gap">[x]</span></td><td><span class="gap">[x]</span></td></tr>
+      </tbody></table>
+      <span class="nota">Margem mensal: R$ 33,92 (loja) − R$ 4,20 = R$ 29,72; mix 70% loja / 30% site. Uplift ancorado na campanha de ago/26 (dado do grupo). Planilha com fórmulas no anexo.</span>
+    </div>
+    <div class="card verde">
+      <span class="rot">Briefing GenAI · app do grupo</span>
+      <span>Entra no prompt: segmento, score, <span class="gap">[variáveis]</span>. Tom Vitaliza; nunca promete resultado nem fala de saúde; só ofertas do case.</span>
+      <span class="gap" style="white-space:normal">[captura da mensagem gerada para o cliente 1]</span>
+      <span class="nota">KPIs: churn por segmento, retenção da campanha, uplift × controle, payback · reavaliação na semana <span class="gap">[6]</span></span>
+    </div>
+  </div>
+  <div class="rodape"><span>Fontes: case v1 seção 03 (custos, ofertas, tetos); <b>campanha_ago26_prata.py</b>; planilha de ROI (anexo)</span><span>Nenhuma conversão de 100%</span></div>
+</section>
+
+<!-- 6. RISCOS -->
+<section class="slide">
+  <div class="topo"><span class="pergunta">6 · O que pode dar errado e qual é o plano B?</span><span class="num">06</span></div>
+  <h1><span class="gap">[conclusão]</span> Ex.: o risco que mais ameaça o plano é o uplift ficar abaixo de [x] pp; o plano B corta a oferta, não o modelo</h1>
+  <div class="corpo c4">
+    <div class="card"><span class="tag coral" style="align-self:start">Uplift abaixo do previsto</span><span><b>Impacto:</b> <span class="gap">[R$]</span></span><span><b>Sinal:</b> uplift × controle na sem. 6</span><span><b>Plano B:</b> <span class="gap">[…]</span></span></div>
+    <div class="card"><span class="tag" style="align-self:start">Acordar o "não acordar"</span><span><b>Impacto:</b> <span class="gap">[R$]</span></span><span><b>Sinal:</b> churn do grupo contatado &gt; controle</span><span><b>Plano B:</b> excluir e suspender o degrau</span></div>
+    <div class="card"><span class="tag verde" style="align-self:start">Modelo envelhece</span><span><b>Impacto:</b> <span class="gap">[R$]</span></span><span><b>Sinal:</b> precisão no corte cai de <span class="gap">[%]</span></span><span><b>Plano B:</b> retreino mensal; volta ao Caminho A</span></div>
+    <div class="card"><span class="tag cinza" style="align-self:start">LGPD · dado de saúde</span><span><b>Impacto:</b> <span class="gap">[multa / reputação]</span></span><span><b>Sinal:</b> opt-out e reclamações</span><span><b>Plano B:</b> minimização no prompt; revisão humana (art. 11 e 20)</span></div>
+    <div class="card borda" style="grid-column:1/5"><span class="rot">Por que esses e não outros</span><span><span class="gap">[escolha do grupo: o que foi descartado e por quê]</span> · Se a premissa mais frágil falhar: <span class="gap">[o que acontece com a recomendação]</span></span></div>
+  </div>
+  <div class="rodape"><span>Fontes: Aula 9 (LGPD, Lei 13.709/2018); <b>validacao_arvore_ouro.py</b></span><span>Anexos: planilha de ROI · A. Diário de decisões · B. Registro de uso de IA</span></div>
+</section>
+
+</main>
+<div class="nav" id="nav"></div>
+<script>
+const s=[...document.querySelectorAll('.slide')];let i=0;const nav=document.getElementById('nav');
+function ir(n){s[i].classList.remove('ativo');i=Math.max(0,Math.min(s.length-1,n));s[i].classList.add('ativo');nav.textContent=`${i+1} / ${s.length} · ← →`;history.replaceState(null,'','#'+(i+1))}
+document.addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key))ir(i+1);if(['ArrowLeft','PageUp'].includes(e.key))ir(i-1);if(e.key==='p')print()});
+document.addEventListener('click',e=>{if(e.target.closest('a'))return;ir(e.clientX>innerWidth/2?i+1:i-1)});
+ir(parseInt(location.hash.slice(1)||1)-1);
+</script>
+</body>
+</html>
