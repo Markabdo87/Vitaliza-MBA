@@ -479,14 +479,18 @@ Notebook: `notebooks/validacao_arvore_ouro.py`. Grão: um corte de score da árv
 | H4 | Taxa de reversão | **Medir** na campanha de ago/26, mensais das personas Ativos: 1 − decisão no grupo da oferta ÷ no controle (10/08–30/09) | Premissa do ROI com dado do próprio grupo (passo a passo do Artefato 2) | desafio 42% · cupom 54% |
 | H5 | Custo do falso positivo | **Premissa do grupo**: contato = R$ 0,01 (e-mail, enunciado seção 03) + R$ 0,02 de IA (Claude Sonnet 5.5, ~800/200 tokens, câmbio R$ 5,50); cupom = R$ 35,91 (enunciado) para quem usa, em dois casos: aceite = clique (16%) e aceite total | O aceite real do cupom não está nos dados | — |
 | H6 | Cortes | **Arredondar** score e cortes em 2 casas e marcar os mais próximos de 0,40, 0,55 e 0,70 (opções da Aula 7) | Folhas com score quase igual viram o mesmo corte; o score balanceado não é probabilidade | cortes 0,38 · 0,54 · 0,69 |
+| H7 | Valor de um assinante retido (09/12/2026) | **CAC de R$ 118** (enunciado seção 03: custo de repor quem saiu), no lugar do LTV de R$ 287 do case v2 | O professor pede só o case v1 (B1), que não traz LTV; o CAC é o valor que o próprio enunciado dá para a perda de um assinante e o mesmo da B2. É piso: quem fica também paga as mensalidades seguintes | Precisão e recall iguais; valor líquido no teste cai (desafio, corte 0,06: R$ 16.194 → R$ 6.643); o cupom passa a perder para o desafio em todo corte e, com aceite total, fica negativo em todos (melhor: −R$ 1.776 no 0,69) |
 
 ### Resultado de referência
 
 Folha de maior risco: tempo de casa ≤ 234,5 dias, mais de 2,5 dias sem treino e mais de 6 km por
 treino ao ar livre: 29,8% de decisão de sair no teste e 33,3% no grupo controle da campanha (n = 90),
 contra 15,4% na persona. Com o desafio (falso positivo quase sem custo) e com o cupom aceito só por
-quem clica, o maior valor está em contatar quase toda a persona (recall alto); com o cupom usado por
-todos, o único corte com valor positivo é o mais alto (0,69, precisão 30%).
+quem clica, o maior valor está em contatar quase toda a persona (recall alto); ~~com o cupom usado por
+todos, o único corte com valor positivo é o mais alto (0,69, precisão 30%).~~ Com o valor do retido
+pelo CAC (H7): o desafio rende mais que o cupom em todo corte (melhor: contatar toda a persona,
+R$ 6.643 no teste); o cupom aceito só por quem clica rende no máximo R$ 3.637 (corte 0,38, 68% contatados,
+recall 84%); com o cupom usado por todos, nenhum corte paga a oferta.
 
 ## Board Deck (Artefato 2) (`3.ouro/*` → `artefatos/board_deck_mock.html`)
 

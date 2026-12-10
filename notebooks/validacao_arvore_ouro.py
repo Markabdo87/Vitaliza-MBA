@@ -5,7 +5,7 @@ em 60 dias? Em cada corte de score, quanto o modelo acerta (precisão), quanto e
 quanto vale contatar, conforme a oferta (desafio sem custo × cupom de 30%)? Serve para formular
 a hipótese de precisão × recall levada à Tecnologia; não é o modelo final.
 
-Regras (decisões H1–H6 no decisoes.md):
+Regras (decisões H1–H7 no decisoes.md):
   1. Base: persona L "Ativos ao ar livre" (segmentos.csv, 31/07/2026) com plano mensal.
      Rótulo: saiu_60d de segmentos.csv (decisão de sair entre 01/08 e 29/09, regra L2).
   2. Variáveis: só as medidas até 31/07, das duas tabelas de segmentação (VARS). Fica de fora
@@ -19,11 +19,13 @@ Regras (decisões H1–H6 no decisoes.md):
      de quantos contatados usam o desconto: dois casos, aceite = clique no grupo cupom (premissa:
      quem clica usa) e aceite total (todo contatado usa, pior caso).
   5. Valor líquido de um corte, no conjunto de teste:
-       verdadeiros positivos × LTV × reversão da oferta
+       verdadeiros positivos × valor do retido × reversão da oferta
        − contatados × custo de contato
        − (cupom) contatados × aceite × custo do cupom.
      Score e cortes arredondados em 2 casas: folhas com score quase igual viram o mesmo corte.
-  6. Constantes de negócio em PREMISSAS, cada uma com a fonte.
+  6. Constantes de negócio em PREMISSAS, cada uma com a fonte. Base financeira: só o case v1
+     (B1, H7). O enunciado não dá LTV; o valor de um assinante retido é o CAC de R$ 118, o que
+     custaria repor quem saiu (o mesmo valor da B2 no Board Deck).
 
 Uso: .venv/bin/python notebooks/validacao_arvore_ouro.py  (a partir da raiz do repo; depois de
 segmentos_ouro.py e segmentos_kmeans_ouro.py, que o laço de ouro roda antes por ordem alfabética)
@@ -45,7 +47,7 @@ REF = "2026-07-31"
 CAMPANHA_INI, CAMPANHA_FIM = pd.Timestamp("2026-08-10"), pd.Timestamp("2026-10-01")
 SEMENTE = 0
 PREMISSAS = {  # valor, fonte
-    "ltv": (287.0, "LTV médio do case v2"),
+    "retido": (118.0, "CAC de 2026, enunciado seção 03: custo de repor quem saiu (H7)"),
     "email": (0.01, "custo do e-mail, enunciado seção 03 (push: custo desprezível)"),
     "ia": (0.02, "IA por mensagem: ~800 tokens de entrada e 200 de saída no Claude Sonnet 5.5 "
                  "(US$ 2 e US$ 10 por milhão) com câmbio de R$ 5,50 (premissa do grupo)"),
@@ -106,7 +108,7 @@ for g in ["controle", "desafio", "cupom"]:
 reversao = {"desafio": 1 - taxa["desafio"] / taxa["controle"], "cupom": 1 - taxa["cupom"] / taxa["controle"]}
 aceite_cupom = c[c.grupo == "cupom"].clicou.mean()
 custo_contato = PREMISSAS["email"][0] + PREMISSAS["ia"][0]
-LTV, CUPOM = PREMISSAS["ltv"][0], PREMISSAS["cupom"][0]
+RETIDO, CUPOM = PREMISSAS["retido"][0], PREMISSAS["cupom"][0]
 
 # --- 3. árvore -------------------------------------------------------------------------------
 idx = np.arange(len(p))
@@ -130,9 +132,9 @@ for corte in sorted(set(s_te)):
         "corte": corte, "contatados": cont, "pct_contatados": 100 * cont / len(pred),
         "precisao": tp / cont if cont else np.nan, "recall": tp / (tp + fn),
         "vp": int(tp), "fp": int(fp), "fn": int(fn), "vn": int(tn),
-        "liquido_desafio": tp * LTV * reversao["desafio"] - cont * custo_contato,
-        "liquido_cupom_clique": tp * LTV * reversao["cupom"] - cont * custo_contato - cont * aceite_cupom * CUPOM,
-        "liquido_cupom_total": tp * LTV * reversao["cupom"] - cont * custo_contato - cont * CUPOM,
+        "liquido_desafio": tp * RETIDO * reversao["desafio"] - cont * custo_contato,
+        "liquido_cupom_clique": tp * RETIDO * reversao["cupom"] - cont * custo_contato - cont * aceite_cupom * CUPOM,
+        "liquido_cupom_total": tp * RETIDO * reversao["cupom"] - cont * custo_contato - cont * CUPOM,
     })
 tab = pd.DataFrame(linhas)
 tab["corte_ref"] = ""
@@ -185,7 +187,7 @@ pg = Pagina(
     "Na persona Ativos ao ar livre · mensal, quanto um modelo simples acerta e vê em cada corte, e "
     "quanto vale contatar conforme a oferta.",
     "fonte: `dados/3.ouro/validacao_arvore.csv`, gerada por `notebooks/validacao_arvore_ouro.py` "
-    "(decisões H1–H6)",
+    "(decisões H1–H7)",
 )
 pg.texto(f"""
 **Regra.** {br(len(p), 0)} assinantes mensais da persona Ativos ao ar livre em 31/07/2026; rótulo =
@@ -221,7 +223,7 @@ f.add_trace(go.Bar(x=[f"{c:.2f}" for c in tab.corte], y=tab.liquido_cupom_total,
 layout_padrao(f, "valor líquido no teste (R$)")
 f.update_layout(barmode="group")
 f.update_xaxes(title="corte de score", type="category")
-pg.figura(f, f"Valor líquido = acertos × LTV × reversão − custo dos contatos (e do cupom aceito), nos "
+pg.figura(f, f"Valor líquido = acertos × CAC (R$ 118) × reversão − custo dos contatos (e do cupom aceito), nos "
              f"{br(len(i_te), 0)} assinantes do teste.")
 def leitura(nome, m):
     return (f"**{nome}:** maior valor no corte {br(m.corte, 2)}, com {br(m.pct_contatados, 0)}% da persona "
@@ -265,8 +267,9 @@ controle da campanha (n = {len(top_ctrl)}), contra {br(100 * y.mean())}% na pers
 Tecnologia deve confirmar se separa esse perfil e com que recall.
 
 **Limites.** AUC modesta; scores não calibrados; teste de {br(len(i_te), 0)} assinantes, em que o valor
-líquido varia com a amostra; base v1 do repositório (refazer no arquivo do case v2); a reversão vem de
-uma campanha só (10/08–30/09/2026).
+líquido varia com a amostra; a reversão vem de uma campanha só (10/08–30/09/2026); o valor de um
+retido é o CAC (R$ 118, enunciado seção 03), pois o case v1 não dá LTV: é piso, já que quem fica
+também paga as próximas mensalidades.
 
 **Perguntas para a próxima etapa.** Qual oferta o grupo leva para o mensal (desafio ou cupom), já que
 ela muda o corte, e qual aceite do cupom é realista? O modelo da Tecnologia mantém o recall acima de 80% com até 70% da persona contatada?
