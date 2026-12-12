@@ -106,6 +106,7 @@ algumas afirmações exigem revisão humana quando os dados mudam; consulte `est
 | `dados/3.ouro/pagamentos_mensal.csv` | `notebooks/pagamentos_mensal_ouro.py` | volume de pagamentos por mês e meio, jul/24–set/26 |
 | `dados/3.ouro/variaveis.csv` | `notebooks/variaveis_ouro.py` | distribuição e transformação proposta das variáveis antes de agrupar · `artefatos/03b_variaveis.html` |
 | `dados/3.ouro/segmentos_personas.csv` | `notebooks/segmentos_personas_ouro.py` | personas em uso no Artefato 2 (Parados por regra + k-means) · `artefatos/09_personas.html` |
+| `dados/3.ouro/scores_floresta.csv` | `notebooks/treino_floresta_ouro.py` | risco de saída em 60 dias por assinante, random forest única · `artefatos/10_floresta.html` |
 | `dados/3.ouro/uplift_personas.csv` | `notebooks/uplift_personas_ouro.py` | efeito da campanha de ago/26 por persona, plano e oferta · `artefatos/11_campanha_personas.html` |
 | `dados/3.ouro/segmentos_kmeans.csv` | `notebooks/segmentos_kmeans_ouro.py` | 4 segmentos k-means da base paga (31/07 e 30/09/26) com saída em 60 dias · `artefatos/05_segmentos_kmeans.html` |
 | `dados/3.ouro/segmentos_plano.csv` | `notebooks/segmentos_plano_ouro.py` | personas L × plano; sinal de saída e término na mesma base · `artefatos/07_segmentos_por_plano.html` |

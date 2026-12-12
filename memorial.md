@@ -480,4 +480,46 @@ vê (recall) em cada corte, e quanto vale contatar conforme a oferta? Decisões 
 | D09.1 | Tempo de casa | log · raiz | raiz: maior silhueta, com estabilidade parecida. A diferença é pequena | **aplicado** (Y3) |
 | D09.2 | Número de personas | 4 (k = 3) · 5 (k = 4) | 5: k = 4 separa melhor que k = 3 e mantém os Veteranos | **aplicado** (Y3) |
 | D09.3 | Segunda segmentação | corrigir · aposentar | aposentar; a recusa vira lista por regra | **aplicado** (Y5) |
-| D09.4 | Prioridade | taxa · volume · resposta à campanha | decidir com a campanha por persona | **aberto** |
+| D09.4 | Prioridade | taxa · volume · resposta à campanha | resposta à campanha (etapa 11) | **proposto** |
+
+## Etapa 10 · Modelo de churn: uma random forest para a base (`artefatos/10_floresta.html`)
+
+**Pergunta.** Entre todos os pagantes, quem deixa de ser assinante em 60 dias?
+
+**Para onde vai.** App preditivo e escolha de quem contatar (semana 10).
+
+### Conceitos
+
+- **Gini e árvore.** A árvore testa cortes em cada variável e fica com o que mais reduz a mistura entre quem sai e quem fica.
+- **Por que muitas árvores.** Uma árvore funda decora o treino: AUC de 1,00 no treino e 0,76 no teste. A média de 300, cada uma
+  com uma amostra com reposição e 11 das 32 variáveis por pergunta, faz 0,93 no teste.
+- **De onde vem o acerto.** Estado da renovação, última cobrança, plano e dias até renovar já dão 0,90. Nos mensais com renovação
+  ligada a data não informa, e a AUC é 0,68 (0,64 em outro período).
+- **Precisão e recall.** Com corte de 0,50, 96 de cada 100 marcados saem, mas quase todos já tinham desligado. Na renovação ligada, o
+  corte de 0,10 acha 71% das saídas com 17% de precisão. Oferta barata aceita isso; cupom, nem sempre.
+
+### Pontos em debate
+
+| # | Ponto | Opções | Proposta | Status |
+|---|---|---|---|---|
+| D10.1 | Alvo | expirar · decidir sair | expirar, como nas aulas; no público mensal os dois quase se equivalem | **aplicado** (J2) |
+| D10.2 | Texto do objetivo no modelo | incluir · deixar fora | fora: o ganho (0,644 para 0,652 nos mensais) cabe no ruído. A escolha é instável | **aplicado** (J5) |
+
+## Etapa 11 · Campanha de agosto por persona (`artefatos/11_campanha_personas.html`)
+
+**Pergunta.** Em cada persona, o contato mudou a decisão de sair?
+
+**Para onde vai.** Prioridade, oferta e ROI do plano de intervenção (semana 10).
+
+### Conceitos
+
+- **Risco não é efeito.** O modelo diz quem tende a sair. Só a comparação com o controle sorteado diz em quem o contato ajuda.
+- **Intenção de tratar.** Conta todo sorteado, tenha aberto a mensagem ou não. Comparar só quem abriu quebraria o sorteio.
+- **Efeito contrário.** Entre os Parados, o contato aumentou a saída. É o grupo que não se deve acordar.
+
+### Pontos em debate
+
+| # | Ponto | Opções | Proposta | Status |
+|---|---|---|---|---|
+| D11.1 | Quem contatar | maior risco · quem responde | Regulares mensais; não contatar Parados | **proposto** |
+| D11.2 | Oferta | desafio · cupom | decidir pelo ROI: os intervalos se sobrepõem | **aberto** |

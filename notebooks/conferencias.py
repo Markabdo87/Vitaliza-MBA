@@ -167,5 +167,14 @@ if arq.exists():
 else:
     print("-      segmentos_personas.csv não gerado: rode notebooks/segmentos_personas_ouro.py")
 
+arq = OURO / "scores_floresta.csv"
+if arq.exists():
+    sf = pd.read_csv(arq)
+    confere("scores_floresta: saídas até 29/09 entre os ativos de 31/07", 1469,
+            int(sf[sf.data_ref == "2026-07-31"].expirou_60d.sum()))
+    confere("scores_floresta: pagantes ativos em 30/09", 14753, int((sf.data_ref == "2026-09-30").sum()))
+else:
+    print("-      scores_floresta.csv não gerado: rode notebooks/treino_floresta_ouro.py")
+
 print(f"\n{'Tudo certo.' if not falhas else f'{len(falhas)} conferência(s) falharam: {falhas}'}")
 sys.exit(1 if falhas else 0)

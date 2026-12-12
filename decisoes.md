@@ -12,7 +12,7 @@ Como funciona:
   mudam juntos, no mesmo commit.
 - IDs: prefixo da seção + número, nunca reaproveitado. Em uso: `U` usuários · `A` assinaturas ·
   `E` eventos de assinatura · `P` pagamentos · `M` uso mensal · `T` atividades · `Z` amizades · `C` campanha ago/26 · `O` onboarding ·
-  `F` feed · `Q` pesquisa de saída · `S` tickets de suporte · `G` churn mensal (ouro) · `K` quem saiu em jul–set/26 (ouro) · `W` por que saem (ouro) · `V` variáveis antes de agrupar (ouro) · `I` campanha de ago/26 por persona (ouro) · `D` Artefato 1 corrigido · `Y` personas em uso no Artefato 2 (ouro) · `L` segmentação (ouro) · `N` segmentos k-means de nove variáveis (ouro) · `R` recusas de cobrança (ouro) · `X` conciliação dos segmentos (ouro) · `H` validação com árvore de decisão (ouro) · `B` Board Deck (Artefato 2).
+  `F` feed · `Q` pesquisa de saída · `S` tickets de suporte · `G` churn mensal (ouro) · `K` quem saiu em jul–set/26 (ouro) · `W` por que saem (ouro) · `V` variáveis antes de agrupar (ouro) · `I` campanha de ago/26 por persona (ouro) · `D` Artefato 1 corrigido · `J` modelo de churn (ouro) · `Y` personas em uso no Artefato 2 (ouro) · `L` segmentação (ouro) · `N` segmentos k-means de nove variáveis (ouro) · `R` recusas de cobrança (ouro) · `X` conciliação dos segmentos (ouro) · `H` validação com árvore de decisão (ouro) · `B` Board Deck (Artefato 2).
 - Decisão revista não se apaga: risque a antiga e aponte para a nova.
 - "Em aberto", no fim, é a lista de pendências: toda sessão que termina com algo pela
   metade deixa uma linha lá.
@@ -394,6 +394,25 @@ Saída em 60 dias (L2): Parados 29,7% · Irregulares 17,2% · Regulares ao ar li
 fechado 10,3% · Veteranos 5,5%; média 12,9%. Rand ajustado com L: 0,66. Os Irregulares vêm de 1.562 Ativos ao
 ar livre e 519 Ativos em ambiente fechado de L.
 
+## Modelo de churn (ouro) (prata + `3.ouro/segmentos_personas.csv` → `3.ouro/scores_floresta.csv`)
+
+Notebooks: `notebooks/treino_floresta_ouro.py`, com `_base_modelo.py` (variáveis em qualquer data) e `_floresta.py` (algoritmo).
+Grão: assinante × data de referência, 28.785 linhas. Artefato: `artefatos/10_floresta.html`.
+
+| # | Problema | Decisão | Motivo | Efeito na contagem |
+|---|---|---|---|---|
+| J1 | Um modelo por persona ou um só | **Um modelo** para todos os pagantes ativos, inclusive quem já desligou a renovação; a persona entra como variável (Pedro, 12/12/2026) | Base das aulas 6 e 8; nas personas pequenas faltam saídas para treinar | 14.032 em 31/07 · 14.753 em 30/09 |
+| J2 | Alvo | **`expirou_60d`**: assinatura encerrada nos 60 dias após a data. `saiu_60d` (L2) fica como comparação | Alvo das aulas. Expirar segue a data de renovação; decidir sair é outra pergunta | 1.469 saídas (10,5%) até 29/09. Nos mensais de renovação ligada, o score ordena os dois alvos quase igual (AUC 0,66 e 0,64) |
+| J3 | Variáveis | **32**: 18 de comportamento, cobrança e cadastro, 5 do estado da renovação, 9 da persona. Fora: idade, sexo e o sorteio da campanha | Tudo conhecido na data de referência | nenhuma linha alterada |
+| J4 | Algoritmo | **Random forest escrita no repo**: 300 árvores sem limite de profundidade, bootstrap com reposição, folha mínima 20, 11 das 32 variáveis por pergunta, corte de menor Gini | Método das aulas 6 e 8 | a 0,003 de AUC do scikit-learn, correlação 0,998 |
+| J5 | Escolha da configuração | Validação cruzada 5 × 2 **só no treino**; entre as que têm persona, a de menos variáveis a até 1 erro padrão da melhor | Não escolher pelo teste. A persona soma só 0,002 de AUC; fica porque liga score e mensagem | AUC 0,925 (melhor: 0,926, com o texto do objetivo) |
+| J6 | Avaliação | **Teste** de 30% estratificado pela saída, por recorte, ao lado de uma regra fixa e de uma floresta só de calendário | Mostra quanto vem da data e quanto vem do comportamento | **0,925**, contra 0,898 só com calendário e 0,881 da regra fixa. Renovação ligada 0,83; **ligada mensal 0,68** |
+| J7 | Separação no tempo | Treinar em 31/05 (com padronização e centros de 31/05) e testar em 31/07 | Objetivo 4 do enunciado | 0,922 na base; **0,64 na ligada mensal** |
+| J8 | Cortes | 0,50, 0,25 e 0,10 **ilustrativos**; para lista de ação, ordenar dentro de `renovacao = ligada` | Um corte único marca quase só quem já desligou | com 0,50, ninguém da renovação ligada é marcado no teste |
+| J9 | Scores publicados | 31/07 = out-of-bag; 30/09 = previsão até 29/11/2026 | Nenhum score de 31/07 vem de árvore que viu o assinante | 14.032 + 14.753 linhas |
+| J10 | Importância das variáveis | Queda do Gini e queda da AUC por embaralhamento, por variável e por grupo | Treino, tempo de casa e persona se substituem | estado da renovação e calendário: 71% da queda do Gini |
+| J11 | `periodo_carencia` tem a data da recusa, mas só existe nas recusas que terminam em perda | **Não usar** no modelo; usar "última cobrança recusada" | Revela o desfecho: 1.321 de 1.321 recusas perdidas têm o evento, nenhuma das 1.881 recuperadas | 22 assinantes em carência em 31/07, todos saíram. Na campanha (I1), tirar os 15 nesse estado não muda nenhuma conclusão |
+
 ## Campanha de ago/26 por persona (ouro) (`3.ouro/segmentos_personas.csv` + prata → `3.ouro/uplift_personas.csv`)
 
 Notebook: `notebooks/uplift_personas_ouro.py`. Grão: quadro × persona × plano × oferta, 56 linhas. Artefato:
@@ -406,6 +425,7 @@ Notebook: `notebooks/uplift_personas_ouro.py`. Grão: quadro × persona × plano
 | I3 | Quem conta como contatado | **Todos** os sorteados para uma oferta, tenham aberto ou não | Comparar só quem abriu quebra o sorteio | 8.490 contatados · 2.897 no controle |
 | I4 | Muitas comparações | **Classificar**: firme (Bonferroni dentro do quadro), indício (só o intervalo de 95%) ou sem efeito claro | Com 56 comparações, algumas dariam diferença por acaso | firme em Parados e nos dois Regulares |
 | I5 | Nomes e base | **Usar** as personas Y, medidas antes do envio | Um só jogo de nomes | nenhuma linha alterada |
+| I6 | O contato ajuda mais quem tem risco alto? | **Medir** nos Regulares mensais, em três faixas iguais do score de 31/07 (J9) | Liga o modelo à escolha de quem contatar | −4,8, −7,0 e −7,7 p.p. do risco baixo ao alto; as três excluem o zero, mas a diferença entre elas não é conclusiva |
 
 ### Resultado de referência
 
@@ -740,8 +760,9 @@ assinantes, CAC R$ 118, CRM de R$ 40 mil/mês), como pedem o passo a passo v1 (0
 - GPS falho: entre os mensais ao ar livre, quem teve treino com GPS falho saiu **menos** em ago–set
   (11,8% × 16,6%), o contrário da etapa 02. Suspeita de seleção (quem teve a falha e saiu em julho
   não está na base de 31/07): testar no modelo com a base de 30/06.
-- Alvo do modelo da semana 10: decisão de sair (L2, desligar ou expirar) ou perda (G1, expirar)?
-  Muda o anual, que desliga meses antes de expirar.
+- ~~Alvo do modelo da semana 10: decisão de sair (L2, desligar ou expirar) ou perda (G1, expirar)?
+  Muda o anual, que desliga meses antes de expirar.~~ J2 usa a perda, como nas aulas. No público da ação (mensais), os dois quase se equivalem; no
+  anual, o score não serve para achar quem vai desligar.
 - `Já desligou` (2.250 em 30/09, 93% anuais): decidir se entra no plano de intervenção como lista
   de reversão.
 - Diferença para a referência da aula (12,5% de saída; parados 472): não sabemos a regra de borda da
@@ -782,7 +803,8 @@ assinantes, CAC R$ 118, CRM de R$ 40 mil/mês), como pedem o passo a passo v1 (0
 
 - **Prioridade assumida pelo grupo**: a campanha por persona (I1–I5) sugere agir nos Regulares mensais (4.813 em
   30/09), não contatar Parados e testar Irregulares. Falta o grupo assumir, e escolher desafio ou cupom pelo ROI.
-- **Árvore (H1–H7)**: ainda usa a persona "Ativos ao ar livre · mensal" de L. Escolher a persona nova e refazer.
+- **Árvore (H1–H7)**: usa a persona "Ativos ao ar livre · mensal" de L. O modelo em uso passa a ser J; falta refazer a conta de valor por oferta com os
+  Regulares mensais e o score de J.
 - **Nomes no mock do Board Deck**: trocar os grupos de L pelos cinco de Y4.
 
 ### Board Deck (Artefato 2)
