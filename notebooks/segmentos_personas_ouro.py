@@ -35,7 +35,8 @@ import sys
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
-from sklearn.metrics import adjusted_rand_score
+from sklearn.metrics import adjusted_rand_score, roc_auc_score
+from sklearn.model_selection import StratifiedKFold
 from sklearn.preprocessing import StandardScaler
 
 from _artefato import CORES, Pagina, layout_padrao
@@ -171,6 +172,41 @@ amp = (cadastro.max() - cadastro.min())
 planos = h.groupby(["segmento", "plano"]).saiu_60d.agg(["size", "mean"])
 cruza = pd.crosstab(h.segmento, h.segmento_artefato1).reindex(ORDEM)
 rand_ant = adjusted_rand_score(h.segmento, h.segmento_artefato1)
+
+# comparação com o Artefato 1, na mesma base e com as mesmas reamostras
+E_ANT = StandardScaler().fit_transform(h[["treinos_12s", "dias_sem_treino", "tempo_casa_dias", "pct_ar_livre"]])
+E_NOVO = esc.transform(matriz(a, TEMPO_ESC))
+curva = pd.DataFrame([{"k": k, "dispersão interna": m.inertia_, "silhueta": silhueta(E_NOVO, m.labels_) if k > 1 else np.nan}
+                      for k in range(1, 9) for m in [agrupa(E_NOVO, k)]])
+curva["dispersão interna"] *= 100 / curva["dispersão interna"].iloc[0]
+disp = curva["dispersão interna"]
+curva["distância à reta"] = 1 - (curva.k - 1) / 7 - (disp - disp.min()) / (disp.max() - disp.min())
+K_COTOVELO, K_SIL = int(curva.k[curva["distância à reta"].idxmax()]), int(curva.k[curva.silhueta.idxmax()])
+assert K_COTOVELO == K_SIL == K, "cotovelo e silhueta deixaram de apontar o mesmo k"
+h["controle"] = h.user_id.isin(ler_prata("campanha_ago26.csv", ["user_id", "tratado"]).query("tratado == 0").user_id)
+
+
+def auc_grupo(d, col):
+    """AUC da taxa de saída do grupo, em validação cruzada de 5 partes: quanto só o nome do grupo ordena o risco."""
+    y, pr = d.saiu_60d.to_numpy(), np.zeros(len(d))
+    for tr, te in StratifiedKFold(5, shuffle=True, random_state=0).split(pr, y):
+        pr[te] = d.iloc[te][col].map(d.iloc[tr].groupby(col).saiu_60d.mean())
+    return roc_auc_score(y, pr)
+
+
+TREINOU = h.treinos_12s.to_numpy() > 0
+am = indices_reamostras(len(h), 0, REAMOSTRAS)
+lados = {"segmento_artefato1": "Artefato 1", "segmento": "corrigido"}
+rand_min = {"segmento_artefato1": estabilidade(E_ANT, agrupa(E_ANT, 4).labels_, am, 4)["minimo"], "segmento": venc["Rand mínimo"]}
+comp = pd.DataFrame({nome: {
+    "maior valor, em desvios da média": np.abs(E_ANT if c == "segmento_artefato1" else E_NOVO).max(),
+    "silhueta nas próprias variáveis": silhueta(E_ANT, h[c]) if c == "segmento_artefato1" else venc.silhueta,
+    "silhueta em quem treinou, variáveis corrigidas": silhueta(E_NOVO, h[c][TREINOU]),
+    "silhueta em quem treinou, variáveis originais": silhueta(E_ANT[TREINOU], h[c][TREINOU]),
+    "Rand mínimo em reamostras": rand_min[c],
+    "AUC do grupo para a saída": auc_grupo(h, c),
+    "AUC só no controle da campanha": auc_grupo(h[h.controle], c)} for c, nome in lados.items()})
+print(curva.round(3).to_string(index=False)); print(comp.round(3).to_string())
 print(pf.round(2).to_string())
 print("rand com o artefato 1", round(rand_ant, 3), "· média", round(media, 2), "· ic", {k: np.round(v, 1) for k, v in ic.items()})
 print("recusa 180d", b.groupby("data_ref").recusa_180d.sum().to_dict(), "· 30/09", n_hoje.to_dict())
@@ -275,9 +311,13 @@ p.texto(f"""
 p.secao("4. Como a escolha foi feita")
 p.tabela(grade, "K-means em quem treinou, por transformação de tempo de casa e número de grupos",
          {"silhueta": "{:.3f}", "Rand mínimo": "{:.3f}", "Rand médio": "{:.3f}", "outra semente": "{:.3f}"})
+p.tabela(curva, "Cotovelo e silhueta, com a transformação escolhida (dispersão de k = 1 vale 100)",
+         {"k": "{:.0f}", "dispersão interna": "{:.1f}", "silhueta": "{:.3f}", "distância à reta": "{:.3f}"})
 p.texto(f"""
 - **Critério.** Entre as combinações que se repetem em {REAMOSTRAS} reamostras (Rand mínimo de {br(LIMIAR_RAND, 2)} ou mais), a
   de maior silhueta. Resultado: {TEMPO_ESC} e k = {K}. A saída não participa da escolha.
+- **Cotovelo e silhueta concordam.** De k = 1 a 8, o ponto mais distante da reta entre os extremos e a maior silhueta caem em
+  k = {K}. Com os Parados, que entram por regra, são {K + 1} personas.
 - **A separação é fraca** (silhueta {br(pv.silhueta, 2)}): os grupos são regiões de um contínuo, e quem está na fronteira muda
   de grupo com pouca mudança de rotina. A vantagem de {TEMPO_ESC} sobre a outra transformação é pequena.
 - **Veteranos são, em parte, sobreviventes:** quem saiu antes de 31/07 não está na base, então a saída baixa deles não
@@ -287,6 +327,16 @@ p.texto(f"""
 p.secao("5. O que muda em relação ao Artefato 1")
 p.tabela(cruza.rename_axis(columns=None).reset_index().rename(columns={"segmento": "persona"}), "Assinantes de 31/07/2026: personas (linhas) × "
          "grupos do Artefato 1 (colunas)", {c: "{:,.0f}" for c in cruza.columns})
+p.tabela(comp.rename_axis("medida").reset_index(), "As duas segmentações lado a lado", {"Artefato 1": "{:.3f}", "corrigido": "{:.3f}"})
+c_ = comp.T
+p.texto(f"""
+- **O que melhora:** o maior valor padronizado cai de {br(c_.iloc[0, 0])} para {br(c_.iloc[1, 0])} desvios da média, então poucos casos
+  extremos deixam de puxar os centros. Parado passa a ser quem não treinou, e os Irregulares aparecem.
+- **O que não melhora:** nas próprias variáveis, a silhueta é {br(c_.iloc[0, 1], 2)} no Artefato 1 e {br(c_.iloc[1, 1], 2)} no corrigido. Cada
+  segmentação ganha na sua escala, e a silhueta original sobe justamente por causa dos extremos.
+- **Para prever saída, quase empatam:** AUC de {br(c_.iloc[0, 5], 2)} e {br(c_.iloc[1, 5], 2)} na base toda; só no controle da campanha,
+  {br(c_.iloc[0, 6], 2)} e {br(c_.iloc[1, 6], 2)}. A correção vale pela leitura das pessoas, não por prever melhor.
+""")
 rec = b[(b.recusa_180d == 1)].groupby("data_ref").size()
 p.texto(f"""
 - Rand ajustado de {br(rand_ant, 2)} com os grupos do Artefato 1. A principal mudança são os {br(pf.loc[IRR, 'assinantes'], 0)}

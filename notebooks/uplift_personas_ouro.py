@@ -113,6 +113,7 @@ tab.round(5).to_csv(SAIDA, index=False)
 rel = efeito(c[c.ligada == 0], "contatados", "religou")
 g, po = geral.set_index("persona"), plano.set_index(["persona", "plano"])
 of = oferta.set_index(["persona", "oferta"])
+an = plano_of[(plano_of.persona == ORDEM[2]) & (plano_of.plano == "anual") & (plano_of.oferta == "desafio")].iloc[0]
 mo = plano_of[plano_of.plano == "mensal"].set_index(["persona", "oferta"])
 eq = b.groupby(["segmento", "tratado"]).agg(assinantes=("user_id", "size"), anual=("plano", lambda s: 100 * (s == "anual").mean()),
                                             casa=("tempo_casa_dias", "median"), treinos=("treinos_semana", "mean"))
@@ -209,6 +210,7 @@ alvo = hoje[hoje.segmento.isin([AR, FE]) & (hoje.plano == "mensal")]
 p.texto(f"""
 - **Regulares mensais:** {pp(po.loc[(AR, 'mensal'), 'efeito_pp'])} ao ar livre e {pp(po.loc[(FE, 'mensal'), 'efeito_pp'])} em ambiente
   fechado. No anual, {pp(po.loc[(AR, 'anual'), 'efeito_pp'])} e {pp(po.loc[(FE, 'anual'), 'efeito_pp'])}, sem efeito claro.
+- **Uma exceção no anual:** ao ar livre, o desafio sozinho deu {pp(an.efeito_pp)} ({an.leitura}); cupom e conteúdo, perto de zero.
 - **Irregulares:** {pp(po.loc[(IRR, 'mensal'), 'efeito_pp'])} no mensal e {pp(po.loc[(IRR, 'anual'), 'efeito_pp'])} no anual. Os sinais opostos
   são um indício a testar, não um resultado firme.
 - O anual decide meses antes de expirar, e a janela aqui é de sete semanas: efeito que apareça só na renovação não é visto.

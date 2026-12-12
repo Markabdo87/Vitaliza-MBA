@@ -17,7 +17,8 @@ Links para visualizar os HTMLs versionados no repositório Vitaliza-MBA. **Visua
 | 07 · Persona L × plano | [Abrir](https://html-preview.github.io/?url=https://github.com/Markabdo87/Vitaliza-MBA/blob/main/artefatos/07_segmentos_por_plano.html) | [HTML](https://github.com/Markabdo87/Vitaliza-MBA/blob/main/artefatos/07_segmentos_por_plano.html) |
 | 09 · Quem são os assinantes: personas em uso | [Abrir](https://html-preview.github.io/?url=https://github.com/Markabdo87/Vitaliza-MBA/blob/main/artefatos/09_personas.html) | [HTML](https://github.com/Markabdo87/Vitaliza-MBA/blob/main/artefatos/09_personas.html) |
 | 11 · Quem responde ao contato: campanha por persona | [Abrir](https://html-preview.github.io/?url=https://github.com/Markabdo87/Vitaliza-MBA/blob/main/artefatos/11_campanha_personas.html) | [HTML](https://github.com/Markabdo87/Vitaliza-MBA/blob/main/artefatos/11_campanha_personas.html) |
-| Customer Segmentation Report | [Abrir](https://html-preview.github.io/?url=https://github.com/Markabdo87/Vitaliza-MBA/blob/main/artefatos/customer_segmentation_report.html) | [HTML](https://github.com/Markabdo87/Vitaliza-MBA/blob/main/artefatos/customer_segmentation_report.html) |
+| Artefato 1 corrigido | [Abrir](https://html-preview.github.io/?url=https://github.com/Markabdo87/Vitaliza-MBA/blob/main/artefatos/artefato_1_corrigido.html) | [HTML](https://github.com/Markabdo87/Vitaliza-MBA/blob/main/artefatos/artefato_1_corrigido.html) |
+| Artefato 1 original · Customer Segmentation Report | [Abrir](https://html-preview.github.io/?url=https://github.com/Markabdo87/Vitaliza-MBA/blob/main/artefatos/customer_segmentation_report.html) | [HTML](https://github.com/Markabdo87/Vitaliza-MBA/blob/main/artefatos/customer_segmentation_report.html) |
 
 ## Inspeção das camadas de dados
 

@@ -12,7 +12,7 @@ Como funciona:
   mudam juntos, no mesmo commit.
 - IDs: prefixo da seção + número, nunca reaproveitado. Em uso: `U` usuários · `A` assinaturas ·
   `E` eventos de assinatura · `P` pagamentos · `M` uso mensal · `T` atividades · `Z` amizades · `C` campanha ago/26 · `O` onboarding ·
-  `F` feed · `Q` pesquisa de saída · `S` tickets de suporte · `G` churn mensal (ouro) · `K` quem saiu em jul–set/26 (ouro) · `W` por que saem (ouro) · `V` variáveis antes de agrupar (ouro) · `I` campanha de ago/26 por persona (ouro) · `Y` personas em uso no Artefato 2 (ouro) · `L` segmentação (ouro) · `N` segmentos k-means de nove variáveis (ouro) · `R` recusas de cobrança (ouro) · `X` conciliação dos segmentos (ouro) · `H` validação com árvore de decisão (ouro) · `B` Board Deck (Artefato 2).
+  `F` feed · `Q` pesquisa de saída · `S` tickets de suporte · `G` churn mensal (ouro) · `K` quem saiu em jul–set/26 (ouro) · `W` por que saem (ouro) · `V` variáveis antes de agrupar (ouro) · `I` campanha de ago/26 por persona (ouro) · `Z` Artefato 1 corrigido · `Y` personas em uso no Artefato 2 (ouro) · `L` segmentação (ouro) · `N` segmentos k-means de nove variáveis (ouro) · `R` recusas de cobrança (ouro) · `X` conciliação dos segmentos (ouro) · `H` validação com árvore de decisão (ouro) · `B` Board Deck (Artefato 2).
 - Decisão revista não se apaga: risque a antiga e aponte para a nova.
 - "Em aberto", no fim, é a lista de pendências: toda sessão que termina com algo pela
   metade deixa uma linha lá.
@@ -413,6 +413,18 @@ Saída no controle → contatados (p.p.): Parados 7,1% → 36,3% (+29,2) · Irre
 Regulares ao ar livre 13,9% → 9,3% (−4,6) · Regulares em ambiente fechado 10,7% → 7,5% (−3,2) · Veteranos 6,9% →
 4,0% (−2,9). Nos mensais, −7,3 ao ar livre e −5,7 em ambiente fechado. Quem já tinha desligado não religa mais com o
 contato (5,8% × 5,5%).
+
+## Artefato 1 corrigido (`3.ouro/*` + prata → `artefatos/artefato_1_corrigido.html`)
+
+Notebook: `notebooks/artefato_1_corrigido.py`, depois do laço do ouro. Comparação com o original: `artefatos/09_personas.html`,
+seção 5.
+
+| # | Problema | Decisão | Motivo | Efeito na contagem |
+|---|---|---|---|---|
+| Z1 | O Artefato 1 recebeu críticas de método e de texto | **Manter** o original (`customer_segmentation_report.html`) e publicar a correção ao lado (Pedro, 12/12/2026) | Só com os dois dá para ver se melhorou | Maior valor padronizado 6,8 → 3,6; silhueta nas próprias variáveis 0,43 → 0,29; AUC do grupo para a saída 0,58 → 0,60, e 0,55 → 0,54 só no controle. Melhora a leitura, não a previsão |
+| Z2 | Quantas personas | **Manter cinco**: 4 grupos do k-means mais os Parados por regra, condicionado a cotovelo e silhueta (Pedro, 12/12/2026) | De k = 1 a 8, os dois apontam k = 4 | silhueta 0,267 · **0,291** · 0,275 em k = 3, 4 e 5. O notebook para se deixarem de concordar |
+| Z3 | Duas segmentações no original | **Usar uma só**, a das personas Y | A segunda (N, 9 variáveis) veio de uma frente paralela em 07/11/2026 (commit 967db45), no mesmo dia da primeira (b67bd4b); o grupo não a pediu. N fica no repo porque o original depende dela | nenhuma linha alterada |
+| Z4 | Descrever os assinantes por si | **Classificar** o objetivo escrito no cadastro em seis temas, por palavras; "evento com data" vale antes dos outros | Os textos são frases-base repetidas; regra é verificável e sem custo de API | 10.312 de 14.753 com objetivo útil; 1,3% sem tema. Saúde 23,8%, evento com data 23,4% |
 
 ## Segmentação (ouro) (`2.prata/*` → `3.ouro/segmentos.csv`)
 
