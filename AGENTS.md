@@ -118,7 +118,7 @@ Regras das camadas:
 - Ao criar uma tabela nova, registre-a em "Tabelas prontas" abaixo.
 - `artefatos/00_historia_da_eda.html` resume as páginas 01–04, 03b e 09 (EDA da semana 5, no lugar do
   mini deck); é gerada por `notebooks/eda_historia.py`, que lê o ouro e não cria tabela.
-- `artefatos/artefato_1_corrigido.html` é a versão corrigida do Artefato 1 (Z1–Z4), gerada por
+- `artefatos/artefato_1_corrigido.html` é a versão corrigida do Artefato 1 (D1–D4), gerada por
   `notebooks/artefato_1_corrigido.py` com as personas Y; o texto mora no próprio notebook.
 - `artefatos/customer_segmentation_report.html` (Artefato 1 original, mantido para comparação) é gerado por `notebooks/relatorio_segmentacao.py`
   a partir do ouro e de `estudos-analises/customer_segmentation_report.template.html`. Edite o

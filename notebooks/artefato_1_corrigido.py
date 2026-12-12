@@ -3,7 +3,7 @@
 O Artefato 1 original (`artefatos/customer_segmentation_report.html`) fica como está, para comparação.
 Esta versão usa só as personas Y (segmentos_personas.csv) e a campanha por persona (uplift_personas.csv).
 
-Regras (decisões Z1–Z4 no decisoes.md):
+Regras (decisões D1–D4 no decisoes.md):
   1. Ordem do texto: quem são os assinantes, as personas, como os grupos se formam e só então a saída.
   2. Retrato em 30/09/2026 (todos os pagantes ativos); taxa de saída e campanha na base de 31/07/2026.
   3. Objetivo declarado: `objetivo_texto` com conteúdo, classificado por palavras na ordem de TEMAS (vale o
