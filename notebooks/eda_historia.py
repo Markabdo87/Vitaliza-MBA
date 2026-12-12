@@ -5,11 +5,11 @@ página-resumo nunca divirja das páginas 01–04. Roda depois dos notebooks *_o
 
 Regras:
   1. Cada número vem da tabela de ouro da etapa, com a mesma regra da página de detalhe
-     (decisões G, K, W e L do decisoes.md). O notebook para se um número-âncora não bater:
+     (decisões G, K, W, V e Y do decisoes.md). O notebook para se um número-âncora não bater:
      churn médio 5,6% (2025) e 6,6% (jan–set/2026), do enunciado; soma dos tipos de saída
      = perdas do churn mensal; 14.753 pagantes ativos em 30/09/2026, do enunciado.
   2. Uma seção por achado, com o achado no título, um gráfico e o link para a página de detalhe.
-  3. Hipóteses de driver e prioridades são as das páginas 03 e 04: hipóteses a testar, não causas.
+  3. Hipóteses de driver e personas vêm das páginas 03 e 09: hipóteses a testar, não causas.
 
 Uso: .venv/bin/python notebooks/eda_historia.py  (a partir da raiz do repo, depois do ouro)
 """
@@ -20,9 +20,6 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
-from sklearn.cluster import KMeans
-from sklearn.metrics import adjusted_rand_score, silhouette_score
-from sklearn.preprocessing import StandardScaler
 
 from _artefato import CORES, MESES_PT, Pagina, eixo_meses, layout_padrao, linha
 from pesquisa_saida_prata import tema
@@ -55,6 +52,7 @@ cm = pd.read_csv(OURO / "churn_mensal.csv")
 qs = pd.read_csv(OURO / "assinantes_30jun26.csv")
 sd = pd.read_csv(OURO / "saidas.csv", parse_dates=["inicio", "data_fim"])
 sg = pd.read_csv(OURO / "segmentos.csv")
+pe = pd.read_csv(OURO / "segmentos_personas.csv")
 vr = pd.read_csv(OURO / "variaveis.csv").set_index(["variavel", "base", "transformacao"]).sort_index()
 
 # --- números de cada etapa ---------------------------------------------------------------------
@@ -107,23 +105,17 @@ s31 = sg[(sg.data_ref == "2026-07-31") & (sg.segmento != "Já desligou")]
 s30 = sg[sg.data_ref == "2026-09-30"]
 assert len(s30) == 14753, "pagantes ativos em 30/09 diferem do enunciado"
 
-# Estabilidade e silhueta refeitas com a mesma regra da L5 (k = 4, semente 0, 10 reamostras),
-# para o texto não carregar número fixo: o Rand é o ajustado entre a base e cada reamostra.
-VARS = ["treinos_semana", "dias_sem_treino", "tempo_casa_dias", "pct_ar_livre"]
-X = StandardScaler().fit_transform(s31[VARS])
-silhueta = silhouette_score(X, s31.segmento)
-rng = np.random.default_rng(0)
-amostras = [rng.integers(0, len(X), len(X)) for _ in range(10)]
-ref = KMeans(4, n_init=10, random_state=0).fit_predict(X)
-assert adjusted_rand_score(ref, s31.segmento) == 1.0, "agrupamento da história diverge do ouro; confira a regra L5"
-rand = [adjusted_rand_score(ref, KMeans(4, n_init=10, random_state=0).fit(X[i]).predict(X))
-        for i in amostras]
-ORDEM = ["Parados", "Ativos ao ar livre", "Ativos em ambiente fechado", "Veteranos"]
-COR_SEG = dict(zip(ORDEM, [CORES[7], CORES[3], CORES[0], CORES[2]]))
-seg = pd.DataFrame({"saída 60 dias (%)": s31.groupby("segmento").saiu_60d.mean() * 100,
-                    "assinantes em 30/09": s30.segmento.value_counts()}).loc[ORDEM]
-media_seg = 100 * s31.saiu_60d.mean()
-deslig = int((s30.segmento == "Já desligou").sum())
+# Personas em uso (Y1–Y7): a tabela já traz a regra dos Parados e o k-means; aqui só se descreve.
+ps31 = pe[(pe.data_ref == "2026-07-31") & (pe.segmento != "Já desligou")]
+ps30 = pe[pe.data_ref == "2026-09-30"]
+assert len(ps31) == len(s31) and len(ps30) == len(s30), "segmentos_personas.csv cobre outra base"
+ORDEM = ["Parados", "Irregulares", "Regulares ao ar livre", "Regulares em ambiente fechado", "Veteranos"]
+assert set(ps31.segmento) == set(ORDEM), "personas mudaram: revise os textos da história"
+COR_SEG = dict(zip(ORDEM, [CORES[7], CORES[1], CORES[3], CORES[0], CORES[2]]))
+seg = pd.DataFrame({"saída 60 dias (%)": ps31.groupby("segmento").saiu_60d.mean() * 100,
+                    "assinantes em 30/09": ps30.segmento.value_counts()}).loc[ORDEM]
+media_seg = 100 * ps31.saiu_60d.mean()
+deslig = int((ps30.segmento == "Já desligou").sum())
 
 # --- números do texto que saem das tabelas citadas (o texto não carrega valor nem sentido fixo) ---
 pico = tot.churn_pct.idxmax()
@@ -174,22 +166,21 @@ gps_04 = gps(s31[(s31.segmento == "Ativos ao ar livre") & (s31.plano == "mensal"
 gps_oposto = (gps_02["dif"] > 0) != (gps_04["dif"] > 0)
 
 # perfil de cada grupo na base de 31/07 / 30/09, para a tabela de personas
-med_seg = s31.groupby("segmento")[["treinos_semana", "dias_sem_treino", "tempo_casa_dias"]].median()
-anual_seg = 100 * s31.groupby("segmento").plano.apply(lambda s: (s == "anual").mean())
-anual_deslig = 100 * (s30[s30.segmento == "Já desligou"].plano == "anual").mean()
+med_seg = ps31.groupby("segmento")[["treinos_semana", "dias_sem_treino", "tempo_casa_dias", "pct_ar_livre"]].median()
+anual_seg = 100 * ps31.groupby("segmento").plano.apply(lambda s: (s == "anual").mean())
+anual_deslig = 100 * (ps30[ps30.segmento == "Já desligou"].plano == "anual").mean()
 cai_men = t_men.iloc[0] > t_men.iloc[-1]
 cai_an = t_an.iloc[0] > t_an.iloc[-1]
 titulo5 = ("5. No mensal pesa o tempo de casa; no anual que vence, o treino" if cai_men and cai_an
            else "5. Tempo de casa no mensal e treino no anual que vence, por faixa")
-estavel4 = np.mean(rand) >= 0.9
 
 # --- página -------------------------------------------------------------------------------------
 p = Pagina(
     "00 · A história da EDA",
     "Por que o churn da Vitaliza subiu em 2026, quem sai, por que sai e em que grupos os "
-    "assinantes se dividem. Resumo das páginas 01 a 04, com os números refeitos a partir do ouro.",
+    "assinantes se dividem. Resumo das páginas 01 a 04 e 09, com os números refeitos a partir do ouro.",
     "fonte: `dados/3.ouro/*.csv`, gerada por `notebooks/eda_historia.py` · decisões em "
-    "`decisoes.md` (G, K, W, L) · método em `memorial.md`",
+    "`decisoes.md` (G, K, W, V, Y) · método em `memorial.md`",
 )
 p.texto(f"""
 **Base.** Dados da Vitaliza até 30/09/2026, limpos em camadas (bronze → prata → ouro) por notebooks
@@ -198,7 +189,7 @@ no mês ÷ ativos no dia 1, a métrica do enunciado.
 
 **Páginas de detalhe:** [01 · Churn mensal](01_churn_mensal.html) · [02 · Quem saiu](02_quem_saiu.html) ·
 [03 · Por que saem](03_por_que_saem.html) · [03b · As variáveis antes de agrupar](03b_variaveis.html) ·
-[04 · Segmentos](04_segmentos.html).
+[04 · Segmentos do Artefato 1](04_segmentos.html) · [09 · Quem são os assinantes](09_personas.html).
 """)
 
 p.secao(f"1. O churn subiu de {br(med['2025'])}% para {br(med['2026'])}% ao mês")
@@ -335,11 +326,10 @@ p.texto(f"""
   têm poucos assinantes com valores muito altos, que puxam os centros do k-means. O log traz as duas para a faixa.
 - Quem não treinou nas 12 semanas é outro público, não um valor extremo: log não resolve, separar por regra
   resolve. Detalhe e proposta por variável em [03b · As variáveis antes de agrupar](03b_variaveis.html).
-- Os grupos da seção 8 usam as variáveis só padronizadas, sem log.
+- Os grupos da seção 8 já separam quem não treinou e usam as variáveis transformadas.
 """)
 
-p.secao(f"8. Os assinantes se dividem em {len(ORDEM)} grupos "
-        f"{'estáveis' if estavel4 else 'que só se repetem em parte'}")
+p.secao(f"8. Os assinantes se dividem em {len(ORDEM)} personas, pela rotina de treino")
 f = go.Figure(go.Bar(
     y=ORDEM[::-1], x=seg["saída 60 dias (%)"][ORDEM[::-1]], orientation="h",
     marker_color=[COR_SEG[s] for s in ORDEM[::-1]],
@@ -349,55 +339,47 @@ f = go.Figure(go.Bar(
 f.add_vline(x=media_seg, line=dict(color="#52514e", width=1, dash="dot"),
             annotation_text=f"média {br(media_seg)}%", annotation_position="top")
 layout_padrao(f, altura=300)
-f.update_layout(hovermode="closest", margin=dict(t=40, l=190, r=40))
+f.update_layout(hovermode="closest", margin=dict(t=40, l=210, r=40))
 f.update_xaxes(title_text="% que decidiu sair em 60 dias (01/08–29/09/2026)",
                range=[0, float(seg["saída 60 dias (%)"].max()) * 1.6])
-p.figura(f, "K-means (k = 4) nos pagantes de 31/07/2026 com a renovação ligada, em quatro variáveis: "
-            "treinos por semana, dias sem treino, tempo de casa e % ao ar livre. Tamanho em 30/09.")
-p.texto(f"""
-- A saída não entra no agrupamento; só descreve os grupos depois. Os grupos se repetem em
-  reamostras (índice de Rand {br(np.mean(rand), 3)}), mas a separação é fraca (silhueta
-  {br(silhueta, 2)}): são regiões de um contínuo. Detalhe em [04 · Segmentos](04_segmentos.html).
+p.figura(f, "Pagantes de 31/07/2026 com a renovação não desligada. Parados por regra (nenhum treino em 12 semanas); "
+            "os demais por k-means (k = 4) em treinos por semana, dias sem treino, tempo de casa e % ao ar livre. "
+            "Tamanho em 30/09.")
+p.texto("""
+- A saída não entra no agrupamento; só descreve os grupos depois. Eles se repetem em reamostras, mas a separação é
+  fraca: são regiões de um contínuo. Perfil, escolha de k e comparação com o Artefato 1 em
+  [09 · Quem são os assinantes](09_personas.html).
 """)
 
-p.secao("9. Personas e priorização preliminar")
+p.secao("9. Quem é cada persona")
+
+
 def m(sg, col):
     return med_seg.loc[sg, col]
 
 
-prio = pd.DataFrame([
-    {"segmento": "Parados",
-     "quem é": f"{br(anual_seg['Parados'], 0)}% anual; paga e não treina há "
-               f"{br(m('Parados', 'dias_sem_treino') / 30.4375, 0)} meses (mediana)",
-     "hipótese de driver": "perda de rotina ou objetivo cumprido",
-     "prioridade": "ação imediata (maior taxa)" if seg["saída 60 dias (%)"].idxmax() == "Parados"
-                   else "ação imediata (taxa alta)"},
-    {"segmento": "Ativos ao ar livre",
-     "quem é": f"corre, caminha ou pedala {br(m('Ativos ao ar livre', 'treinos_semana'))}× por semana; "
-               f"{br(100 - anual_seg['Ativos ao ar livre'], 0)}% mensal",
-     "hipótese de driver": "treino com data marcada (prova); mensal recém-chegado",
-     "prioridade": "ação imediata (maior volume)"},
-    {"segmento": "Ativos em ambiente fechado",
-     "quem é": f"força, funcional ou yoga {br(m('Ativos em ambiente fechado', 'treinos_semana'))}× por semana",
-     "hipótese de driver": "rotina estável; risco no mensal novo e no cartão",
-     "prioridade": "monitoramento"},
-    {"segmento": "Veteranos",
-     "quem é": f"{br(m('Veteranos', 'tempo_casa_dias') / 365.25)} anos de casa (mediana), treina "
-               f"{br(m('Veteranos', 'treinos_semana'))}× por semana",
-     "hipótese de driver": "hábito formado", "prioridade": "monitoramento (oferta seria custo)"},
-    {"segmento": "Já desligou",
-     "quem é": f"desligou a renovação e ainda paga ({br(anual_deslig, 0)}% anual)",
-     "hipótese de driver": "decisão tomada; meses até expirar no anual",
-     "prioridade": "lista de reversão"},
+def rotina(sg):
+    return (f"treina {br(m(sg, 'treinos_semana'))}× por semana, {br(m(sg, 'pct_ar_livre'), 0)}% ao ar livre; "
+            f"{br(m(sg, 'tempo_casa_dias') / 30.4375, 0)} meses de casa")
+
+
+quem = pd.DataFrame([
+    {"persona": "Parados", "quem é": f"não treina há 12 semanas ou mais; {br(m('Parados', 'tempo_casa_dias') / 30.4375, 0)} meses de casa"},
+    {"persona": "Irregulares", "quem é": rotina("Irregulares") + f"; último treino há {br(m('Irregulares', 'dias_sem_treino'), 0)} dias"},
+    {"persona": "Regulares ao ar livre", "quem é": rotina("Regulares ao ar livre")},
+    {"persona": "Regulares em ambiente fechado", "quem é": rotina("Regulares em ambiente fechado")},
+    {"persona": "Veteranos", "quem é": f"{br(m('Veteranos', 'tempo_casa_dias') / 365.25)} anos de casa; treina "
+                                      f"{br(m('Veteranos', 'treinos_semana'))}× por semana"},
 ])
-prio.insert(1, "assinantes em 30/09", [int((s30.segmento == s).sum()) for s in prio.segmento])
-prio.insert(2, "saída 60 dias (%)", [seg.loc[s, "saída 60 dias (%)"] if s in seg.index else np.nan
-                                     for s in prio.segmento])
-p.tabela(prio, "Segmentos para o Customer Segmentation Report",
-         {"assinantes em 30/09": "{:,.0f}", "saída 60 dias (%)": "{:.1f}"})
-p.texto("""
-- As hipóteses vêm do cruzamento das etapas 02 a 04 e são para testar, não causas. Toda ação sugerida
-  leva um grupo de controle sorteado, para medir o efeito (uplift) antes de escalar.
+quem["% anual"] = [anual_seg[x] for x in quem.persona]
+quem["assinantes em 30/09"] = [seg.loc[x, "assinantes em 30/09"] for x in quem.persona]
+quem["saída 60 dias (%)"] = [seg.loc[x, "saída 60 dias (%)"] for x in quem.persona]
+p.tabela(quem, "Personas (medianas em 31/07/2026)",
+         {"% anual": "{:.0f}", "assinantes em 30/09": "{:,.0f}", "saída 60 dias (%)": "{:.1f}"})
+p.texto(f"""
+- À parte, {br(deslig, 0)} assinantes já desligaram a renovação e ainda pagam ({br(anual_deslig, 0)}% anuais): são a lista
+  de reversão.
+- A prioridade entre as personas depende de como cada uma respondeu à campanha de agosto contra o controle.
 """)
 
 p.secao("10. O que a EDA não responde")
@@ -421,7 +403,7 @@ p.secao("Como refazer cada número")
 p.texto("""
 - Rodar a prata e o ouro (`notebooks/*_prata.py`, depois `notebooks/*_ouro.py`) e então
   `notebooks/eda_historia.py`, a partir da raiz do repo, com o `.venv`.
-- Cada regra tem ID no `decisoes.md` (G churn mensal, K quem saiu, W por que saem, L segmentação) e o
+- Cada regra tem ID no `decisoes.md` (G churn mensal, K quem saiu, W por que saem, V variáveis, Y personas) e o
   porquê do método está no `memorial.md`.
 """)
 
