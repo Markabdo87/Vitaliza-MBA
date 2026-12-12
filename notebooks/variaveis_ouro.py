@@ -15,8 +15,8 @@ Regras (decisões V1–V4 no decisoes.md):
   3. Cada variável é medida sem transformação, em raiz quadrada, em log (log1p = log(1 + x)) e
      em Yeo-Johnson (referência: a melhor potência ajustada à amostra). Medidas: assimetria,
      maior |z| e % com |z| > 3, depois de padronizar. Raiz e log só em variável sem negativos.
-  4. Duas bases: `todos` e `com treino` (ao menos um treino nas 12 semanas). Nas variáveis que
-     não têm sentido sem treino (SEM_TREINO), a proposta usa a base `com treino`.
+  4. Duas bases: `todos` e `com treino` (ao menos um treino nas 12 semanas). A proposta usa sempre
+     a base `com treino`: quem não treinou sai por regra antes (V2), e é nela que o k-means roda.
   5. Proposta, por regra (LIMIAR_ASSIM = 1, regra de bolso; LIMIAR_ZEROS = 50%):
        zeros em pelo menos metade da base -> indicador (tem / não tem), fora da distância;
        |assimetria| <= 1                  -> só padronizar;
@@ -67,7 +67,7 @@ NOMES = {
     "idade": "idade",
 }
 PERCENTUAIS = {"pct_ar_livre", "pct_gps_falho"}
-SEM_TREINO = {"dias_sem_treino", "pct_ar_livre", "km_treino", "pct_gps_falho"}
+BASE_PROP = "com treino"                       # a base em que o agrupamento roda (V2)
 TRANSF = ["nenhuma", "raiz", "log", "yeo-johnson"]
 
 
@@ -132,7 +132,7 @@ ix = med.set_index(["variavel", "base", "transformacao"]).sort_index()
 
 def proposta(v):
     """Regra 5: devolve (proposta, base usada)."""
-    base = "com treino" if v in SEM_TREINO else "todos"
+    base = BASE_PROP
     d = ix.loc[(v, base)]
     if d.pct_zeros.iloc[0] >= 100 * LIMIAR_ZEROS:
         return "indicador", base
@@ -219,22 +219,22 @@ layout_padrao(f, altura=520)
 f.update_layout(hovermode="closest", margin=dict(l=250, t=40, b=60), separators=",.")
 f.update_xaxes(title_text="assimetria (faixa cinza = entre −1 e 1)")
 f.update_yaxes(categoryorder="array", categoryarray=[NOMES[v] for v in ordem])
-p.figura(f, "Assimetria de cada variável, sem transformação e depois de raiz e log. Dias sem treino, % ao ar "
-            "livre, km por treino e GPS falho: só quem treinou nas 12 semanas.")
+p.figura(f, "Assimetria de cada variável, sem transformação e depois de raiz e log, só em quem treinou nas 12 "
+            "semanas: é a base em que o k-means roda (seção 2).")
 p.texto(f"""
-- **Tempo de casa:** assimetria de {br(a('tempo_casa_dias', 'nenhuma'), 2)}, que vai a
-  {br(a('tempo_casa_dias', 'log'), 2)} em log. O log também muda o significado: a distância entre 1 e 3 meses
+- **Tempo de casa:** assimetria de {br(a('tempo_casa_dias', 'nenhuma', BASE_PROP), 2)}, que vai a
+  {br(a('tempo_casa_dias', 'log', BASE_PROP), 2)} em log. O log também muda o significado: a distância entre 1 e 3 meses
   passa a pesar parecido com a de 1 e 3 anos.
 - **O log em tempo de casa tem um custo:** encurta a cauda dos antigos e estica a dos recém-chegados (o maior
-  |z| vai de {br(ix.loc[('tempo_casa_dias', 'todos', 'nenhuma'), 'z_max'])} para
-  {br(ix.loc[('tempo_casa_dias', 'todos', 'log'), 'z_max'])}). A raiz também cabe na faixa
-  ({br(a('tempo_casa_dias', 'raiz'), 2)}) e é mais branda (maior |z| de
-  {br(ix.loc[('tempo_casa_dias', 'todos', 'raiz'), 'z_max'])}).
+  |z| vai de {br(ix.loc[('tempo_casa_dias', BASE_PROP, 'nenhuma'), 'z_max'])} para
+  {br(ix.loc[('tempo_casa_dias', BASE_PROP, 'log'), 'z_max'])}). A raiz também cabe na faixa
+  ({br(a('tempo_casa_dias', 'raiz', BASE_PROP), 2)}) e é mais branda (maior |z| de
+  {br(ix.loc[('tempo_casa_dias', BASE_PROP, 'raiz'), 'z_max'])}).
 - **Dias sem treino:** {br(a('dias_sem_treino', 'nenhuma'), 2)} na base toda e, mesmo em log,
   {br(a('dias_sem_treino', 'log'), 2)}. Entre quem treinou nas 12 semanas, o log leva a
   {br(a('dias_sem_treino', 'log', 'com treino'), 2)}: falta separar quem não treina (seção 2).
-- **Recusas e problemas:** {br(ix.loc[('recusas_180d', 'todos', 'nenhuma'), 'pct_zeros'], 0)}% e
-  {br(ix.loc[('problemas_90d', 'todos', 'nenhuma'), 'pct_zeros'], 0)}% da base têm zero. Nenhuma transformação
+- **Recusas e problemas:** {br(ix.loc[('recusas_180d', BASE_PROP, 'nenhuma'), 'pct_zeros'], 0)}% e
+  {br(ix.loc[('problemas_90d', BASE_PROP, 'nenhuma'), 'pct_zeros'], 0)}% da base têm zero. Nenhuma transformação
   espalha um bloco de zeros; a informação útil é "teve ou não teve".
 """)
 
@@ -279,9 +279,8 @@ p.texto(f"""
 - {br(len(nv), 0)} assinantes ({br(100 * len(nv) / len(b))}%) têm menos de 12 semanas de cadastro. A mediana deles
   passa de {br(nv.treinos_semana.median())} para {br(nv.treinos_semana_exp.median())} treinos por semana; a de quem está há
   mais tempo é {br(b[dias_cad >= JANELA].treinos_semana.median())}.
-- Com o denominador corrigido, a assimetria é {br(a('treinos_semana_exp', 'nenhuma'), 2)}, contra
-  {br(a('treinos_semana', 'nenhuma'), 2)} com a divisão por 12. A diferença é pequena e fica em torno do limite da
-  regra: o ganho aqui é medir certo, não a forma da distribuição.
+- Corrigir o denominador não encurta a cauda: em quem treinou, a assimetria é
+  {br(a('treinos_semana_exp', 'nenhuma', BASE_PROP), 2)}, e o log a leva a {br(a('treinos_semana_exp', 'log', BASE_PROP), 2)}.
 - O começo alto é medido em poucos dias e inclui o entusiasmo da chegada: não indica que o novato vá manter o ritmo.
 """)
 
@@ -319,9 +318,6 @@ p.texto(f"""
 
 p.secao("Perguntas para a próxima etapa")
 p.texto(f"""
-- Quem não treinou nas 12 semanas sai do k-means e vira grupo por regra?
-- Treinos por semana passa a contar desde o cadastro?
-- O log entra em {" e em ".join(NOMES[c] for c in LOG_PROP)}, como na proposta?
 - Em tempo de casa, log (separa melhor os primeiros meses) ou raiz (mexe menos nos extremos)?
 - Com o novato medido direito, ele se separa sozinho no agrupamento ou precisa de regra própria?
 """)

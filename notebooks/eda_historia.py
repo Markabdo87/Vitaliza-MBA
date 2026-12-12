@@ -315,10 +315,10 @@ p.texto(f"""
 """)
 
 p.secao("7. Antes de agrupar: algumas variáveis têm cauda longa")
-VAR_00 = [("dias_sem_treino", "com treino", "dias sem treino (quem treinou)"),
-          ("tempo_casa_dias", "todos", "tempo de casa"),
-          ("treinos_semana_exp", "todos", "treinos por semana (desde o cadastro)"),
-          ("pct_ar_livre", "com treino", "% ao ar livre (quem treinou)")]
+VAR_00 = [("dias_sem_treino", "com treino", "dias sem treino"),
+          ("tempo_casa_dias", "com treino", "tempo de casa"),
+          ("treinos_semana_exp", "com treino", "treinos por semana (desde o cadastro)"),
+          ("pct_ar_livre", "com treino", "% ao ar livre")]
 f = go.Figure()
 f.add_hrect(y0=-1, y1=1, fillcolor="#e6e5e0", opacity=0.5, line_width=0, layer="below")
 for t, rot_t, cor in [("nenhuma", "sem transformação", CORES[1]), ("log", "em log", CORES[0])]:
@@ -328,8 +328,8 @@ for t, rot_t, cor in [("nenhuma", "sem transformação", CORES[1]), ("log", "em 
                        hovertemplate="%{x}: %{y:.2f}<extra></extra>"))
 layout_padrao(f, "assimetria", altura=340)
 f.update_layout(barmode="group", margin=dict(t=48, b=60), separators=",.")
-p.figura(f, "Assimetria das variáveis de agrupamento em 31/07/2026. Faixa cinza: entre −1 e 1, onde padronizar basta.")
-tc, dst = vr.loc[("tempo_casa_dias", "todos")], vr.loc[("dias_sem_treino", "com treino")]
+p.figura(f, "Assimetria das variáveis de agrupamento em 31/07/2026, em quem treinou nas 12 semanas. Faixa cinza: entre −1 e 1, onde padronizar basta.")
+tc, dst = vr.loc[("tempo_casa_dias", "com treino")], vr.loc[("dias_sem_treino", "com treino")]
 p.texto(f"""
 - Tempo de casa ({br(tc.loc['nenhuma', 'assimetria'], 2)}) e dias sem treino ({br(dst.loc['nenhuma', 'assimetria'], 2)})
   têm poucos assinantes com valores muito altos, que puxam os centros do k-means. O log traz as duas para a faixa.
