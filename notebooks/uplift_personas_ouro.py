@@ -3,7 +3,7 @@
 Pergunta: em cada persona, o contato da campanha de 10/08/2026 mudou a decisão de sair, oferta por oferta,
 contra o controle sorteado?
 
-Regras (decisões I1–I5 no decisoes.md):
+Regras (decisões I1–I6 no decisoes.md):
   1. Base: sorteados da campanha com persona em 31/07/2026 (segmentos_personas.csv) e renovação não desligada
      às 10h de 10/08/2026, a hora do envio. Quem decidiu sair entre 01/08 e 09/08 fica fora: a decisão é
      anterior ao contato. Quem assinou em agosto não tem persona em 31/07 e fica fora.
@@ -14,8 +14,10 @@ Regras (decisões I1–I5 no decisoes.md):
   4. São muitas comparações: o efeito é `firme` quando o p fica abaixo de 0,05 ÷ número de comparações do
      mesmo quadro (Bonferroni); `indício` quando só o intervalo de 95% exclui o zero; senão `sem efeito claro`.
   5. Quem já tinha desligado na hora do envio: o resultado é religar a renovação até 30/09.
+  6. Efeito por risco: só nos Regulares mensais, em três faixas de igual tamanho do score de 31/07 (out-of-bag) de
+     scores_floresta.csv. As faixas usam só o score, conhecido antes do envio.
 
-O nome com "u" o põe depois de segmentos_personas_ouro.py no laço do ouro.
+O nome com "u" o põe depois de segmentos_personas_ouro.py e treino_floresta_ouro.py no laço do ouro.
 
 Uso: .venv/bin/python notebooks/uplift_personas_ouro.py  (a partir da raiz do repo)
 """
@@ -110,6 +112,17 @@ plano = quadro("persona × plano", ["mensal", "anual"], ["contatados"])
 plano_of = quadro("persona × plano × oferta", ["mensal", "anual"], OFERTAS)
 tab = pd.concat([geral, oferta, plano, plano_of], ignore_index=True)
 tab.round(5).to_csv(SAIDA, index=False)
+if not (OURO / "scores_floresta.csv").exists():
+    sys.exit("falta dados/3.ouro/scores_floresta.csv: rode notebooks/treino_floresta_ouro.py antes")
+sc = pd.read_csv(OURO / "scores_floresta.csv", usecols=["data_ref", "user_id", "score"])
+FAIXAS = ["baixo", "médio", "alto"]
+rm = b[b.segmento.isin(ORDEM[2:4]) & (b.plano == "mensal")].merge(sc[sc.data_ref == "2026-07-31"], on="user_id", validate="one_to_one")
+rm["faixa"], lim = pd.qcut(rm.score, 3, labels=FAIXAS, retbins=True)
+risco = pd.DataFrame([{"faixa": f_, **efeito(rm[rm.faixa == f_], "contatados")} for f_ in FAIXAS]).set_index("faixa")
+ep_ = (risco.ic_sup - risco.ic_inf) / 3.92
+dif_risco = risco.efeito_pp["alto"] - risco.efeito_pp["baixo"]
+mg_risco = 1.96 * np.hypot(ep_["alto"], ep_["baixo"])
+print(risco.round(2).to_string(), f"\nalto − baixo: {dif_risco:.1f} ± {mg_risco:.1f}")
 rel = efeito(c[c.ligada == 0], "contatados", "religou")
 g, po = geral.set_index("persona"), plano.set_index(["persona", "plano"])
 of = oferta.set_index(["persona", "oferta"])
@@ -127,7 +140,7 @@ print(pa_abriu, rel)
 PA, IRR, AR, FE, VE = ORDEM
 p = Pagina("11 · Quem responde ao contato: a campanha de agosto por persona",
            "Em cada persona, o contato de 10/08/2026 reduziu ou aumentou a decisão de sair?",
-           "fonte: `dados/3.ouro/uplift_personas.csv`, gerada por `notebooks/uplift_personas_ouro.py` (decisões I1–I5)")
+           "fonte: `dados/3.ouro/uplift_personas.csv`, gerada por `notebooks/uplift_personas_ouro.py` (decisões I1–I6)")
 p.texto(f"""
 **Regra.** {br(len(b), 0)} assinantes sorteados que ainda não tinham desligado a renovação na hora do envio, com a persona
 medida antes, em 31/07/2026. Resultado: decidiu sair (desligou, cancelou ou expirou) até 30/09. Efeito = taxa de quem foi
@@ -216,7 +229,22 @@ p.texto(f"""
 - O anual decide meses antes de expirar, e a janela aqui é de sete semanas: efeito que apareça só na renovação não é visto.
 """)
 
-p.secao("4. O que isso sugere para o plano")
+p.secao("4. Nos Regulares mensais, o contato ajudou em todas as faixas de risco")
+p.tabela(risco.reset_index()[["faixa", "n_controle", "taxa_controle", "n_contatados", "taxa_contatados", "efeito_pp", "ic_inf", "ic_sup"]].rename(
+    columns={"faixa": "risco no modelo", "n_controle": "controle", "taxa_controle": "saída no controle (%)", "n_contatados": "contatados",
+             "taxa_contatados": "saída nos contatados (%)", "efeito_pp": "efeito (p.p.)", "ic_inf": "de", "ic_sup": "até"}),
+    "Regulares mensais em três faixas iguais do score de 31/07/2026",
+    {"controle": "{:,.0f}", "contatados": "{:,.0f}", "saída no controle (%)": "{:.1f}", "saída nos contatados (%)": "{:.1f}",
+     "efeito (p.p.)": "{:+.1f}", "de": "{:+.1f}", "até": "{:+.1f}"})
+p.texto(f"""
+- **O modelo ordena este grupo.** Sem contato, saíram {br(risco.taxa_controle['baixo'])}% na faixa baixa e {br(risco.taxa_controle['alto'])}%
+  na alta. O score vem da página [10 · Random forest](10_floresta.html).
+- **O efeito é maior no risco alto, mas sem certeza.** São {pp(risco.efeito_pp['alto'])} contra {pp(risco.efeito_pp['baixo'])}; a diferença de
+  {br(abs(dif_risco))} p.p. tem margem de {br(mg_risco)} p.p.
+- **Para o plano:** oferta sem custo pode ir a todos os Regulares mensais. Oferta que custa começa pelo risco alto.
+""")
+
+p.secao("5. O que isso sugere para o plano")
 p.texto(f"""
 - **Agir:** Regulares mensais, {br(len(alvo), 0)} assinantes em 30/09/2026. A oferta, desafio ou cupom, depende do retorno.
 - **Não contatar:** Parados ({br((hoje.segmento == PA).sum(), 0)} em 30/09). Qualquer ação com eles precisa de teste pequeno antes.
@@ -225,7 +253,7 @@ p.texto(f"""
 - Risco alto não basta para escolher quem contatar. O modelo diz quem tende a sair; esta página diz em quem o contato ajuda.
 """)
 
-p.secao("5. O que pode enganar")
+p.secao("6. O que pode enganar")
 eqt = eq.reset_index()
 eqt["segmento"] = pd.Categorical(eqt.segmento, ORDEM)
 eqt = eqt.sort_values(["segmento", "tratado"])
@@ -244,6 +272,6 @@ p.texto(f"""
 p.secao("Perguntas para a próxima etapa")
 p.texto("""
 - O grupo assume "agir nos Regulares mensais e não contatar Parados" como recomendação?
-- Que corte de risco do modelo usar dentro dos Regulares mensais?
+- Com o custo de cada oferta, até que faixa de risco o cupom se paga?
 """)
 print(f"artefato: {p.salvar('11_campanha_personas.html').relative_to(RAIZ)}")
