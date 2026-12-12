@@ -316,9 +316,9 @@ p.texto(f"""
 - É um teste de sensibilidade, não uma segmentação nova: ainda mantém k = 4 e mistura quem treina com quem não treina.
 """)
 
-p.secao("Perguntas para a próxima etapa")
-p.texto(f"""
-- Em tempo de casa, log (separa melhor os primeiros meses) ou raiz (mexe menos nos extremos)?
-- Com o novato medido direito, ele se separa sozinho no agrupamento ou precisa de regra própria?
+p.secao("O que segue daqui")
+p.texto("""
+- Em tempo de casa, log e raiz cabem na regra. A escolha entre as duas é feita na segmentação, pela estabilidade e pela
+  separação dos grupos, em [09 · Quem são os assinantes](09_personas.html).
 """)
 print(f"artefato: {p.salvar('03b_variaveis.html').relative_to(RAIZ)}")

@@ -156,5 +156,16 @@ if arq.exists():
 else:
     print("-      recusas_cobranca.csv não gerado: rode notebooks/recusas_cobranca_ouro.py")
 
+arq = OURO / "segmentos_personas.csv"
+if arq.exists():
+    pe = pd.read_csv(arq)
+    confere("segmentos_personas: pagantes ativos em 30/09", 14753, int((pe.data_ref == "2026-09-30").sum()))
+    confere("segmentos_personas: Parados com treino nas 12 semanas", 0,
+            int(((pe.segmento == "Parados") & (pe.treinos_12s > 0)).sum()))
+    confere("segmentos_personas: renovação desligada fora de Já desligou", 0,
+            int(((pe.renovacao == "desligada") != (pe.segmento == "Já desligou")).sum()))
+else:
+    print("-      segmentos_personas.csv não gerado: rode notebooks/segmentos_personas_ouro.py")
+
 print(f"\n{'Tudo certo.' if not falhas else f'{len(falhas)} conferência(s) falharam: {falhas}'}")
 sys.exit(1 if falhas else 0)

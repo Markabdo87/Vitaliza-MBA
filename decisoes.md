@@ -12,7 +12,7 @@ Como funciona:
   mudam juntos, no mesmo commit.
 - IDs: prefixo da seção + número, nunca reaproveitado. Em uso: `U` usuários · `A` assinaturas ·
   `E` eventos de assinatura · `P` pagamentos · `M` uso mensal · `T` atividades · `Z` amizades · `C` campanha ago/26 · `O` onboarding ·
-  `F` feed · `Q` pesquisa de saída · `S` tickets de suporte · `G` churn mensal (ouro) · `K` quem saiu em jul–set/26 (ouro) · `W` por que saem (ouro) · `V` variáveis antes de agrupar (ouro) · `L` segmentação (ouro) · `N` segmentos k-means de nove variáveis (ouro) · `R` recusas de cobrança (ouro) · `X` conciliação dos segmentos (ouro) · `H` validação com árvore de decisão (ouro) · `B` Board Deck (Artefato 2).
+  `F` feed · `Q` pesquisa de saída · `S` tickets de suporte · `G` churn mensal (ouro) · `K` quem saiu em jul–set/26 (ouro) · `W` por que saem (ouro) · `V` variáveis antes de agrupar (ouro) · `Y` personas em uso no Artefato 2 (ouro) · `L` segmentação (ouro) · `N` segmentos k-means de nove variáveis (ouro) · `R` recusas de cobrança (ouro) · `X` conciliação dos segmentos (ouro) · `H` validação com árvore de decisão (ouro) · `B` Board Deck (Artefato 2).
 - Decisão revista não se apaga: risque a antiga e aponte para a nova.
 - "Em aberto", no fim, é a lista de pendências: toda sessão que termina com algo pela
   metade deixa uma linha lá.
@@ -370,7 +370,29 @@ pagantes de L1 em 31/07/2026. Responde à devolutiva do Artefato 1: assimetria e
 | V1 | Variável de cauda longa num método de distância | **Transformar por regra**: zeros em ≥ 50% da base viram indicador tem/não tem, fora da distância; assimetria entre −1 e 1, só padronizar; senão log, e raiz se o log passar do limite; percentual não recebe log nem raiz | Padronizar iguala a escala, mas não encurta a cauda. O limite de 1 é regra de bolso, premissa do grupo | Medido nos 11.126 que treinaram, a base do k-means (V2). Dias sem treino 4,64 → 0,73 em log; treinos por semana 1,13 → −0,19 em log; tempo de casa 2,08 → −0,79 em log ou 0,98 em raiz; % ao ar livre −0,28, só padronizar; recusas (96% zeros), chamados + GPS (74%) e GPS falho (77%) viram indicador |
 | V2 | Quem não treinou nas 12 semanas | **Separar por regra**, antes do agrupamento | Recebia 0% ao ar livre, igual a quem só treina em ambiente fechado, e dias sem treino limitados pelo início do arquivo. Nenhuma transformação corrige isso | 562 de 11.688 (4,8%); 358 treinaram só em ambiente fechado |
 | V3 | Treinos por semana divididos por 12 para todos | **Dividir** pelas semanas desde o cadastro, até 12 | O novato não teve 12 semanas para treinar. Conta do cadastro, não da assinatura, porque os 7 dias de teste já têm treino em `atividades` | 1.948 assinantes (16,7%): mediana 1,1 → 2,5 treinos por semana; demais inalterados |
-| V4 | Log ou raiz em tempo de casa | **Escolher na segmentação**, pela estabilidade dos grupos, sem olhar a saída | As duas cabem no limite de V1, e a escolha pesa: Rand com os grupos publicados de 0,60 (log) e 0,96 (raiz) | nenhuma linha alterada |
+| V4 | Log ou raiz em tempo de casa | **Escolher na segmentação**, pela estabilidade dos grupos, sem olhar a saída (resolvido em Y3: raiz) | As duas cabem no limite de V1, e a escolha pesa: Rand com os grupos publicados de 0,60 (log) e 0,96 (raiz) | nenhuma linha alterada |
+
+## Personas em uso no Artefato 2 (ouro) (`3.ouro/segmentos.csv` + `3.ouro/segmentos_kmeans.csv` + prata → `3.ouro/segmentos_personas.csv`)
+
+Notebook: `notebooks/segmentos_personas_ouro.py`. Grão: assinante pagante ativo × data de referência (31/07 e
+30/09/2026), 28.785 linhas. Artefato: `artefatos/09_personas.html`. Responde à devolutiva do Artefato 1.
+As segmentações L e N seguem no repo como foram entregues; o plano da semana 10 usa esta.
+
+| # | Problema | Decisão | Motivo | Efeito na contagem |
+|---|---|---|---|---|
+| Y1 | Onde guardar a segmentação revisada | **Tabela nova**, sem alterar `segmentos.csv` nem `segmentos_kmeans.csv` | O Customer Segmentation Report foi entregue e corrigido com L e N, e os textos dele dependem desses grupos. Manter permite mostrar o antes e o depois | nenhuma linha alterada em L e N |
+| Y2 | Parados | **Definir por regra**: nenhum treino nas 12 semanas até a data de referência | V2. Em L, 553 dos 560 já eram quem não treinou | 562 em 31/07 (555 anuais, 7 mensais) · 515 em 30/09 |
+| Y3 | Transformação e k, em quem treinou | **Log** em treinos por semana (desde o cadastro, V3) e dias sem treino; **raiz** em tempo de casa; % ao ar livre só padronizada; **k = 4**. Critério: maior silhueta entre as combinações com Rand mínimo ≥ 0,90 em 30 reamostras, k de 3 a 5 | V1 e V4. A saída e o plano não participam. O notebook para se o critério passar a escolher outra combinação | raiz, k = 4: silhueta 0,291, Rand mínimo 0,943. Log, k = 4: 0,264 e 0,932. A vantagem é pequena e a separação segue fraca |
+| Y4 | Nomes | **Definir por regra** sobre as medianas: menor % ao ar livre = Regulares em ambiente fechado; maior tempo de casa = Veteranos; dos dois restantes, mais treinos = Regulares ao ar livre e menos = Irregulares | Um só jogo de nomes. "Irregulares" não leva "ao ar livre": 25% treinam mais em ambiente fechado | 31/07: Irregulares 2.127 · Regulares ao ar livre 4.171 · Regulares em ambiente fechado 3.651 · Veteranos 1.177. 30/09: 1.885 · 4.781 · 4.124 · 1.198 |
+| Y5 | Segunda segmentação (N) | **Não usar** no plano da semana 10. "Cobrança falhando" vira lista por regra: `recusa_180d = 1` | 96% da base tem zero recusas, então o grupo era só "teve recusa"; 58% dos Parados de N já tinham desligado. As variáveis de N continuam em uso | 445 com recusa em 31/07 · 462 em 30/09, os mesmos tamanhos do grupo de N |
+| Y6 | Perfil de cadastro | **Descrever** as personas com idade, sexo, cidade, aquisição, relógio, nível e dias planejados; não agrupar por eles | A devolutiva pede os assinantes descritos por si mesmos | idade mediana de 46 a 47 anos e mulheres de 51% a 53% em todas: o cadastro quase não distingue |
+| Y7 | Tamanho atual | **Classificar** 30/09 com a padronização e os centros de 31/07 | Igual a L8 | 12.503 nas personas · 2.250 já desligaram |
+
+### Resultado de referência
+
+Saída em 60 dias (L2): Parados 29,7% · Irregulares 17,2% · Regulares ao ar livre 12,7% · Regulares em ambiente
+fechado 10,3% · Veteranos 5,5%; média 12,9%. Rand ajustado com L: 0,66. Os Irregulares vêm de 1.562 Ativos ao
+ar livre e 519 Ativos em ambiente fechado de L.
 
 ## Segmentação (ouro) (`2.prata/*` → `3.ouro/segmentos.csv`)
 
@@ -723,6 +745,15 @@ assinantes, CAC R$ 118, CRM de R$ 40 mil/mês), como pedem o passo a passo v1 (0
 - H5: o aceite real do cupom decide se o corte do mensal deve ser baixo (recall) ou alto (precisão).
   Medir no próximo teste (uso do cupom, não só clique).
 - Comparar com o modelo da Tecnologia em 26/11: recall na folha de maior risco e AUC acima de 0,64.
+
+### Personas do Artefato 2
+
+- **Campanha por persona**: medir a resposta à campanha de ago/26 por persona e oferta contra o controle
+  (`campanha_segmentos_ouro.py`), agora com `segmentos_personas.csv`. A conta avulsa de 08/12, que aponta
+  Parados saindo mais quando contatados, foi feita com os grupos de L.
+- **Prioridade assumida pelo grupo**: decidir depois da campanha por persona.
+- **Árvore (H1–H7)**: ainda usa a persona "Ativos ao ar livre · mensal" de L. Escolher a persona nova e refazer.
+- **Nomes no mock do Board Deck**: trocar os grupos de L pelos cinco de Y4.
 
 ### Board Deck (Artefato 2)
 

@@ -116,7 +116,7 @@ Regras das camadas:
 - Cada notebook gera sua tabela do zero, roda da raiz e documenta as regras na docstring.
   Pode ser `.py` ou Jupyter (`.ipynb`), a gosto de quem escreve: o que importa é rodar do zero.
 - Ao criar uma tabela nova, registre-a em "Tabelas prontas" abaixo.
-- `artefatos/00_historia_da_eda.html` resume as páginas 01–04 (EDA da semana 5, no lugar do
+- `artefatos/00_historia_da_eda.html` resume as páginas 01–04, 03b e 09 (EDA da semana 5, no lugar do
   mini deck); é gerada por `notebooks/eda_historia.py`, que lê o ouro e não cria tabela.
 - `artefatos/customer_segmentation_report.html` é gerado por `notebooks/relatorio_segmentacao.py`
   a partir do ouro e de `estudos-analises/customer_segmentation_report.template.html`. Edite o
@@ -216,6 +216,8 @@ Já confirmado:
 - **atividades:** o arquivo só cobre 01/01–30/09/2026 (não há treino de 2024–2025); desde 15/04/2026 o app grava `tipo` em inglês (`run`, `walk`…); treino de
   relógio chega duas vezes (relógio + app, removido pela T3); GPS falho (`gps_ok = False`) só na
   versão nova do app, com distância sem sentido.
+- **Novato sem 12 semanas de histórico:** 1.948 pagantes de 31/07 têm menos de 12 semanas de cadastro. `treinos_semana`
+  de `segmentos.csv` divide por 12 para todos e os faz parecer parados; use a de `segmentos_personas.csv` (V3).
 - **Dois treinos do mesmo usuário no mesmo minuto** (tipo ou medidas diferentes) não são a cópia
   relógio + app da T3. A prata deixa **um** registro por (`user_id`, `inicio_brt`) — relógio antes
   de app, menor `atividade_id` no empate —, o que é **premissa** (um treino por minuto), não erro
@@ -251,6 +253,7 @@ Ao descobrir uma armadilha nova, acrescente aqui.
 | `dados/3.ouro/assinantes_30jun26.csv` | `notebooks/assinantes_30jun26_ouro.py` | um assinante pagante ativo em 30/06/2026 | 14.059 assinantes, `saiu` = fim entre 01/07 e 30/09/2026 (2.343, 16,7%) (K1); variáveis medidas até 30/06; compare dentro de `plano` e, no anual, só `vence_jul_set = 1` (K6); `renovacao_30jun` = renovação ligada/desligada em 30/06 (K7); gera `artefatos/02_quem_saiu.html` |
 | `dados/3.ouro/saidas.csv` | `notebooks/saidas_ouro.py` | uma assinatura paga encerrada (= um `user_id`) | 17.830 saídas de 07/07/2024 a 30/09/2026; `tipo_saida` voluntária/involuntária/devolução pelo `motivo_fim` (W2), a soma por mês = perdas do `churn_mensal` (W3); `antecedencia_dias` só nas voluntárias, pelo último desligamento (W4); `pesquisa_*` só para quem respondeu (site, jun–set/26); gera `artefatos/03_por_que_saem.html` |
 | `dados/3.ouro/segmentos.csv` | `notebooks/segmentos_ouro.py` | um assinante pagante ativo × `data_ref` (2026-07-31 ou 2026-09-30) | `segmento` = Parados, Ativos ao ar livre, Ativos em ambiente fechado, Veteranos (k-means k = 4 nas quatro variáveis da aula, ajustado em 31/07, L1–L5) ou Já desligou (renovação desligada, fora do agrupamento); `saiu_60d` só em 31/07 e fora de Já desligou (L2); 30/09 classificado com os mesmos centros (L8), 14.753 ativos; gera `artefatos/04_segmentos.html` |
+| `dados/3.ouro/segmentos_personas.csv` | `notebooks/segmentos_personas_ouro.py` | um assinante pagante ativo × `data_ref` (2026-07-31 ou 2026-09-30) | **segmentação em uso no Artefato 2** (Y1–Y7): `segmento` = Parados (regra), Irregulares, Regulares ao ar livre, Regulares em ambiente fechado, Veteranos (k-means) ou Já desligou; `segmento_artefato1` = grupo de L; `recusa_180d` = lista de cobrança; `treinos_semana` conta desde o cadastro (difere da coluna de mesmo nome em `segmentos.csv`); gera `artefatos/09_personas.html` |
 | `dados/3.ouro/variaveis.csv` | `notebooks/variaveis_ouro.py` | variável × base × transformação | 15 variáveis candidatas à segmentação em 31/07/2026: assimetria, zeros e extremos sem transformação, em raiz, log e Yeo-Johnson, com a proposta por regra (V1–V4); gera `artefatos/03b_variaveis.html` |
 | `dados/3.ouro/pagamentos_mensal.csv` | `notebooks/pagamentos_mensal_ouro.py` | mês × meio de pagamento | jul/24–set/26; aprovadas, devoluções (no mês do lançamento) e recusadas; `valor_bruto` = aprovado − devolvido; soma set/26 = referência abaixo |
 | `dados/3.ouro/segmentos_kmeans.csv` | `notebooks/segmentos_kmeans_ouro.py` | assinante × data de referência (31/07 e 30/09/26) | k-means k = 4 em 9 variáveis de comportamento (N1–N7); `segmento`, variáveis, plano/canal/sistema e `saiu_60d` (só em 31/07); gera `artefatos/05_segmentos_kmeans.html` |

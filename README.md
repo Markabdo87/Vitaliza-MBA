@@ -104,6 +104,8 @@ algumas afirmações exigem revisão humana quando os dados mudam; consulte `est
 | `dados/3.ouro/saidas.csv` | `notebooks/saidas_ouro.py` | uma assinatura paga encerrada, com o tipo de saída, a antecedência do aviso e a pesquisa de saída · gráficos em `artefatos/03_por_que_saem.html` |
 | `dados/3.ouro/segmentos.csv` | `notebooks/segmentos_ouro.py` | um assinante pagante ativo em 31/07 ou 30/09/2026, com as variáveis do k-means e o segmento · gráficos e personas em `artefatos/04_segmentos.html` |
 | `dados/3.ouro/pagamentos_mensal.csv` | `notebooks/pagamentos_mensal_ouro.py` | volume de pagamentos por mês e meio, jul/24–set/26 |
+| `dados/3.ouro/variaveis.csv` | `notebooks/variaveis_ouro.py` | distribuição e transformação proposta das variáveis antes de agrupar · `artefatos/03b_variaveis.html` |
+| `dados/3.ouro/segmentos_personas.csv` | `notebooks/segmentos_personas_ouro.py` | personas em uso no Artefato 2 (Parados por regra + k-means) · `artefatos/09_personas.html` |
 | `dados/3.ouro/segmentos_kmeans.csv` | `notebooks/segmentos_kmeans_ouro.py` | 4 segmentos k-means da base paga (31/07 e 30/09/26) com saída em 60 dias · `artefatos/05_segmentos_kmeans.html` |
 | `dados/3.ouro/segmentos_plano.csv` | `notebooks/segmentos_plano_ouro.py` | personas L × plano; sinal de saída e término na mesma base · `artefatos/07_segmentos_por_plano.html` |
 | `dados/3.ouro/recusas_cobranca.csv` (+ `.xlsx`) | `notebooks/recusas_cobranca_ouro.py` | histórico de cada cobrança recusada e seu desfecho (recuperada, perdida, em aberto), jul/24–set/26 · gráficos em `artefatos/06_recusas_cobranca.html` |

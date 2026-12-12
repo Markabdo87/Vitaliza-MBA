@@ -454,3 +454,30 @@ vê (recall) em cada corte, e quanto vale contatar conforme a oferta? Decisões 
 - WANG, R. Y.; STRONG, D. M. Beyond accuracy: what data quality means to data consumers.
   **Journal of Management Information Systems**, v. 12, n. 4, 1996.
 - WICKHAM, H. Tidy data. **Journal of Statistical Software**, v. 59, n. 10, 2014.
+
+---
+
+## Etapa 09 · Variáveis e personas revisadas (`artefatos/03b_variaveis.html`, `artefatos/09_personas.html`)
+
+**Pergunta.** Tratadas a ausência de treino e a cauda longa, em quantos grupos os pagantes se dividem, e quem são?
+
+**Para onde vai.** Personas do plano de intervenção e do briefing da IA generativa (semana 10).
+
+### Conceitos
+
+- **Padronizar não é transformar.** O z-score iguala a escala; a cauda continua. Como o k-means usa distância ao
+  quadrado, um valor a 7 desvios pesa 49 vezes um valor a 1 desvio.
+- **Log e raiz.** O log aproxima razões: de 1 para 3 meses conta como de 1 para 3 anos. A raiz encurta menos. Nenhum
+  dos dois é exigido pelo k-means; servem para os extremos não decidirem os grupos.
+- **Zero estrutural.** Quem não treinou não tem "0% ao ar livre": a medida não existe para essa pessoa. O caso se trata
+  com regra, não com transformação.
+- **Exposição.** Uma taxa por semana só é comparável se o denominador for o tempo em que a pessoa podia treinar.
+
+### Pontos em debate
+
+| # | Ponto | Opções | Proposta | Status |
+|---|---|---|---|---|
+| D09.1 | Tempo de casa | log · raiz | raiz: maior silhueta, com estabilidade parecida. A diferença é pequena | **aplicado** (Y3) |
+| D09.2 | Número de personas | 4 (k = 3) · 5 (k = 4) | 5: k = 4 separa melhor que k = 3 e mantém os Veteranos | **aplicado** (Y3) |
+| D09.3 | Segunda segmentação | corrigir · aposentar | aposentar; a recusa vira lista por regra | **aplicado** (Y5) |
+| D09.4 | Prioridade | taxa · volume · resposta à campanha | decidir com a campanha por persona | **aberto** |
