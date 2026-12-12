@@ -265,7 +265,8 @@ p.texto(f"""
 - **Parados que não abriram também saíram mais:** {br(100 * pa_abriu.loc[0, 'mean'])}% entre os que não abriram e
   {br(100 * pa_abriu.loc[1, 'mean'])}% entre os que abriram. O efeito não depende da abertura registrada; pode vir de ver a notificação
   sem tocar nela. O mecanismo não está provado.
-- **Uma campanha só**, com três mensagens, num único dia. Outra mensagem pode ter outro efeito.
+- **Uma campanha só**, com três mensagens, num único dia, por push e e-mail. Outra mensagem ou outro canal, como WhatsApp, pode
+  ter outro efeito.
 - **Muitas comparações.** "Firme" resiste à correção de Bonferroni dentro do quadro; "indício" não resiste.
 - **Quem já tinha desligado** não religou mais com o contato: {br(rel['taxa_contatados'])}% contra {br(rel['taxa_controle'])}% no controle.
 """)

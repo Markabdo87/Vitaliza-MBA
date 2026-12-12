@@ -137,11 +137,11 @@ def tipos(sg, q=3):
     return ", ".join(f"{NOME_TIPO[k]} ({br(v, 0)}%)" for k, v in t.items())
 
 
-def cartao(sg, tag, quem, busca, hip, acao=False):
+def cartao(sg, quem, busca, hip):
     linhas = [("Quem é", quem), ("O que busca", busca), ("Hipótese de saída", hip)]
     corpo = "".join(f"<div><dt>{r}</dt><dd>{t}</dd></div>" for r, t in linhas)
-    return (f'<article class="persona-card"><div class="persona-heading"><h3>{sg}</h3><span class="persona-tag{" acao" if acao else ""}">'
-            f'{tag}</span></div><div class="persona-stats"><span><b>{br(n[sg], 0)}</b>assinantes</span><span><b>{br(anual[sg], 0)}%</b>'
+    return (f'<article class="persona-card"><div class="persona-heading"><h3>{sg}</h3></div>'
+            f'<div class="persona-stats"><span><b>{br(n[sg], 0)}</b>assinantes</span><span><b>{br(anual[sg], 0)}%</b>'
             f'no anual</span><span><b>{br(media_t[sg])}</b>treinos por semana</span></div><dl class="field-list">{corpo}</dl></article>')
 
 
@@ -156,20 +156,20 @@ def rotina(sg):
 
 
 cartoes = "".join([
-    cartao(AR, "Agir no mensal", f"Corre, pedala ou caminha: {tipos(AR)}. {rotina(AR)}",
+    cartao(AR, f"Corre, pedala ou caminha: {tipos(AR)}. {rotina(AR)}",
            f"{obj(AR, 'Evento com data')} têm um evento com data e {obj(AR, 'Desempenho no esporte')} querem render mais no esporte.",
-           "O objetivo com data é cumprido e falta o próximo.", True),
-    cartao(FE, "Agir no mensal", f"Treina em ambiente fechado: {tipos(FE)}. {rotina(FE)}",
+           "O objetivo com data é cumprido e falta o próximo."),
+    cartao(FE, f"Treina em ambiente fechado: {tipos(FE)}. {rotina(FE)}",
            f"{obj(FE, 'Pausa para a cabeça')} procuram uma pausa para a cabeça, a maior fatia entre as personas. "
-           f"{obj(FE, 'Saúde')} falam de saúde.", "No mensal, a rotina ainda é recente e o reajuste pesa a cada cobrança.", True),
-    cartao(IRR, "Testar", f"Planejou {br(plan[IRR])} dias por semana e faz {br(media_t[IRR])} treinos (médias). {rotina(IRR)}",
+           f"{obj(FE, 'Saúde')} falam de saúde.", "No mensal, a rotina ainda é recente e o reajuste pesa a cada cobrança."),
+    cartao(IRR, f"Planejou {br(plan[IRR])} dias por semana e faz {br(media_t[IRR])} treinos (médias). {rotina(IRR)}",
            f"{obj(IRR, 'Saúde')} falam de saúde e {obj(IRR, 'Companhia')} querem companhia, a maior fatia entre as personas.",
            "O hábito não se firmou: a pessoa continua, mas sem regularidade."),
-    cartao(PA, "Não contatar", f"Não treina há pelo menos 12 semanas: {br(med.loc[PA, 'dias_sem_treino'], 0)} dias sem treino registrado "
+    cartao(PA, f"Não treina há pelo menos 12 semanas: {br(med.loc[PA, 'dias_sem_treino'], 0)} dias sem treino registrado "
            f"e {br(med.loc[PA, 'tempo_casa_dias'] / 30.4375, 0)} meses de casa (medianas).",
            f"{obj(PA, 'Evento com data')} tinham um evento com data, a maior fatia entre as personas.",
            "O evento passou e o anual segue pago. O contato pode lembrar a pessoa de cancelar."),
-    cartao(VE, "Monitorar", f"Está há {br(med.loc[VE, 'tempo_casa_dias'] / 365.25)} anos na Vitaliza (mediana). Treina de tudo: {tipos(VE)}.",
+    cartao(VE, f"Está há {br(med.loc[VE, 'tempo_casa_dias'] / 365.25)} anos na Vitaliza (mediana). Treina de tudo: {tipos(VE)}.",
            f"{obj(VE, 'Saúde')} falam de saúde e {obj(VE, 'Pausa para a cabeça')} de uma pausa para a cabeça.",
            "Hábito formado. Parte é sobrevivência: quem não gostou já saiu."),
 ])
@@ -218,11 +218,14 @@ reduziu a saída deles: {pp(ep.loc[(AR, 'mensal'), 'efeito_pp'])} ao ar livre e 
 Treinos: 09/07 a 30/09/2026.</p></section>
 
 <section id="personas"><p class="section-kicker">03 · Personas</p><h2>Cinco rotinas diferentes</h2>
-<div class="persona-grid">{cartoes}
-<article class="persona-card lista"><div class="persona-heading"><h3>Fora das personas</h3><span class="persona-tag">Listas</span></div>
-<dl class="field-list"><div><dt>Já desligou a renovação: {br(n['Já desligou'], 0)}</dt><dd>A decisão foi tomada. O contato de agosto não fez
-mais gente religar.</dd></div><div><dt>Cobrança recusada em 180 dias: {br(recusa, 0)}</dt><dd>Problema de pagamento, em qualquer persona.
-Pede correção da cobrança, não oferta.</dd></div></dl></article></div>
+<div class="persona-grid">{cartoes}</div>
+<h3 style="margin-top:30px">Duas regras operacionais, que não são personas</h3>
+<p>Persona descreve a rotina. Estas listas dependem só do estado da assinatura e têm ação própria.</p>
+<div class="table-wrap"><table><tr><th>Lista</th><th>Regra</th><th class="num">Assinantes</th><th>O que fazer</th></tr>
+<tr><td><b>Já desligou a renovação</b></td><td>Renovação automática desligada. Fica fora das personas</td><td class="num">{br(n['Já desligou'], 0)}</td>
+<td>A decisão foi tomada. O contato de agosto não fez mais gente religar</td></tr>
+<tr><td><b>Cobrança recusada</b></td><td>Alguma recusa em 180 dias. Pode estar em qualquer persona</td><td class="num">{br(recusa, 0)}</td>
+<td>Corrigir a cobrança, sem oferta</td></tr></table></div>
 <p class="source-note">Retrato de 30/09/2026. Os treinos por semana são médias. As hipóteses de saída são leituras do grupo, ainda não testadas.</p></section>
 
 <section id="metodo"><p class="section-kicker">04 · Como os grupos se formam</p><h2>Cotovelo e silhueta apontam quatro grupos, mais os Parados</h2>
@@ -232,18 +235,18 @@ k-means com quatro variáveis, todas normalizadas antes de agrupar.</p>
 <tr><td>Treinos por semana</td><td>log + padronização</td><td>Poucas pessoas treinam muito e puxariam os centros</td></tr>
 <tr><td>Dias sem treino</td><td>log + padronização</td><td>Cauda longa à direita</td></tr>
 <tr><td>Tempo de casa</td><td>raiz + padronização</td><td>O log inverteria a cauda</td></tr>
-<tr><td>% ao ar livre</td><td>só padronização</td><td>Vai de 0 a 100, sem cauda</td></tr></table></div>
+<tr><td>% ao ar livre</td><td>só padronização</td><td>Vai de 0 a 100, sem cauda. Medido só em quem treinou: zero aqui é treino em ambiente fechado, não ausência de treino</td></tr></table></div>
 <div class="duas">{curva(iner, "Cotovelo: dispersão dentro dos grupos (k = 1 vale 100)", lambda v: br(v, 0))}
 {curva(sil, "Silhueta: separação entre os grupos", lambda v: br(v, 3))}</div>
 <p class="source-note">Eixo horizontal: número de grupos (k). O cotovelo é o ponto mais distante da reta entre k = 1 e k = 8. A silhueta de
 {br(sil[4], 2)} é baixa: os grupos são regiões de um contínuo, não blocos isolados. Plano, cadastro e saída não entram no agrupamento.</p></section>
 
 <section id="saida"><p class="section-kicker">05 · Saída e resposta ao contato</p><h2>Quem mais sai não é quem mais responde</h2>
-<div class="table-wrap"><table><tr><th>Persona</th><th class="num">Saída em 60 dias</th><th class="num">Campanha: sem contato</th>
+<div class="table-wrap"><table><tr><th>Persona</th><th class="num">Taxa histórica do grupo (60 dias)</th><th class="num">Campanha: sem contato</th>
 <th class="num">Campanha: com contato</th><th class="num">Efeito do contato</th><th>Leitura</th></tr>{linhas_ef}</table></div>
 <p class="source-note">Saída = desligou a renovação, cancelou ou expirou. Primeira coluna: {br(len(j), 0)} assinantes de 31/07, de 01/08 a 29/09 (média
 {br(media)}%). Campanha: sorteio de 10/08/2026, saída até 30/09. A taxa de 60 dias dos Parados é alta porque a maioria deles foi contatada.
-"Firme" resiste à correção para várias comparações.</p></section>
+Nenhuma destas taxas é o risco de uma pessoa: esse vem do <a href="10_floresta.html">modelo</a>, assinante por assinante. "Firme" resiste à correção para várias comparações.</p></section>
 
 <section id="prioridade"><p class="section-kicker">06 · Prioridade</p><h2>O que recomendamos</h2>
 <div class="priority-grid">
@@ -256,7 +259,7 @@ no mensal e {pp(ep.loc[(IRR, 'anual'), 'efeito_pp'])} no anual.</p></article>
 em sete semanas. Ao ar livre, só o desafio reduziu a saída ({pp(ad.efeito_pp)}): vale testar de novo.</p></article></div></section>
 
 <section id="limites"><p class="section-kicker">07 · Limites</p><h2>O que este relatório não prova</h2>
-<ul class="source-list"><li>O efeito vem de uma campanha só, com três ofertas, num único dia.</li>
+<ul class="source-list"><li>O efeito vem de uma campanha só, com três ofertas, num único dia, por push e e-mail. Não vale para WhatsApp.</li>
 <li>Não se sabe por que os Parados saem mais com o contato. A lembrança da cobrança é hipótese.</li>
 <li>O objetivo foi escrito no cadastro e pode ter mudado.</li>
 <li>Treino fora do app não aparece: um Parado pode treinar sem registrar.</li></ul>

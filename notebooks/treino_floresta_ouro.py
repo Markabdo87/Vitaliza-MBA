@@ -533,6 +533,8 @@ p.texto(f"""
 - **Treino, tempo de casa e persona dizem quase a mesma coisa.** Embaralhar um só custa pouco, porque o modelo usa os outros. Os três juntos custam {br(jt.ligada, 3)}
   de AUC na renovação ligada.
 - O Gini favorece variável contínua, com muitos cortes possíveis; o embaralhamento não. Nenhum dos dois diz o que **causa** a saída.
+- **% ao ar livre igual a zero tem dois sentidos:** não treinou ou só treinou em ambiente fechado. O modelo separa os dois pela persona
+  "Parados" e pelos dias sem treino; sozinha, a variável não indica preferência.
 """)
 
 p.secao("9. Limites")

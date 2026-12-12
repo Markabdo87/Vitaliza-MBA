@@ -589,6 +589,11 @@ assinantes, CAC R$ 118, CRM de R$ 40 mil/mês), como pedem o passo a passo v1 (0
 |---|---|---|---|---|
 | B1 | Número do deck diferente do número do enunciado ou da aula | **Usar o nosso** (ouro), com a fonte no rodapé; o da aula vira nota de conferência quando divergir | Os números dependem da limpeza; o passo a passo exige que todo número tenha origem e que o deck mostre trabalho próprio | — |
 | B2 | Perdas por mês no slide 1 | **Média de `perdas`** do recorte total do `churn_mensal.csv`, jan–set/2026, e não 6,6% × 14.753 (conta da aula) | Média medida, não aproximação (B1) | 924/mês em 2026 (630/mês em 2025, +47%), contra ≈ 970 da aula; × CAC R$ 118 ≈ R$ 109 mil/mês, R$ 1,31 mi/ano |
+| B3 | Persona e regra operacional misturadas | **Separar**: persona descreve a rotina; "Já desligou" e "cobrança recusada" são listas com regra e ação próprias | Devolutiva de Negócios do Artefato 1 | nenhuma linha alterada |
+| B4 | Peças que não conversam | **Uma linha só** em todo material: evidência → segmento → score/threshold → intervenção → mensagem do app. Número que não serve a um desses elos sai | Devolutiva; critério "alinhamento ambidestro" (20%) | — |
+| B5 | Taxa do grupo lida como risco da pessoa | **Chamar** de "taxa histórica do grupo"; risco individual é só o score de J9, e efeito é só a diferença contra o controle (I3) | Devolutiva. São três medidas diferentes | — |
+| B6 | `pct_ar_livre = 0` | **Ler** como treino em ambiente fechado só em quem treinou. Em Parados é ausência de treino | Devolutiva; já garantido nas personas (Y2) | 562 Parados em 31/07 |
+| B7 | Objetivo de saúde escrito no cadastro | **Usar** só em agregado para descrever; não entra no prompt nem na regra de contato | Dado de saúde é sensível (Aula 9) e a mensagem não fala de saúde | — |
 
 ## Em aberto
 
@@ -803,6 +808,10 @@ assinantes, CAC R$ 118, CRM de R$ 40 mil/mês), como pedem o passo a passo v1 (0
 
 - **Prioridade assumida pelo grupo**: a campanha por persona (I1–I5) sugere agir nos Regulares mensais (4.813 em
   30/09), não contatar Parados e testar Irregulares. Falta o grupo assumir, e escolher desafio ou cupom pelo ROI.
+- **Threshold (proposta, falta o grupo decidir)**: nos Regulares mensais, ordenar pelo score e cortar onde o canal enche. O teto de 1.500
+  WhatsApp por mês equivale a score ≥ 0,129 em 30/09. A campanha de agosto usou só push + e-mail: o efeito medido vale para esses canais, que não
+  têm esse teto, e o desafio por eles pode ir a todos os 4.813. WhatsApp seria aposta nova, a testar com controle.
+  O guia pede ainda a frase de 24/11 e o corte defendido antes de 26/11, que só o grupo tem.
 - **Árvore (H1–H7)**: usa a persona "Ativos ao ar livre · mensal" de L. O modelo em uso passa a ser J; falta refazer a conta de valor por oferta com os
   Regulares mensais e o score de J.
 - **Nomes no mock do Board Deck**: trocar os grupos de L pelos cinco de Y4.
