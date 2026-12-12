@@ -12,7 +12,7 @@ Como funciona:
   mudam juntos, no mesmo commit.
 - IDs: prefixo da seção + número, nunca reaproveitado. Em uso: `U` usuários · `A` assinaturas ·
   `E` eventos de assinatura · `P` pagamentos · `M` uso mensal · `T` atividades · `Z` amizades · `C` campanha ago/26 · `O` onboarding ·
-  `F` feed · `Q` pesquisa de saída · `S` tickets de suporte · `G` churn mensal (ouro) · `K` quem saiu em jul–set/26 (ouro) · `W` por que saem (ouro) · `L` segmentação (ouro) · `N` segmentos k-means de nove variáveis (ouro) · `R` recusas de cobrança (ouro) · `X` conciliação dos segmentos (ouro) · `H` validação com árvore de decisão (ouro) · `B` Board Deck (Artefato 2).
+  `F` feed · `Q` pesquisa de saída · `S` tickets de suporte · `G` churn mensal (ouro) · `K` quem saiu em jul–set/26 (ouro) · `W` por que saem (ouro) · `V` variáveis antes de agrupar (ouro) · `L` segmentação (ouro) · `N` segmentos k-means de nove variáveis (ouro) · `R` recusas de cobrança (ouro) · `X` conciliação dos segmentos (ouro) · `H` validação com árvore de decisão (ouro) · `B` Board Deck (Artefato 2).
 - Decisão revista não se apaga: risque a antiga e aponte para a nova.
 - "Em aberto", no fim, é a lista de pendências: toda sessão que termina com algo pela
   metade deixa uma linha lá.
@@ -358,6 +358,19 @@ assinaturas, 2,1 a 3,6 nos outros métodos. Antecedência mediana (voluntárias 
 14 dias (loja 14, site 15), anual 157 (loja 151, site 175); 287 anuais (12,8%) desligaram
 exatamente 42 dias antes do fim. Pesquisa: "objetivo cumprido" em 55,3% dos comentários com
 tema; dos 187 que marcaram `preco` e comentaram, 2 falam de cobrança.
+
+## Variáveis antes de agrupar (ouro) (`3.ouro/segmentos.csv` + `3.ouro/segmentos_kmeans.csv` → `3.ouro/variaveis.csv`)
+
+Notebook: `notebooks/variaveis_ouro.py`. Grão: variável × base × transformação, 116 linhas. Artefato:
+`artefatos/03b_variaveis.html`; resumo na seção 7 de `artefatos/00_historia_da_eda.html`. Base: os 11.688
+pagantes de L1 em 31/07/2026. Responde à devolutiva do Artefato 1: assimetria e ausência de treino.
+
+| # | Problema | Decisão | Motivo | Efeito na contagem |
+|---|---|---|---|---|
+| V1 | Variável de cauda longa num método de distância | **Transformar por regra**: zeros em ≥ 50% da base viram indicador tem/não tem, fora da distância; assimetria entre −1 e 1, só padronizar; senão log, e raiz se o log passar do limite; percentual não recebe log nem raiz | Padronizar iguala a escala, mas não encurta a cauda. O limite de 1 é regra de bolso, premissa do grupo | 15 variáveis: dias sem treino 4,64 → 0,73 em log (só quem treinou); tempo de casa 2,02 → −0,84 em log ou 0,93 em raiz; recusas (96% zeros), chamados + GPS (75%) e GPS falho (77%) viram indicador |
+| V2 | Quem não treinou nas 12 semanas | **Separar por regra**, antes do agrupamento | Recebia 0% ao ar livre, igual a quem só treina em ambiente fechado, e dias sem treino limitados pelo início do arquivo. Nenhuma transformação corrige isso | 562 de 11.688 (4,8%); 358 treinaram só em ambiente fechado |
+| V3 | Treinos por semana divididos por 12 para todos | **Dividir** pelas semanas desde o cadastro, até 12 | O novato não teve 12 semanas para treinar. Conta do cadastro, não da assinatura, porque os 7 dias de teste já têm treino em `atividades` | 1.948 assinantes (16,7%): mediana 1,1 → 2,5 treinos por semana; demais inalterados |
+| V4 | Log ou raiz em tempo de casa | **Escolher na segmentação**, pela estabilidade dos grupos, sem olhar a saída | As duas cabem no limite de V1, e a escolha pesa: Rand com os grupos publicados de 0,60 (log) e 0,96 (raiz) | nenhuma linha alterada |
 
 ## Segmentação (ouro) (`2.prata/*` → `3.ouro/segmentos.csv`)
 
