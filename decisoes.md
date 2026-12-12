@@ -12,7 +12,7 @@ Como funciona:
   mudam juntos, no mesmo commit.
 - IDs: prefixo da seção + número, nunca reaproveitado. Em uso: `U` usuários · `A` assinaturas ·
   `E` eventos de assinatura · `P` pagamentos · `M` uso mensal · `T` atividades · `Z` amizades · `C` campanha ago/26 · `O` onboarding ·
-  `F` feed · `Q` pesquisa de saída · `S` tickets de suporte · `G` churn mensal (ouro) · `K` quem saiu em jul–set/26 (ouro) · `W` por que saem (ouro) · `V` variáveis antes de agrupar (ouro) · `Y` personas em uso no Artefato 2 (ouro) · `L` segmentação (ouro) · `N` segmentos k-means de nove variáveis (ouro) · `R` recusas de cobrança (ouro) · `X` conciliação dos segmentos (ouro) · `H` validação com árvore de decisão (ouro) · `B` Board Deck (Artefato 2).
+  `F` feed · `Q` pesquisa de saída · `S` tickets de suporte · `G` churn mensal (ouro) · `K` quem saiu em jul–set/26 (ouro) · `W` por que saem (ouro) · `V` variáveis antes de agrupar (ouro) · `I` campanha de ago/26 por persona (ouro) · `Y` personas em uso no Artefato 2 (ouro) · `L` segmentação (ouro) · `N` segmentos k-means de nove variáveis (ouro) · `R` recusas de cobrança (ouro) · `X` conciliação dos segmentos (ouro) · `H` validação com árvore de decisão (ouro) · `B` Board Deck (Artefato 2).
 - Decisão revista não se apaga: risque a antiga e aponte para a nova.
 - "Em aberto", no fim, é a lista de pendências: toda sessão que termina com algo pela
   metade deixa uma linha lá.
@@ -382,7 +382,7 @@ As segmentações L e N seguem no repo como foram entregues; o plano da semana 1
 |---|---|---|---|---|
 | Y1 | Onde guardar a segmentação revisada | **Tabela nova**, sem alterar `segmentos.csv` nem `segmentos_kmeans.csv` | O Customer Segmentation Report foi entregue e corrigido com L e N, e os textos dele dependem desses grupos. Manter permite mostrar o antes e o depois | nenhuma linha alterada em L e N |
 | Y2 | Parados | **Definir por regra**: nenhum treino nas 12 semanas até a data de referência | V2. Em L, 553 dos 560 já eram quem não treinou | 562 em 31/07 (555 anuais, 7 mensais) · 515 em 30/09 |
-| Y3 | Transformação e k, em quem treinou | **Log** em treinos por semana (desde o cadastro, V3) e dias sem treino; **raiz** em tempo de casa; % ao ar livre só padronizada; **k = 4**. Critério: maior silhueta entre as combinações com Rand mínimo ≥ 0,90 em 30 reamostras, k de 3 a 5 | V1 e V4. A saída e o plano não participam. O notebook para se o critério passar a escolher outra combinação | raiz, k = 4: silhueta 0,291, Rand mínimo 0,943. Log, k = 4: 0,264 e 0,932. A vantagem é pequena e a separação segue fraca |
+| Y3 | Transformação e k, em quem treinou | **Log** em treinos por semana (desde o cadastro, V3) e dias sem treino; **raiz** em tempo de casa; % ao ar livre só padronizada; **k = 4**. Critério: maior silhueta entre as combinações com Rand mínimo ≥ 0,90 em 30 reamostras, k de 3 a 5 | V1 e V4. A saída e o plano não participam. O notebook para se o critério passar a escolher outra combinação | raiz, k = 4: silhueta 0,291, Rand mínimo 0,943. Log, k = 4: 0,264 e 0,932. A vantagem é pequena e a separação segue fraca. **Confirmado por Pedro (PVS) em 12/12/2026**: log funciona bem e raiz em tempo de casa é aceitável; o que importa é cada variável chegar normalizada ao agrupamento, e não usar a mesma transformação em todas |
 | Y4 | Nomes | **Definir por regra** sobre as medianas: menor % ao ar livre = Regulares em ambiente fechado; maior tempo de casa = Veteranos; dos dois restantes, mais treinos = Regulares ao ar livre e menos = Irregulares | Um só jogo de nomes. "Irregulares" não leva "ao ar livre": 25% treinam mais em ambiente fechado | 31/07: Irregulares 2.127 · Regulares ao ar livre 4.171 · Regulares em ambiente fechado 3.651 · Veteranos 1.177. 30/09: 1.885 · 4.781 · 4.124 · 1.198 |
 | Y5 | Segunda segmentação (N) | **Não usar** no plano da semana 10. "Cobrança falhando" vira lista por regra: `recusa_180d = 1` | 96% da base tem zero recusas, então o grupo era só "teve recusa"; 58% dos Parados de N já tinham desligado. As variáveis de N continuam em uso | 445 com recusa em 31/07 · 462 em 30/09, os mesmos tamanhos do grupo de N |
 | Y6 | Perfil de cadastro | **Descrever** as personas com idade, sexo, cidade, aquisição, relógio, nível e dias planejados; não agrupar por eles | A devolutiva pede os assinantes descritos por si mesmos | idade mediana de 46 a 47 anos e mulheres de 51% a 53% em todas: o cadastro quase não distingue |
@@ -393,6 +393,26 @@ As segmentações L e N seguem no repo como foram entregues; o plano da semana 1
 Saída em 60 dias (L2): Parados 29,7% · Irregulares 17,2% · Regulares ao ar livre 12,7% · Regulares em ambiente
 fechado 10,3% · Veteranos 5,5%; média 12,9%. Rand ajustado com L: 0,66. Os Irregulares vêm de 1.562 Ativos ao
 ar livre e 519 Ativos em ambiente fechado de L.
+
+## Campanha de ago/26 por persona (ouro) (`3.ouro/segmentos_personas.csv` + prata → `3.ouro/uplift_personas.csv`)
+
+Notebook: `notebooks/uplift_personas_ouro.py`. Grão: quadro × persona × plano × oferta, 56 linhas. Artefato:
+`artefatos/11_campanha_personas.html`.
+
+| # | Problema | Decisão | Motivo | Efeito na contagem |
+|---|---|---|---|---|
+| I1 | Quem entra na comparação | **Usar** os sorteados com persona em 31/07 e renovação não desligada às 10h de 10/08/2026, hora do envio | Quem decidiu antes do envio não pode ter sido influenciado por ele | 11.387 de 14.120. Fora: 247 decidiram entre 01/08 e o envio, 2.144 já desligados em 31/07, 342 assinaram em agosto |
+| I2 | Resultado | **Definir**: desligou, cancelou ou expirou de 10/08 10h a 30/09/2026 | Igual a L2 e H4, na janela que existe depois do envio | 7 semanas; efeito que só apareça na renovação do anual não é visto |
+| I3 | Quem conta como contatado | **Todos** os sorteados para uma oferta, tenham aberto ou não | Comparar só quem abriu quebra o sorteio | 8.490 contatados · 2.897 no controle |
+| I4 | Muitas comparações | **Classificar**: firme (Bonferroni dentro do quadro), indício (só o intervalo de 95%) ou sem efeito claro | Com 56 comparações, algumas dariam diferença por acaso | firme em Parados e nos dois Regulares |
+| I5 | Nomes e base | **Usar** as personas Y, medidas antes do envio | Um só jogo de nomes | nenhuma linha alterada |
+
+### Resultado de referência
+
+Saída no controle → contatados (p.p.): Parados 7,1% → 36,3% (+29,2) · Irregulares 13,1% → 14,1% (+1,0) ·
+Regulares ao ar livre 13,9% → 9,3% (−4,6) · Regulares em ambiente fechado 10,7% → 7,5% (−3,2) · Veteranos 6,9% →
+4,0% (−2,9). Nos mensais, −7,3 ao ar livre e −5,7 em ambiente fechado. Quem já tinha desligado não religa mais com o
+contato (5,8% × 5,5%).
 
 ## Segmentação (ouro) (`2.prata/*` → `3.ouro/segmentos.csv`)
 
@@ -748,10 +768,8 @@ assinantes, CAC R$ 118, CRM de R$ 40 mil/mês), como pedem o passo a passo v1 (0
 
 ### Personas do Artefato 2
 
-- **Campanha por persona**: medir a resposta à campanha de ago/26 por persona e oferta contra o controle
-  (`campanha_segmentos_ouro.py`), agora com `segmentos_personas.csv`. A conta avulsa de 08/12, que aponta
-  Parados saindo mais quando contatados, foi feita com os grupos de L.
-- **Prioridade assumida pelo grupo**: decidir depois da campanha por persona.
+- **Prioridade assumida pelo grupo**: a campanha por persona (I1–I5) sugere agir nos Regulares mensais (4.813 em
+  30/09), não contatar Parados e testar Irregulares. Falta o grupo assumir, e escolher desafio ou cupom pelo ROI.
 - **Árvore (H1–H7)**: ainda usa a persona "Ativos ao ar livre · mensal" de L. Escolher a persona nova e refazer.
 - **Nomes no mock do Board Deck**: trocar os grupos de L pelos cinco de Y4.
 
