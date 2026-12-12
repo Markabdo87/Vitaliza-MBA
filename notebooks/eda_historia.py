@@ -1,6 +1,6 @@
 """Ouro -> artefatos/00_historia_da_eda.html: a história da EDA numa página só.
 
-Não gera tabela. Lê as quatro tabelas de ouro e refaz os números de cada etapa, para que a
+Não gera tabela. Lê as tabelas de ouro e refaz os números de cada etapa, para que a
 página-resumo nunca divirja das páginas 01–04. Roda depois dos notebooks *_ouro.py.
 
 Regras:
@@ -55,6 +55,7 @@ cm = pd.read_csv(OURO / "churn_mensal.csv")
 qs = pd.read_csv(OURO / "assinantes_30jun26.csv")
 sd = pd.read_csv(OURO / "saidas.csv", parse_dates=["inicio", "data_fim"])
 sg = pd.read_csv(OURO / "segmentos.csv")
+vr = pd.read_csv(OURO / "variaveis.csv").set_index(["variavel", "base", "transformacao"]).sort_index()
 
 # --- números de cada etapa ---------------------------------------------------------------------
 tot = cm[cm.recorte == "total"].set_index("mes")
@@ -196,7 +197,8 @@ que rodam do zero. {br(len(s30), 0)} assinantes pagantes ativos em 30/09/2026. C
 no mês ÷ ativos no dia 1, a métrica do enunciado.
 
 **Páginas de detalhe:** [01 · Churn mensal](01_churn_mensal.html) · [02 · Quem saiu](02_quem_saiu.html) ·
-[03 · Por que saem](03_por_que_saem.html) · [04 · Segmentos](04_segmentos.html).
+[03 · Por que saem](03_por_que_saem.html) · [03b · As variáveis antes de agrupar](03b_variaveis.html) ·
+[04 · Segmentos](04_segmentos.html).
 """)
 
 p.secao(f"1. O churn subiu de {br(med['2025'])}% para {br(med['2026'])}% ao mês")
@@ -312,7 +314,31 @@ p.texto(f"""
   é uma lista de reversão à parte ({br(deslig, 0)} assinantes em 30/09).
 """)
 
-p.secao(f"7. Os assinantes se dividem em {len(ORDEM)} grupos "
+p.secao("7. Antes de agrupar: algumas variáveis têm cauda longa")
+VAR_00 = [("dias_sem_treino", "com treino", "dias sem treino (quem treinou)"),
+          ("tempo_casa_dias", "todos", "tempo de casa"),
+          ("treinos_semana_exp", "todos", "treinos por semana (desde o cadastro)"),
+          ("pct_ar_livre", "com treino", "% ao ar livre (quem treinou)")]
+f = go.Figure()
+f.add_hrect(y0=-1, y1=1, fillcolor="#e6e5e0", opacity=0.5, line_width=0, layer="below")
+for t, rot_t, cor in [("nenhuma", "sem transformação", CORES[1]), ("log", "em log", CORES[0])]:
+    ys = [vr.loc[(v_, b_, t), "assimetria"] for v_, b_, _ in VAR_00]
+    f.add_trace(go.Bar(x=[r_ for *_, r_ in VAR_00], y=ys, name=rot_t, marker_color=cor,
+                       text=[br(y, 2).replace("-", "−") for y in ys], textposition="outside",
+                       hovertemplate="%{x}: %{y:.2f}<extra></extra>"))
+layout_padrao(f, "assimetria", altura=340)
+f.update_layout(barmode="group", margin=dict(t=48, b=60), separators=",.")
+p.figura(f, "Assimetria das variáveis de agrupamento em 31/07/2026. Faixa cinza: entre −1 e 1, onde padronizar basta.")
+tc, dst = vr.loc[("tempo_casa_dias", "todos")], vr.loc[("dias_sem_treino", "com treino")]
+p.texto(f"""
+- Tempo de casa ({br(tc.loc['nenhuma', 'assimetria'], 2)}) e dias sem treino ({br(dst.loc['nenhuma', 'assimetria'], 2)})
+  têm poucos assinantes com valores muito altos, que puxam os centros do k-means. O log traz as duas para a faixa.
+- Quem não treinou nas 12 semanas é outro público, não um valor extremo: log não resolve, separar por regra
+  resolve. Detalhe e proposta por variável em [03b · As variáveis antes de agrupar](03b_variaveis.html).
+- Os grupos da seção 8 usam as variáveis só padronizadas, sem log.
+""")
+
+p.secao(f"8. Os assinantes se dividem em {len(ORDEM)} grupos "
         f"{'estáveis' if estavel4 else 'que só se repetem em parte'}")
 f = go.Figure(go.Bar(
     y=ORDEM[::-1], x=seg["saída 60 dias (%)"][ORDEM[::-1]], orientation="h",
@@ -334,7 +360,7 @@ p.texto(f"""
   {br(silhueta, 2)}): são regiões de um contínuo. Detalhe em [04 · Segmentos](04_segmentos.html).
 """)
 
-p.secao("8. Personas e priorização preliminar")
+p.secao("9. Personas e priorização preliminar")
 def m(sg, col):
     return med_seg.loc[sg, col]
 
@@ -374,7 +400,7 @@ p.texto("""
   leva um grupo de controle sorteado, para medir o efeito (uplift) antes de escalar.
 """)
 
-p.secao("9. O que a EDA não responde")
+p.secao("10. O que a EDA não responde")
 p.texto(f"""
 - **Causa.** Cruzamento aponta suspeitos (reajuste, GPS falho, objetivo cumprido); só experimento
   sorteado, como a campanha de ago/26, chega perto de causa.
