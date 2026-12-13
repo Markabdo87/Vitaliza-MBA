@@ -600,6 +600,15 @@ assinantes, CAC R$ 118, CRM de R$ 40 mil/mês), como pedem o passo a passo v1 (0
 | B11 | WhatsApp | **Não usar** no plano, só em piloto com controle e até 1.500 mensagens/mês (R$ 600 sem oferta) | Canal novo, sem efeito medido; a campanha de 10/08 foi só push + e-mail | 1.474 acima de 0,129 é onde o teto encheria, mas nenhum resultado sustenta o canal |
 | B13 | Como a conta do ROI foi montada | **Margem conservadora** de R$ 29,72 (mensal da loja, R$ 33,92 − R$ 4,20), horizonte de **12 meses**, custo de IA por mensagem de R$ 0,005 (1.200 tokens de entrada a R$ 2,50/mi e 200 de saída a R$ 10/mi) e churn sem ação de **15,83%** (controle da campanha, ponderado pelas três faixas). Os três cenários mudam **só** o efeito: 2,2 · 6,5 · 10,7 p.p., que são os limites do IC de 95% do efeito medido, ponderado | O guia pede premissas escritas e nenhuma conversão de 100%. Usar o piso de margem deixa o número defensável ao Conselho; o mix 70/30 daria R$ 31,09 e subiria o ROI 4,6% | Planilha `artefatos/anexos/ROI_plano_retencao.xlsx`, com fórmulas abertas. Realista: 49,5 saídas evitadas em 60 dias e R$ 17.662 de margem preservada em 12 meses, por R$ 72 de custo sem cupom. Com cupom, o líquido do ano fica em R$ 389 no realista, −R$ 11.295 no pessimista e R$ 11.801 no otimista |
 | B12 | Testar o cupom em paralelo ao desafio | **Alternativa registrada** no anexo C do deck: desafio por push + e-mail para os 4.813 (R$ 48,13) e cupom sorteado em **metade da faixa alta** (798 pessoas, R$ 28.656), com os outros 799 de controle; total R$ 28,7 mil, sobram R$ 11,3 mil dos R$ 40 mil. **Proposto: falta o grupo decidir** | O cupom custa R$ 35,91, ou **1,2 meses de margem** por pessoa, e o que ele acrescenta ao desafio grátis nunca foi medido: a campanha mediu as ofertas juntas (−7,7 p.p. na faixa alta, IC de −12,5 a −2,9) | 312 saídas evitadas pelo desafio em 60 dias, R$ 9,3 mil de margem/mês. O teste distingue 4 p.p. ou mais; para se pagar em 12 meses o cupom precisa de 10 p.p. |
+| B14 | Câmbio da conta de custo de IA no ROI (slide 5) | **Premissa do grupo**: R$ 5,70 por US$ (PTAX de venda de 04/12/2026 = R$ 5,6934, Banco Central, arredondada). A H5 (validação da árvore) segue com R$ 5,50 e não é refeita | Os preços das APIs são em dólar e o enunciado não dá câmbio (seção 03 manda usar a tabela do provedor); usar a cotação mais recente da data do deck | Custo de IA por mês, opção A (Claude Sonnet 5.5): R$ 261,87, contra R$ 252,68 com R$ 5,50 (+R$ 9,19); B e C: +R$ 6,57 e +R$ 6,75 |
+| B15 | Tokens a mais por teste, regeração e erro de formato | **Premissa do grupo**: multiplicar os tokens de todas as tarefas de IA por 1,10 | O volume medido na prata é o mínimo; produção sempre reprocessa parte. Medir na amostra rotulada e trocar pelo número real | +10% no custo de tokens: +R$ 10,85/mês na opção A, +R$ 4,07 na B e +R$ 4,54 na C |
+| B16 | Custo de infraestrutura de IA (rubrica pede tokens **e** infraestrutura) | **Premissa do grupo, a confirmar**: US$ 25 por mês para hospedar o app (servidor pequeno + armazenamento), igual nas três opções | O enunciado não dá esse custo; valor de servidor pequeno de nuvem, a trocar pela cotação de quem for hospedar | R$ 142,50/mês: 54% do custo de IA na opção A e 76% e 74% nas B e C. ROI do cenário recomendado (desafio a todos os Regulares mensais): 118x (A), 156x (B), 152x (C) |
+
+Planilha do slide 5: `estudos-analises/board_deck/roi_custo_ia.xlsx`, gerada por `estudos-analises/board_deck/gera_roi_custo_ia.py`
+(só `openpyxl`; todas as contas em fórmula, premissas em azul com a fonte). Usa B14–B16, H5 (800/200 tokens por mensagem, aceite do
+cupom = clique), H7 (retido = CAC de R$ 118) e I6 (efeito por faixa de risco). Resultado de referência, por ciclo de 60 dias: desafio a
+todos os 4.813 Regulares mensais retém 312,8 assinantes (R$ 36.916); custo total R$ 310,00 na opção A. Cupom a todos com aceite de 16%:
+ROI 0,53x; com aceite total, −0,75x.
 
 ## Em aberto
 
@@ -841,6 +850,13 @@ assinantes, CAC R$ 118, CRM de R$ 40 mil/mês), como pedem o passo a passo v1 (0
   score de persona: maior score dos Parados e ainda assim sem contato, pela evidência da campanha (I1–I4).
 
 ### Board Deck (Artefato 2)
+
+- **ROI e custo de IA (slide 5, 13/12/2026).** Planilha pronta (B14–B16; renumeradas de B8–B10, que colidiam com as do deck). Ela compara provedores de IA; a conta de ROI do slide 5 é a da B13 (`artefatos/anexos/ROI_plano_retencao.xlsx`), e as duas precisam ser conciliadas (custo por mensagem R$ 0,005 na B13, câmbio e margem diferentes). Falta: (1) conferir os preços do Gemini 3.8 Flash
+  (US$ 0,75/3,75) e do GPT-5.4 mini (US$ 0,75/4,50) nas tabelas oficiais (vieram de agregadores; um diz que o Gemini dobra em
+  01/01/2027); (2) o grupo confirmar B15 e B16 e escolher o provedor (a diferença é de ~R$ 75/mês, então a escolha sai da
+  qualidade do texto e do tratamento de dados); (3) trocar os números copiados das páginas 09 e 11 por leitura do ouro
+  (`uplift_personas.csv`, `scores_floresta.csv`), virando notebook, quando o venv tiver Python ≥ 3.11 (o `pandas` 3.1 não instala
+  no Python 3.9 do sistema); (4) o efeito vem de uma campanha só: supor que se repete a cada ciclo não está testado.
 
 - **Slide 1, chamados do incidente de GPS (mai–jun/2026): contar ou tirar o número?** Em
   aberto (08/12/2026). O "por que agora" cita o incidente com uma lacuna `[n] tickets`. O número
