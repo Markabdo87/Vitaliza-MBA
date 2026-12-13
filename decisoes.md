@@ -806,6 +806,13 @@ assinantes, CAC R$ 118, CRM de R$ 40 mil/mês), como pedem o passo a passo v1 (0
 
 ### Personas do Artefato 2
 
+- **Handoff de 13/12/2026.** Feito: Artefato 1 corrigido (D1–D4), personas (Y), campanha por persona (I), modelo de churn (J) e
+  regras da devolutiva (B3–B7). Falta, nesta ordem, para 18/12: (1) o grupo assumir a recomendação e o corte; (2) slides 2 e 4 do
+  `artefatos/board_deck_mock.html` com as personas novas, a frase de 24/11 e três clientes reais; (3) ROI em planilha com fórmulas e
+  custo de IA, slide 5; (4) slides 3 e 6; (5) anexos: diário de decisões e registro de uso de IA. Para 20/12: app que mostra o
+  score (`dados/3.ouro/floresta.pkl`, `scores_floresta.csv`) e gera a mensagem. O guia é
+  `documentos/referencias-aulas/BoardDeck_Passo-a-passo_v1.pdf`, não o RETIFICADO.
+
 - **Prioridade assumida pelo grupo**: a campanha por persona (I1–I5) sugere agir nos Regulares mensais (4.813 em
   30/09), não contatar Parados e testar Irregulares. Falta o grupo assumir, e escolher desafio ou cupom pelo ROI.
 - **Threshold (proposta, falta o grupo decidir)**: nos Regulares mensais, ordenar pelo score e cortar onde o canal enche. O teto de 1.500
