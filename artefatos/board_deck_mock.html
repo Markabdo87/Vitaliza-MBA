@@ -49,7 +49,7 @@ h1 .gap{font-size:.62em;vertical-align:.15em}
 .kpi.roxo{color:var(--roxo)}
 .c2{grid-template-columns:repeat(2,minmax(0,1fr))}.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
 table{width:100%;border-collapse:collapse;font-size:.9em}
-th{text-align:left;font-size:.75em;letter-spacing:.06em;text-transform:uppercase;color:var(--verde);padding:.45em .5em;border-bottom:2px solid var(--roxo)}
+th{text-align:left;font-size:.75em;letter-spacing:.06em;text-transform:uppercase;color:var(--verde);padding:.45em .5em;border-bottom:2px solid var(--roxo);white-space:nowrap}
 td{padding:.5em;border-bottom:1px solid var(--cinza-claro);vertical-align:top}
 td:first-child{font-weight:700}
 .tag{display:inline-block;font-size:.7em;font-weight:700;padding:.15em .5em;border-radius:99px;background:var(--roxo);color:#fff}
@@ -108,25 +108,37 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
 <!-- 2. QUEM CANCELA -->
 <section class="slide">
   <div class="topo"><span class="pergunta">2 · O que os dados dizem sobre quem cancela?</span><span class="num">02</span></div>
-  <h1><span class="gap">[conclusão]</span> Ex.: o risco está nos Parados, mas o dinheiro em risco está nos Ativos ao ar livre</h1>
-  <div class="corpo" style="grid-template-columns:minmax(0,3fr) minmax(0,1.25fr)">
-    <table>
-      <thead><tr><th>Segmento (comportamento)</th><th>Assinantes · % base</th><th>Saída 60 d</th><th>Valor</th><th>Valor × Risco</th></tr></thead>
-      <tbody>
-        <tr><td>Ativos ao ar livre</td><td><span class="gap">[n] · [%]</span></td><td><span class="gap">[%]</span></td><td><span class="gap">[plano / tempo de casa]</span></td><td><span class="tag coral">Agir já</span></td></tr>
-        <tr><td>Parados</td><td><span class="gap">[n] · [%]</span></td><td><span class="gap">[%]</span></td><td><span class="gap">[…]</span></td><td><span class="tag verde">Agir barato</span></td></tr>
-        <tr><td>Ativos em ambiente fechado</td><td><span class="gap">[n] · [%]</span></td><td><span class="gap">[%]</span></td><td><span class="gap">[…]</span></td><td><span class="tag cinza">Monitorar</span></td></tr>
-        <tr><td>Veteranos</td><td><span class="gap">[n] · [%]</span></td><td><span class="gap">[%]</span></td><td><span class="gap">[…]</span></td><td><span class="tag">Não acordar</span></td></tr>
-        <tr><td style="color:#6b6f78">Já desligou a renovação</td><td><span class="gap">[n]</span></td><td>—</td><td colspan="2" class="nota">fora do agrupamento (L2): já decidiu; vai para o Caminho A</td></tr>
-      </tbody>
-    </table>
+  <h1>O risco está nos Parados (29,7%), mas 66% das saídas esperadas estão nos dois Regulares — os únicos em que o contato funciona</h1>
+  <div class="corpo" style="grid-template-columns:minmax(0,3.2fr) minmax(0,1.2fr)">
+    <div style="display:flex;flex-direction:column;gap:.5em">
+      <table>
+        <thead><tr><th>Persona (rotina)</th><th>30/09 · % base</th><th>Churn 60 d</th><th>Saídas 60 d</th><th>Valor</th><th>Contato</th><th>Decisão</th></tr></thead>
+        <tbody>
+          <tr><td>Parados</td><td>515 · 4%</td><td>29,7%</td><td>153</td><td>99% anual · 18 meses</td><td><b style="color:var(--coral)">+29,2 p.p.</b></td><td><span class="tag coral">Não acordar</span></td></tr>
+          <tr><td>Irregulares</td><td>1.885 · 15%</td><td>17,2%</td><td>324</td><td>57% anual · 9 meses</td><td>+1,0 p.p.</td><td><span class="tag cinza">Testar</span></td></tr>
+          <tr><td>Regulares ao ar livre</td><td>4.781 · 38%</td><td>12,7%</td><td>607</td><td>47% anual · 6 meses</td><td><b style="color:var(--verde)">−4,6 p.p.</b></td><td><span class="tag verde">Agir já</span></td></tr>
+          <tr><td>Regulares em ambiente fechado</td><td>4.124 · 33%</td><td>10,3%</td><td>425</td><td>46% anual · 7 meses</td><td><b style="color:var(--verde)">−3,2 p.p.</b></td><td><span class="tag verde">Agir já</span></td></tr>
+          <tr><td>Veteranos</td><td>1.198 · 10%</td><td>5,5%</td><td>66</td><td>63% anual · 55 meses</td><td>−2,9 p.p.</td><td><span class="tag">Monitorar</span></td></tr>
+          <tr><td style="color:#6b6f78">Já desligou a renovação</td><td>2.250</td><td>—</td><td>—</td><td colspan="3" class="nota">fora do agrupamento (Y1): já decidiu; vai para o Caminho A</td></tr>
+        </tbody>
+      </table>
+      <p class="nota">12.503 pagantes em 30/09 · 1.575 saídas esperadas em 60 dias · R$ 46,8 mil de margem por mês a esse ritmo (1.575 × R$ 29,72 do case). <b>Contato</b> = efeito da campanha de 10/08 contra o controle da mesma persona, em p.p.; negativo reduz a saída.</p>
+      <p class="nota">Idade e gênero descrevem, não disparam ação: a mediana de idade varia 1 ano e a fatia de mulheres, 1,7 p.p. entre as cinco personas. Tamanho e churn de <b>segmentos_personas_ouro.py</b>; contato de <b>uplift_personas_ouro.py</b> (I1–I6).</p>
+    </div>
     <div style="display:flex;flex-direction:column;gap:1em">
-      <div class="card verde"><span class="rot">O que mudou desde o Artefato 1</span><span><span class="gap">[mudança 1]</span> após a autoavaliação de 24/11 e a devolutiva de 08/12, e por quê.</span><span class="nota">obrigatório · ex.: persona ≠ segmento; disparo pelo dado, não pelo nome</span></div>
-      <div class="card borda"><span class="rot">Não acordar</span><span><span class="gap">[grupo]</span> fica fora: <span class="gap">[evidência da campanha de ago/26: tratado × controle]</span></span></div>
-      <p class="nota">Idade e gênero descrevem; não disparam ação.</p>
+      <div class="card verde">
+        <span class="rot">O que mudou desde o Artefato 1</span>
+        <ul class="l" style="font-size:.88em">
+          <li><b>Parados por regra</b>: nenhum treino em 12 semanas; 553 dos 560 já eram quem não treinou.</li>
+          <li><b>Irregulares aparecem</b>: 2.127 saíram de dentro dos dois grupos de ativos e saem 17,2%, contra 12,7% e 10,3% dos Regulares.</li>
+          <li><b>Um só jogo de nomes</b>: a 2ª segmentação sai do plano; &quot;cobrança recusada&quot; vira lista por regra (462).</li>
+        </ul>
+        <span class="nota">Devolutiva de 08/12 e autoavaliação de 24/11. Custo: silhueta 0,43 → 0,29.</span>
+      </div>
+      <div class="card borda"><span class="rot">Não acordar</span><span><b>Parados</b> ficam fora: 7,1% saíram sem contato e 36,3% com contato (+29,2 p.p.), nas três ofertas.</span></div>
     </div>
   </div>
-  <div class="rodape"><span>Fontes: <b>segmentos_ouro.py</b> (L1–L8, 31/07/26), <b>segmentos_plano_ouro.py</b> (X2), <b>campanha_ago26_prata.py</b></span><span>Números do arquivo, base de 14.753</span></div>
+  <div class="rodape"><span>Fontes: <b>segmentos_personas_ouro.py</b> (Y1–Y7) · <b>uplift_personas_ouro.py</b> (I1–I6) · <b>09_personas.html</b> §1 e §3</span><span>Base 30/09/26 · 12.503, sem &quot;já desligou&quot;</span></div>
 </section>
 
 <!-- 3. AS DUAS APOSTAS -->
@@ -151,38 +163,44 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
 <!-- 4. A RECOMENDAÇÃO -->
 <section class="slide">
   <div class="topo"><span class="pergunta">4 · O que vocês propõem?</span><span class="num">04</span></div>
-  <h1><span class="gap">[caminho]</span> Ex.: B nos Ativos ao ar livre com corte em <span class="gap">[score]</span>, A como rede para quem já desligou</h1>
+  <h1>B nos Regulares mensais (4.813): desafio sem custo para todos e cupom só acima do score 0,129 — e nenhum contato nos Parados</h1>
   <div class="corpo" style="grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto 1fr">
-    <div class="card escuro">
+    <div class="card escuro" style="font-size:.92em">
       <span class="rot">Por quê, em três argumentos</span>
-      <ul class="l"><li><span class="gap">[argumento 1]</span></li><li><span class="gap">[argumento 2]</span></li><li><span class="gap">[melhor objeção do caminho descartado, respondida com número]</span></li></ul>
+      <ul class="l">
+        <li>Mensais dos Regulares: <b>−7,3 p.p.</b> de saída ao ar livre e <b>−5,7 p.p.</b> em ambiente fechado. No anual, sem efeito claro.</li>
+        <li>Parados: <b>+29,2 p.p.</b> com contato. Ficam fora, apesar do churn de 29,7%.</li>
+        <li>Objeção ao Caminho A: a oferta na tela alcança <b>1.118 das 3.389 saídas</b> de jun–set/26 (33%).</li>
+      </ul>
     </div>
-    <div class="card verde">
+    <div class="card verde" style="font-size:.88em">
       <span class="rot">Threshold e preço do erro</span>
       <span>Frase de 24/11: <span class="gap">"Para [X], [precisão/recall] pesa mais porque…"</span></span>
-      <span>Antes do César: <span class="gap">[corte]</span> → depois (26/11): <span class="gap">[corte]</span></span>
-      <span>Precisão <span class="gap">[%]</span> · Recall <span class="gap">[%]</span> · alcança <span class="gap">[n]</span>/mês</span>
-      <span class="nota">Quem fica de fora: risco aceito pelo Conselho, não erro do modelo. Fonte: <b>validacao_arvore_ouro.py</b> (H1–H6)</span>
+      <span>Antes do César: <span class="gap">[corte]</span> → depois <b>0,129</b> = teto de 1.500 WhatsApp/mês</span>
+      <span>Precisão <b>16,9%</b> · recall <b>70,9%</b> no corte 0,10 (renovação ligada, no teste)</span>
+      <span><b>Por que recall:</b> o desafio não tem desconto; o falso positivo custa um contato, não um cupom. Com cupom (R$ 35,91) a precisão passa a pesar: −7,7 p.p. na faixa alta contra −4,8 na baixa.</span>
+      <span class="nota">Fica de fora: risco aceito pelo Conselho, não erro do modelo · <b>10_floresta.html</b> §6</span>
     </div>
     <div class="card borda" style="grid-column:1/2">
       <span class="rot">Três clientes reais</span>
-      <table style="font-size:.85em"><thead><tr><th>user_id</th><th>Segmento</th><th>Score</th><th>Corte</th><th>Ação</th></tr></thead>
+      <table style="font-size:.8em"><thead><tr><th>Linha</th><th>Persona</th><th>Score</th><th>Corte</th><th>Ação</th></tr></thead>
       <tbody>
-        <tr><td><span class="gap">[id]</span></td><td>Ar livre</td><td><span class="gap">[0,xx]</span></td><td>dentro</td><td>WhatsApp + desafio</td></tr>
-        <tr><td><span class="gap">[id]</span></td><td>Ar livre</td><td><span class="gap">[0,xx]</span></td><td>fora</td><td>push mensal</td></tr>
-        <tr><td><span class="gap">[id]</span></td><td>Veteranos</td><td><span class="gap">[0,xx]</span></td><td>—</td><td>não contatar</td></tr>
+        <tr><td><span class="gap">[nº]</span></td><td>R. ar livre · mensal</td><td><span class="gap">[0,xx]</span></td><td>dentro</td><td>WhatsApp + desafio</td></tr>
+        <tr><td><span class="gap">[nº]</span></td><td>R. fechado · mensal</td><td><span class="gap">[0,xx]</span></td><td>fora</td><td>push mensal</td></tr>
+        <tr><td><span class="gap">[nº]</span></td><td>Parados</td><td><span class="gap">[0,xx]</span></td><td>—</td><td>não contatar</td></tr>
       </tbody></table>
+      <span class="nota">De <code>dados/3.ouro/scores_floresta.csv</code> (J9), fora do clone</span>
     </div>
     <div class="card borda">
       <span class="rot">Marcos das 10 semanas</span>
       <div class="timeline">
-        <div class="marco"><div class="s">Sem. 2</div><span class="gap">[score em produção + piloto]</span></div>
-        <div class="marco"><div class="s">Sem. 6</div><span class="gap">[1ª leitura de uplift × controle]</span></div>
-        <div class="marco"><div class="s">Sem. 10</div><span class="gap">[escala ou corte]</span></div>
+        <div class="marco"><div class="s">Sem. 2</div><span>Score no app e piloto do desafio acima de 0,129, com controle</span></div>
+        <div class="marco"><div class="s">Sem. 6</div><span>1ª leitura de uplift. Abaixo de −3 p.p., corta-se a oferta, não o modelo</span></div>
+        <div class="marco"><div class="s">Sem. 10</div><span>Escala ou retreino mensal (piso de 0,68 de AUC)</span></div>
       </div>
     </div>
   </div>
-  <div class="rodape"><span>Fontes: <b>validacao_arvore_ouro.py</b>, scores em 30/09/26; aula do Prof. César (26/11)</span><span>Threshold provisório até a calibração final</span></div>
+  <div class="rodape"><span>Fontes: <b>treino_floresta_ouro.py</b> (J6–J9), scores em 30/09/26; <b>uplift_personas_ouro.py</b> (I1–I6); case v1 §03. Clientes reais: <code>dados/3.ouro/scores_floresta.csv</code></span><span>Corte 0,129 = teto de 1.500 WhatsApp/mês</span></div>
 </section>
 
 <!-- 5. PLANO E MÉTRICAS -->
@@ -193,10 +211,10 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
     <table style="grid-column:1/3;font-size:.82em">
       <thead><tr><th>Segmento</th><th>Gatilho</th><th>Degrau e canal</th><th>Oferta (case)</th><th>Custo/contato</th><th>Métrica</th></tr></thead>
       <tbody>
-        <tr><td>Ativos ao ar livre</td><td>score ≥ <span class="gap">[corte]</span></td><td>mid · WhatsApp (GenAI)</td><td><span class="gap">[desafio / 30% × 3 meses]</span></td><td>R$ 0,40 + oferta</td><td>saída 60 d × controle</td></tr>
-        <tr><td>Parados</td><td><span class="gap">[sinal]</span></td><td>low · push / e-mail</td><td>plano personalizado</td><td>≈ R$ 0,01</td><td>volta a treinar</td></tr>
+        <tr><td>Regulares mensais (4.813)</td><td>score ≥ 0,129</td><td>mid · WhatsApp (GenAI)</td><td>desafio, sem custo · cupom (30% × 3 meses) só no risco alto</td><td>R$ 0,40 + oferta</td><td>saída 60 d × controle</td></tr>
+        <tr><td>Irregulares</td><td><span class="gap">[sinal]</span></td><td>push / e-mail</td><td>plano personalizado</td><td>≈ R$ 0,01</td><td>volta a treinar</td></tr>
         <tr><td>Já desligou (A)</td><td>renovação desligada</td><td>high · CS (≤ 300/mês)</td><td><span class="gap">[pausa 60 d / 1 mês grátis]</span></td><td>R$ 18,00</td><td>religação</td></tr>
-        <tr><td>Não acordar</td><td><span class="gap">[regra]</span></td><td>nenhum contato</td><td>—</td><td>R$ 0</td><td>churn estável</td></tr>
+        <tr><td>Parados (não acordar)</td><td>qualquer contato sobe a saída</td><td>nenhum contato</td><td>—</td><td>R$ 0</td><td>churn estável</td></tr>
       </tbody>
     </table>
     <div class="card borda">

@@ -594,6 +594,9 @@ assinantes, CAC R$ 118, CRM de R$ 40 mil/mês), como pedem o passo a passo v1 (0
 | B5 | Taxa do grupo lida como risco da pessoa | **Chamar** de "taxa histórica do grupo"; risco individual é só o score de J9, e efeito é só a diferença contra o controle (I3) | Devolutiva. São três medidas diferentes | — |
 | B6 | `pct_ar_livre = 0` | **Ler** como treino em ambiente fechado só em quem treinou. Em Parados é ausência de treino | Devolutiva; já garantido nas personas (Y2) | 562 Parados em 31/07 |
 | B7 | Objetivo de saúde escrito no cadastro | **Usar** só em agregado para descrever; não entra no prompt nem na regra de contato | Dado de saúde é sensível (Aula 9) e a mensagem não fala de saúde | — |
+| B8 | Qual segmentação aparece nos slides 2 e 4 | **As cinco personas de Y** (Parados, Irregulares, Regulares ao ar livre, Regulares em ambiente fechado, Veteranos), e não os quatro grupos de L | Um só jogo de nomes (Y4) e o deck precisa conversar com o modelo e com o app, que já usam as personas Y. O slide 2 tem 5 linhas em vez das 3–4 do passo a passo; a priorização fica nas colunas de saída esperada e de contato | 30/09: as cinco somam 12.503, com 1.575 saídas esperadas em 60 dias e R$ 46,8 mil de margem por mês a esse ritmo (× R$ 29,72) |
+| B9 | Quem é o grupo "não acordar" | **Parados**, e só eles: saíram 7,1% sem contato e 36,3% com contato (+29,2 p.p.), nas três ofertas (I1–I4) | O passo a passo pede o grupo "não acordar" de Siegel e a campanha de ago/26 dá a evidência; o problema é o contato, não a oferta | 515 em 30/09, 153 saídas esperadas; nenhum contato, R$ 0 de custo |
+| B10 | Caminho e threshold da recomendação | **Caminho B** nos Regulares mensais (4.813 em 30/09), score ≥ **0,129** = teto de 1.500 WhatsApp/mês; **desafio sem custo para todos** da faixa e **cupom só no risco alto**; Parados fora. Rotina para recall (16,9% de precisão, 70,9% de recall no corte de 0,10) porque o desafio não tem custo de desconto | Efeito firme só nos mensais dos Regulares (−7,3 e −5,7 p.p.); o Caminho A alcança 1.118 das 3.389 saídas de jun–set. **Proposto: falta o grupo assumir** o caminho, o corte e a oferta (handoff de 13/12) | corta a oferta, não o modelo, se o uplift ficar abaixo de −3 p.p. na semana 6 (premissa do grupo; o menor efeito firme medido foi −5,7) |
 
 ## Em aberto
 
@@ -821,7 +824,10 @@ assinantes, CAC R$ 118, CRM de R$ 40 mil/mês), como pedem o passo a passo v1 (0
   O guia pede ainda a frase de 24/11 e o corte defendido antes de 26/11, que só o grupo tem.
 - **Árvore (H1–H7)**: usa a persona "Ativos ao ar livre · mensal" de L. O modelo em uso passa a ser J; falta refazer a conta de valor por oferta com os
   Regulares mensais e o score de J.
-- **Nomes no mock do Board Deck**: trocar os grupos de L pelos cinco de Y4.
+- **Nomes no mock do Board Deck**: trocar os grupos de L pelos cinco de Y4. **Feito em 14/12/2026** na branch
+  `feat/board-deck-personas`: slides 2 e 4 reescritos com as cinco personas (B8–B10) e o slide 5 com os mesmos nomes.
+  Continua aberto: a frase de 24/11 (só o grupo tem), o corte defendido antes da aula do César e as três linhas de
+  cliente do slide 4, que pedem `dados/3.ouro/scores_floresta.csv` (J9), fora do git.
 
 ### Board Deck (Artefato 2)
 
