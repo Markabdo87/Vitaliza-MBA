@@ -90,7 +90,7 @@ algumas afirmações exigem revisão humana quando os dados mudam; consulte `est
 `app/app_retencao.py` é o protótipo preditivo-generativo: escolhe um assinante, roda a random forest
 (`dados/3.ouro/floresta.pkl`), mostra score, segmento, decisão do plano e o que pesa no score, simula
 mudanças de comportamento e pede à API da Anthropic o push e o e-mail de retenção. A regra de contato é
-a do Board Deck (`notebooks/_plano.py`, decisões AP1–AP8 no `decisoes.md`).
+a do Board Deck (`notebooks/_plano.py`, decisões AW1–AW8 no `decisoes.md`).
 
 ```bash
 .venv/bin/python notebooks/app_clientes.py        # depois do pipeline acima: gera dados/3.ouro/app_clientes.csv

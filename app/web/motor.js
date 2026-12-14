@@ -34,7 +34,7 @@
     return novo;
   }
 
-  // Regra de contato (notebooks/_plano.py, AP3)
+  // Regra de contato (notebooks/_plano.py, AW3)
   function decide(seg, plano, score, corte, braco, fila) {
     if (seg === "Parados") return ["não contatar", "", "", 0, 0];
     if (REGULARES.includes(seg) && plano === "mensal") {

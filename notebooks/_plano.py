@@ -1,4 +1,4 @@
-"""Regra de contato do plano de retenção (AP3, a partir de B9–B12 do Board Deck). Não lê dado.
+"""Regra de contato do plano de retenção (AW3, a partir de B9–B12 do Board Deck). Não lê dado.
 
 Usada por `app_clientes.py`, que grava a decisão de cada assinante, e pelo app (`app/motor.py`), que refaz a
 decisão quando o usuário mexe nas variáveis. Uma regra só, nos dois lugares.
@@ -13,7 +13,7 @@ ORDEM = ["Parados", "Irregulares", "Regulares ao ar livre", "Regulares em ambien
 
 
 def braco_teste(user_id):
-    """AP5: sorteio fixo do teste dos Irregulares (md5 do user_id; par = contato)."""
+    """AW5: sorteio fixo do teste dos Irregulares (md5 do user_id; par = contato)."""
     return "contato" if int(hashlib.md5(user_id.encode()).hexdigest(), 16) % 2 == 0 else "controle"
 
 

@@ -269,7 +269,7 @@ function preparaMensagem(c) {
   const pode = c.gera_mensagem === 1;
   $("msg_intro").textContent = pode
     ? "O pedido leva segmento, score, treinos por semana, dias sem treino, tempo de casa, % ao ar livre, plano, dias até renovar e a oferta decidida (briefing do slide 5 do deck). O objetivo de saúde do cadastro não entra (B7)."
-    : `Sem mensagem da IA para este assinante (${c.acao}): o plano não o contata por push + e-mail (AP6).`;
+    : `Sem mensagem da IA para este assinante (${c.acao}): o plano não o contata por push + e-mail (AW6).`;
   $("gerar").disabled = !pode || !sample;
   $("outra").hidden = true; $("saida").hidden = true; $("conferencia").hidden = true;
   $("status").textContent = pode && !sample ? "A geração com Claude não está disponível nesta visualização; o pedido acima é exatamente o que seria enviado." : "";

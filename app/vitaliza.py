@@ -1,0 +1,251 @@
+"""Lógica do app de retenção da Vitaliza: score do modelo, explicação, regra de contato e mensagem gerada por IA.
+
+A interface (`app/app.py`, Marimo) só chama as funções daqui. Tudo que o app mostra vem de dois arquivos do ouro,
+gerados pelos notebooks:
+  - `dados/3.ouro/floresta.pkl`: a random forest treinada em 31/07/2026 (`treino_floresta_ouro.py`, J1–J11);
+  - `dados/3.ouro/vitrine_app.csv`: os 14.753 pagantes de 30/09/2026 com as variáveis do modelo e a regra de
+    contato (`vitrine_app_ouro.py`, AP1–AP6), mais `vitrine_app_medianas.csv`.
+
+A mensagem é escrita pelo Claude Sonnet 5.5 (o modelo da premissa H5 e da conta de custo do ROI). A chave fica em
+`.env` na raiz do repositório (`ANTHROPIC_API_KEY=...`), fora do git. Sem chave, o app funciona e mostra o prompt.
+"""
+from __future__ import annotations
+
+import json
+import os
+import pickle
+import re
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+RAIZ = Path(__file__).resolve().parents[1]
+OURO = RAIZ / "dados" / "3.ouro"
+sys.path.insert(0, str(RAIZ / "notebooks"))
+from _floresta import preve_arvore  # noqa: E402  (o mesmo código que treinou a floresta)
+
+MODELO_IA = os.environ.get("VITALIZA_MODELO_IA", "claude-sonnet-5-5")
+# US$ por 1 milhão de tokens do Claude Sonnet 5.5 (tabela da Anthropic, 03/11/2026) e câmbio da planilha de ROI
+PRECO_ENTRADA, PRECO_SAIDA, CAMBIO = 2.00, 10.00, 5.70
+
+EXEMPLOS = {  # os três clientes do slide 4 do Board Deck (scores_floresta.csv, 30/09/2026)
+    "u_4ebb135e": "Cliente 1 · Regulares ao ar livre, mensal",
+    "u_d73da443": "Cliente 2 · Regulares em ambiente fechado, mensal",
+    "u_c29dc8c1": "Cliente 3 · Parados, anual (não acordar)",
+}
+
+PERSONAS = {  # descrição de cada persona (artefatos/09_personas.html), usada no briefing da IA
+    "Parados": "não treina há 12 semanas ou mais; quase todos no plano anual",
+    "Irregulares": "treina pouco mais de uma vez por semana, quase sempre ao ar livre, há menos de um ano no app",
+    "Regulares ao ar livre": "treina perto de 3 vezes por semana, corre, caminha ou pedala, cerca de 6 meses de casa",
+    "Regulares em ambiente fechado": "treina 2 a 3 vezes por semana com força, funcional ou yoga, cerca de 7 meses de casa",
+    "Veteranos": "assina há mais de 4 anos e treina cerca de 2 vezes por semana",
+    "Já desligou": "desligou a renovação automática; a assinatura termina no fim do período pago",
+}
+
+OFERTAS = {  # ofertas do case (enunciado, seção 03)
+    "desafio de 6 semanas": "Desafio de 6 semanas montado para a rotina da pessoa. Sem custo e sem desconto.",
+    "desafio + cupom 30% por 3 meses": "Desafio de 6 semanas montado para a rotina da pessoa e 30% de desconto nas "
+                                       "próximas 3 mensalidades do plano mensal (de R$ 39,90 por R$ 27,93).",
+    "plano de treino personalizado": "Plano de treino personalizado pronto no app. Sem custo e sem desconto.",
+    "pausa de 60 dias": "Pausa da assinatura por até 60 dias, sem cobrança no período, em vez de encerrar.",
+}
+
+ROTULOS = {  # variáveis do prompt (briefing do slide 4 do deck) e como aparecem para o usuário do app
+    "treinos_semana": "treinos por semana (12 semanas)",
+    "treinos_30d": "treinos nos últimos 30 dias",
+    "dias_sem_treino": "dias desde o último treino",
+    "tempo_casa_dias": "dias de assinatura",
+    "pct_ar_livre": "% de treinos ao ar livre",
+    "km_treino": "km por treino ao ar livre",
+    "dias_ate_renovar": "dias até a próxima renovação",
+}
+
+SISTEMA = """Você escreve mensagens de retenção da Vitaliza, app brasileiro de treino por assinatura (corrida, \
+caminhada, pedal, treinos guiados em vídeo e rede social de treino).
+
+Tom: parceiro de treino. Português do Brasil, "você", frases curtas, positivo e concreto. No máximo um emoji.
+
+Regras que não mudam:
+- Ofereça só a oferta informada, com as condições exatas. Não invente desconto, prazo, brinde ou recurso do app.
+- Nunca fale de risco, previsão, score, cancelamento, saída ou "sentimos sua falta" por inatividade cobrada.
+- Nunca fale de saúde, peso, corpo, doença ou resultado prometido.
+- Use no máximo dois dados do assinante, de forma natural (ex.: "suas corridas de 6 km"), sem citar números \
+internos como score ou percentil.
+- O score serve só para calibrar a urgência do convite, nunca para ser mencionado.
+
+Formato:
+- push: título com até 40 caracteres e texto com até 120 caracteres;
+- e-mail: assunto com até 60 caracteres e corpo de 60 a 120 palavras, terminando com um convite claro para abrir \
+o app;
+- roteiro_cs: só quando o canal for CS; abertura de até 80 palavras para o atendente falar. Nos outros casos, "".
+- dados_usados: os dados do assinante que você usou no texto."""
+
+ESQUEMA = {
+    "type": "object",
+    "properties": {
+        "push_titulo": {"type": "string"},
+        "push_texto": {"type": "string"},
+        "email_assunto": {"type": "string"},
+        "email_corpo": {"type": "string"},
+        "roteiro_cs": {"type": "string"},
+        "dados_usados": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["push_titulo", "push_texto", "email_assunto", "email_corpo", "roteiro_cs", "dados_usados"],
+    "additionalProperties": False,
+}
+
+PROIBIDAS = {  # palavras que o briefing proíbe; a revisão marca a mensagem para um humano olhar
+    "risco": r"\brisco", "cancelamento": r"cancel", "score": r"\bscore", "saúde": r"sa[uú]de",
+    "peso": r"\bpeso\b|emagrec", "doença": r"doen[cç]a", "previsão": r"previs",
+}
+
+
+@dataclass
+class Dados:
+    modelo: dict
+    base: pd.DataFrame
+    medianas: pd.DataFrame
+    variaveis: list[str] = field(default_factory=list)
+
+
+def carrega(ouro: Path = OURO) -> Dados:
+    faltam = [n for n in ("floresta.pkl", "vitrine_app.csv", "vitrine_app_medianas.csv") if not (ouro / n).exists()]
+    if faltam:
+        raise FileNotFoundError(f"faltam no ouro: {', '.join(faltam)}. Rode treino_floresta_ouro.py e "
+                                "vitrine_app_ouro.py (ver README do app).")
+    with open(ouro / "floresta.pkl", "rb") as arq:
+        modelo = pickle.load(arq)
+    base = pd.read_csv(ouro / "vitrine_app.csv").set_index("user_id", drop=False)
+    medianas = pd.read_csv(ouro / "vitrine_app_medianas.csv", index_col=0)
+    return Dados(modelo, base, medianas, list(modelo["variaveis"]))
+
+
+def score(d: Dados, linhas: pd.DataFrame) -> np.ndarray:
+    """Roda a floresta salva: média das 300 árvores (chance de a assinatura acabar em 60 dias)."""
+    X = linhas[d.variaveis].to_numpy(float)
+    return np.mean([preve_arvore(t, X) for t in d.modelo["arvores"]], axis=0)
+
+
+def explica(d: Dados, uid: str, n: int = 5) -> pd.DataFrame:
+    """Quanto o score muda se cada variável do assinante voltar à mediana da persona dele (as outras ficam iguais).
+
+    Positivo: o valor do assinante puxa o risco para cima em relação a quem é parecido com ele."""
+    linha = d.base.loc[[uid]]
+    med = d.medianas.loc[linha.segmento.iloc[0]]
+    trocas = pd.concat([linha[d.variaveis]] * len(d.variaveis), ignore_index=True)
+    for i, v in enumerate(d.variaveis):
+        trocas.loc[i, v] = med[v]
+    s0 = score(d, linha)[0]
+    delta = s0 - score(d, trocas)
+    t = pd.DataFrame({"variável": [d.modelo["nomes"][v] for v in d.variaveis],
+                      "assinante": linha[d.variaveis].iloc[0].to_numpy(), "mediana da persona": med[d.variaveis].to_numpy(),
+                      "efeito no score (p.p.)": 100 * delta})
+    return t.reindex(t["efeito no score (p.p.)"].abs().sort_values(ascending=False).index).head(n).reset_index(drop=True)
+
+
+def simula(d: Dados, uid: str, **mudancas) -> float:
+    """Score do assinante com algumas variáveis trocadas e as demais iguais."""
+    linha = d.base.loc[[uid]].copy()
+    for v, x in mudancas.items():
+        linha[v] = x
+    return float(score(d, linha)[0])
+
+
+def pct(s: float) -> str:
+    return f"{100 * s:.1f}%".replace(".", ",")
+
+
+def faixa(s: float) -> str:
+    return "alto" if s >= 0.20 else "médio" if s >= 0.10 else "baixo"
+
+
+def contexto(d: Dados, uid: str) -> dict:
+    """Tudo o que o prompt usa: segmento, score, variáveis do cliente e a decisão de contato."""
+    r = d.base.loc[uid]
+    return {
+        "segmento": r.segmento, "descricao_segmento": PERSONAS[r.segmento],
+        "score_60d": round(float(r.score), 3), "faixa_de_risco": faixa(r.score),
+        "plano": r.plano, "canal_de_contato": r.canal_contato, "oferta": r.oferta,
+        "condicoes_da_oferta": OFERTAS.get(r.oferta, ""),
+        "motivo_da_acao": re.sub(r"\s*\([A-Z]+\d+[^)]*\)", "", r.motivo),   # sem os IDs do decisoes.md
+        "assinante": {ROTULOS[v]: (round(float(r[v]), 1) if v in ("treinos_semana", "km_treino") else int(round(r[v])))
+                      for v in ROTULOS},
+    }
+
+
+def prompt(ctx: dict) -> str:
+    return ("Escreva a mensagem de retenção para este assinante. Dados do sistema de retenção:\n\n"
+            + json.dumps(ctx, ensure_ascii=False, indent=2))
+
+
+@dataclass
+class Mensagem:
+    texto: dict
+    tokens_entrada: int
+    tokens_saida: int
+    modelo: str
+    alertas: list[str]
+
+    @property
+    def custo_rs(self) -> float:
+        return (self.tokens_entrada * PRECO_ENTRADA + self.tokens_saida * PRECO_SAIDA) / 1e6 * CAMBIO
+
+
+def revisa(texto: dict, ctx: dict) -> list[str]:
+    """Checagens do briefing antes do envio; um alerta pede revisão humana."""
+    corpo = " ".join(str(v) for k, v in texto.items() if k != "dados_usados").lower()
+    alertas = [f"menciona {nome}" for nome, rx in PROIBIDAS.items() if re.search(rx, corpo)]
+    if "cupom" not in ctx["oferta"] and re.search(r"\d+\s*%|desconto", corpo):
+        alertas.append("fala de desconto sem cupom na oferta")
+    limites = [("push_titulo", 40), ("push_texto", 120), ("email_assunto", 60)]
+    alertas += [f"{k} passa de {n} caracteres" for k, n in limites if len(texto.get(k, "")) > n]
+    palavras = len(texto.get("email_corpo", "").split())
+    if not 40 <= palavras <= 140:
+        alertas.append(f"e-mail com {palavras} palavras")
+    return alertas
+
+
+def tem_chave() -> bool:
+    _carrega_env()
+    return bool(os.environ.get("ANTHROPIC_API_KEY"))
+
+
+def _carrega_env():
+    try:
+        from dotenv import load_dotenv
+        load_dotenv(RAIZ / ".env", override=False)
+    except ImportError:
+        pass
+
+
+def gera_mensagem(ctx: dict, cliente=None) -> Mensagem:
+    """Chama o Claude com o briefing fixo (sistema) e o contexto do assinante; devolve o texto e o custo."""
+    import anthropic
+
+    _carrega_env()
+    cliente = cliente or anthropic.Anthropic()
+    pedido = dict(model=MODELO_IA, max_tokens=4000, system=SISTEMA,
+                  messages=[{"role": "user", "content": prompt(ctx)}],
+                  output_config={"effort": "low", "format": {"type": "json_schema", "schema": ESQUEMA}})
+    try:   # se a resposta for recusada por segurança, a API tenta de novo num modelo de reserva
+        r = cliente.beta.messages.create(**pedido, betas=["server-side-fallback-2026-07-01"], fallbacks="default")
+    except anthropic.BadRequestError:
+        r = cliente.messages.create(**pedido)
+    if r.stop_reason == "refusal":
+        raise RuntimeError("a IA recusou escrever esta mensagem; revise o contexto")
+    if r.stop_reason == "max_tokens":
+        raise RuntimeError("a resposta foi cortada pelo limite de tokens")
+    texto = json.loads(next(b.text for b in r.content if b.type == "text"))
+    u = r.usage
+    entrada = u.input_tokens + (getattr(u, "cache_creation_input_tokens", 0) or 0) + (getattr(u, "cache_read_input_tokens", 0) or 0)
+    return Mensagem(texto, entrada, u.output_tokens, r.model, revisa(texto, ctx))
+
+
+def resumo_ciclo(d: Dados) -> pd.DataFrame:
+    """Quantos assinantes caem em cada ação e oferta neste ciclo."""
+    return (d.base.groupby(["acao", "segmento", "canal_contato", "oferta"]).size().rename("assinantes")
+            .reset_index().sort_values(["acao", "assinantes"], ascending=[True, False]))

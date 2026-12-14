@@ -45,7 +45,7 @@ def enxuto(x):
     return x.item() if isinstance(x, np.generic) else x
 
 
-clientes = clientes.assign(sorteio=clientes.user_id.map(motor.braco_teste))   # braço do teste para a simulação (AP5)
+clientes = clientes.assign(sorteio=clientes.user_id.map(motor.braco_teste))   # braço do teste para a simulação (AW5)
 cols.append("sorteio")
 linhas = [[enxuto(v) for v in r] for r in clientes[cols].itertuples(index=False)]
 (SAIDA / "clientes.json").write_text(json.dumps({"colunas": cols, "linhas": linhas}, separators=(",", ":"),

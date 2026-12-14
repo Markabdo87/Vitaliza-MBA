@@ -182,7 +182,7 @@ if arq.exists() and (OURO / "scores_floresta.csv").exists():
     ap = pd.read_csv(arq, keep_default_na=False)
     s30 = sf[sf.data_ref == "2026-09-30"].set_index("user_id").score
     confere("app_clientes: pagantes ativos em 30/09", 14753, len(ap))
-    confere("app_clientes: score igual ao de scores_floresta (AP1)", True,
+    confere("app_clientes: score igual ao de scores_floresta (AW1)", True,
             bool(np.allclose(ap.set_index("user_id").score.reindex(s30.index), s30)))
     confere("app_clientes: Regulares mensais com desafio (B10)", 4813, int(ap.acao.str.startswith("desafio").sum()))
     confere("app_clientes: Parados sem contato (B9)", True,

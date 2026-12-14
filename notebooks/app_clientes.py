@@ -4,13 +4,13 @@ score e a decisão do plano de retenção. É a tabela que o app da semana 10 (`
 Fica fora do laço do ouro (não termina em `_ouro.py`), como `conciliacao_segmentos.py`: precisa do
 `floresta.pkl` e do `scores_floresta.csv`, que `treino_floresta_ouro.py` gera no fim do laço.
 
-A regra de contato mora em `_plano.py`, que o app também usa. Regras (AP1–AP6 no decisoes.md):
-  AP1. Base e variáveis: as de `_base_modelo` em 30/09/2026, com quem já desligou a renovação, e a persona pelos
+A regra de contato mora em `_plano.py`, que o app também usa. Regras (AW1–AW6 no decisoes.md):
+  AW1. Base e variáveis: as de `_base_modelo` em 30/09/2026, com quem já desligou a renovação, e a persona pelos
        centros ajustados em 31/07 (os mesmos de J9). O score é refeito aqui com as árvores do `floresta.pkl` e tem
        de ser igual ao de `scores_floresta.csv`: o app roda o mesmo modelo, não uma cópia da nota.
-  AP2. Segmento de ação: "Já desligou" quando a renovação está desligada; senão, a persona (Y). "Cobrança
+  AW2. Segmento de ação: "Já desligou" quando a renovação está desligada; senão, a persona (Y). "Cobrança
        recusada" é uma marca à parte (`lista_cobranca`, recusa em 180 dias, Y5), não um segmento (B3).
-  AP3. Decisão por segmento, do Board Deck (B9–B12):
+  AW3. Decisão por segmento, do Board Deck (B9–B12):
          Parados ............................. não contatar (B9)
          Regulares (ar livre e fechado) mensal  desafio por push + e-mail para todos; cupom de 30% × 3 meses
                                                para quem tem score >= corte do cupom (B10)
@@ -20,11 +20,11 @@ A regra de contato mora em `_plano.py`, que o app também usa. Regras (AP1–AP6
          Veteranos ........................... monitorar
          Já desligou ......................... CS com a pausa de até 60 dias, pelo maior score, até o teto de 300
                                                atendimentos por mês (enunciado, seção 03); o resto fica na fila
-  AP4. Corte do cupom: o percentil 90 do score entre os Regulares mensais com renovação não desligada (os 10% de
+  AW4. Corte do cupom: o percentil 90 do score entre os Regulares mensais com renovação não desligada (os 10% de
        maior risco, B10). Calculado aqui, não fixado; o notebook avisa se sair de 0,188.
-  AP5. Sorteio do teste dos Irregulares: pelo hash do `user_id` (md5, par = contato), para ser o mesmo a cada
+  AW5. Sorteio do teste dos Irregulares: pelo hash do `user_id` (md5, par = contato), para ser o mesmo a cada
        execução e qualquer pessoa conseguir refazer.
-  AP6. Só quem tem `gera_mensagem = 1` recebe texto da IA generativa (contato por push + e-mail). CS é conversa
+  AW6. Só quem tem `gera_mensagem = 1` recebe texto da IA generativa (contato por push + e-mail). CS é conversa
        humana; Parados, monitorados, controle do teste e fila não recebem nada.
 
 Uso: .venv/bin/python notebooks/app_clientes.py  (a partir da raiz, depois do laço do ouro; ~1 minuto)
@@ -55,7 +55,7 @@ with open(OURO / "floresta.pkl", "rb") as f:
     modelo = pickle.load(f)
 V = modelo["variaveis"]
 
-# --- AP1. base de 30/09 e score refeito ---------------------------------------------------------------------
+# --- AW1. base de 30/09 e score refeito ---------------------------------------------------------------------
 prata = Prata()
 personas = Personas(prata.base(REF_TREINO, com_desligados=True))
 b = personas.aplica(prata.base(REF, com_desligados=True))
@@ -67,18 +67,18 @@ assert set(b.user_id) == set(pub.index), "a base de 30/09 difere de scores_flore
 dif = (b.set_index("user_id").score - pub.score).abs().max()
 assert dif < 1e-9, f"score refeito difere de scores_floresta.csv em {dif}"
 
-# --- AP2. segmento de ação ---------------------------------------------------------------------------------
+# --- AW2. segmento de ação ---------------------------------------------------------------------------------
 b["segmento"] = np.where(b.renovacao == "desligada", "Já desligou", b.persona)
 assert (b.set_index("user_id").segmento == pub.segmento).all(), "segmento difere de scores_floresta.csv"
 b["lista_cobranca"] = (b.recusas_180d > 0).astype(int)
 
-# --- AP4. corte do cupom ----------------------------------------------------------------------------------------
+# --- AW4. corte do cupom ----------------------------------------------------------------------------------------
 reg_mensal = b.segmento.isin(REGULARES) & (b.plano == "mensal")
 corte = float(np.quantile(b.loc[reg_mensal, "score"], 0.9))
 if abs(corte - CORTE_DECK) > 0.005:
     print(f"AVISO: corte do cupom {corte:.3f} difere do 0,188 do Board Deck (B10)")
 
-# --- AP3, AP5, AP6. decisão ----------------------------------------------------------------------------------------
+# --- AW3, AW5, AW6. decisão ----------------------------------------------------------------------------------------
 b["braco_teste"] = np.where(b.segmento == "Irregulares", b.user_id.map(braco_teste), "")
 deslig = b[b.segmento == "Já desligou"].sort_values("score", ascending=False)
 b["fila_cs"] = b.user_id.map({u: i + 1 for i, u in enumerate(deslig.user_id)}).fillna(0).astype(int)

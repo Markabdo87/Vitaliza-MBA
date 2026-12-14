@@ -6,7 +6,7 @@
   pontua(X)           roda as 300 árvores e devolve o score (chance de a assinatura encerrar em 60 dias)
   com_persona(linha)  refaz persona e distâncias aos centros quando o usuário mexe numa variável (simulação)
   explica(linha)      quanto o score cai ou sobe ao trocar cada variável pela mediana da persona
-  monta_prompt(...)   briefing de negócio + dados do cliente (AP7); nunca leva dado de saúde (B7)
+  monta_prompt(...)   briefing de negócio + dados do cliente (AW7); nunca leva dado de saúde (B7)
   gera_mensagem(...)  chama a API da Anthropic e devolve textos, tokens e custo em R$
   confere_texto(...)  checa o texto contra o briefing: saúde, promessa, risco, oferta fora do plano
 """
@@ -29,7 +29,7 @@ from _plano import CUSTO, POR_QUE, REGULARES, braco_teste, decide  # noqa: E402
 OURO = RAIZ / "dados" / "3.ouro"
 PERSONAS = ["Parados", "Irregulares", "Regulares ao ar livre", "Regulares em ambiente fechado", "Veteranos"]
 
-# Modelo de IA (AP8): Sonnet 5.5 por padrão, como em H5; troca pela variável VITALIZA_MODELO.
+# Modelo de IA (AW8): Sonnet 5.5 por padrão, como em H5; troca pela variável VITALIZA_MODELO.
 MODELO_IA = os.environ.get("VITALIZA_MODELO", "claude-sonnet-5-5")
 PRECO_USD_MTOK = {                         # tabela da Anthropic, US$ por milhão de tokens (entrada, saída)
     "claude-sonnet-5-5": (2.00, 10.00), "claude-opus-5-5": (4.00, 20.00), "claude-haiku-5-5": (0.10, 0.50)}
@@ -62,7 +62,7 @@ def carrega():
     clientes = pd.read_csv(OURO / "app_clientes.csv", keep_default_na=False,
                            dtype={"braco_teste": str, "canal_contato": str, "oferta": str})
     reg = clientes.segmento.isin(REGULARES) & (clientes.plano == "mensal")
-    corte = float(np.quantile(clientes.loc[reg, "score"], 0.9))           # AP4
+    corte = float(np.quantile(clientes.loc[reg, "score"], 0.9))           # AW4
     return modelo, clientes, corte
 
 
@@ -116,7 +116,7 @@ def faixa(score):
     return "alto" if score >= 0.25 else "médio" if score >= 0.10 else "baixo"
 
 
-# --- briefing e prompt (AP7) --------------------------------------------------------------------------------------------
+# --- briefing e prompt (AW7) --------------------------------------------------------------------------------------------
 SISTEMA = """Você escreve mensagens de retenção da Vitaliza, app brasileiro de assinatura para quem treina.
 
 Tom Vitaliza: próximo, direto e animado, como um treinador que conhece a rotina da pessoa. Português do Brasil, \
@@ -132,7 +132,7 @@ de modelo, score, risco ou chance de sair.
 600, terminando com uma chamada para abrir o app.
 6. Não invente dado do cliente que não esteja no pedido."""
 
-ANGULO = {      # rotina da persona (Y) e ângulo da mensagem (AP7)
+ANGULO = {      # rotina da persona (Y) e ângulo da mensagem (AW7)
     "Regulares ao ar livre": "treina com regularidade na rua (corrida, caminhada, pedal). Ângulo: um "
                              "objetivo novo de percurso, com progresso visível.",
     "Regulares em ambiente fechado": "treina com regularidade em casa ou na academia. Ângulo: variedade e um "

@@ -536,12 +536,12 @@ vê (recall) em cada corte, e quanto vale contatar conforme a oferta? Decisões 
 - **Explicação local por substituição.** Troca uma variável pela mediana da persona e mede a mudança no score. Mostra o que o modelo lê naquele cliente, não a causa.
 - **Simulação ceteris paribus.** Mexer em treinos por semana não move treinos em 30 dias: o resultado é a resposta do modelo, não o efeito real de uma mudança.
 - **Prompt dinâmico com guarda-corpo.** Segmento, score e variáveis entram no pedido; o briefing proíbe saúde, promessa e menção a risco, e uma conferência automática revisa o texto antes do envio (AP7).
-- **Custo de IA por uso medido.** Tokens de entrada e saída de cada resposta × tabela do provedor (AP8).
+- **Custo de IA por uso medido.** Tokens de entrada e saída de cada resposta × tabela do provedor (AW8).
 
 ### Pontos em debate
 
 | # | Ponto | Opções | Proposta | Status |
 |---|---|---|---|---|
 | D12.1 | Custo de IA no ROI | R$ 0,005 (B13) · R$ 0,02 (H5) · medido | medido pela tabela do Sonnet 5.5 (~R$ 0,019) | **aberto** (Negócios) |
-| D12.2 | Prioridade do CS no "Já desligou" | score · valor do plano · data de fim | score (AP3) | **aberto** |
+| D12.2 | Prioridade do CS no "Já desligou" | score · valor do plano · data de fim | score (AW3) | **aberto** |
 | D12.3 | Ação para a lista de cobrança recusada | só marcar · lembrete de pagamento | só marcar | **aberto** |

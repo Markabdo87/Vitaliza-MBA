@@ -186,7 +186,7 @@ def _(cliente, mo, motor):
               "plano, dias até renovar e a oferta decidida (briefing do slide 5). Objetivo de saúde do cadastro "
               "não entra (B7)." if _pode else
               f"**Sem mensagem da IA para este assinante** ({cliente['acao']}): o plano não o contata por "
-              "push + e-mail (AP6)."),
+              "push + e-mail (AW6)."),
         mo.accordion({"Briefing (system prompt)": mo.md(f"```\n{motor.SISTEMA}\n```"),
                       "Dados do cliente (user prompt)": mo.md(f"```\n{prompt}\n```")}),
         gerar,
