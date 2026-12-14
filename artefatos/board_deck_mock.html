@@ -250,7 +250,47 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
     <div class="card"><span class="tag cinza" style="align-self:start">LGPD · dado de saúde</span><span><b>Impacto:</b> <span class="gap">[multa / reputação]</span></span><span><b>Sinal:</b> opt-out e reclamações</span><span><b>Plano B:</b> minimização no prompt; revisão humana (art. 11 e 20)</span></div>
     <div class="card borda" style="grid-column:1/5"><span class="rot">Por que esses e não outros</span><span><span class="gap">[escolha do grupo: o que foi descartado e por quê]</span> · Se a premissa mais frágil falhar: <span class="gap">[o que acontece com a recomendação]</span></span></div>
   </div>
-  <div class="rodape"><span>Fontes: Aula 9 (LGPD, Lei 13.709/2018); <b>validacao_arvore_ouro.py</b></span><span>Anexos: planilha de ROI · A. Diário de decisões · B. Registro de uso de IA</span></div>
+  <div class="rodape"><span>Fontes: Aula 9 (LGPD, Lei 13.709/2018); <b>validacao_arvore_ouro.py</b></span><span>Anexos: planilha de ROI · A. Diário de decisões · B. Registro de uso de IA · C. Teste do cupom</span></div>
+</section>
+
+<!-- ANEXO C · O TESTE DO CUPOM -->
+<section class="slide">
+  <div class="topo"><span class="pergunta">Anexo C · dá para testar o cupom dentro do orçamento?</span><span class="num">C</span></div>
+  <h1>O desafio custa R$ 48/mês e evita 312 saídas; o cupom é a parte cara e nunca foi medido sozinho</h1>
+  <div class="corpo" style="grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto 1fr">
+    <div class="card borda" style="font-size:.9em">
+      <span class="rot">As três faixas, com o efeito que a campanha mediu</span>
+      <table style="font-size:.85em">
+        <thead><tr><th>Faixa</th><th>Score</th><th>Pessoas</th><th>Saída sem ação</th><th>Efeito</th><th>Saídas evitadas</th></tr></thead>
+        <tbody>
+          <tr><td>Baixa</td><td>0,006–0,072</td><td>1.598</td><td>11,5%</td><td>−4,8 p.p.</td><td>77</td></tr>
+          <tr><td>Média</td><td>0,072–0,123</td><td>1.597</td><td>15,5%</td><td>−7,0 p.p.</td><td>112</td></tr>
+          <tr><td>Alta</td><td>0,123–0,449</td><td>1.597</td><td>20,5%</td><td>−7,7 p.p.</td><td>123</td></tr>
+          <tr><td>Total</td><td>—</td><td>4.792</td><td>—</td><td>—</td><td>312</td></tr>
+        </tbody>
+      </table>
+      <span class="nota">Faixas iguais em 30/09, só renovação ligada (4.792; os outros 21 mensais não têm score ordenável). Saída e efeito vêm do controle e dos contatados da campanha de 10/08 (I6), que foi push + e-mail. 312 saídas em 60 dias × R$ 29,72 = <b>R$ 9,3 mil de margem por mês</b>.</span>
+    </div>
+    <div class="card escuro" style="font-size:.9em">
+      <span class="rot">O que o cupom tem que provar</span>
+      <span>R$ 35,91 de cupom = <b>1,2 meses de margem</b> por pessoa (R$ 29,72).</span>
+      <span>Para se pagar em 12 meses, precisa evitar <b>1 saída a mais a cada 10 pessoas</b> (10 p.p.) só dele.</span>
+      <span>O total medido na faixa alta é −7,7 p.p., e dentro disso está o desafio grátis. Quanto o cupom soma, ninguém mediu.</span>
+      <span class="nota" style="color:#d9d4e6">Fonte: case v1 §03 (oferta) e I6 para o efeito por faixa.</span>
+    </div>
+    <div class="card verde" style="font-size:.88em">
+      <span class="rot">A · como está no slide 4</span>
+      <span>Cupom nos <b>479</b> de maior risco (≥ 0,188), sem sorteio: <b>R$ 17,2 mil</b> + R$ 48 de push e e-mail.</span>
+      <span><b>O que compra:</b> a oferta chega a quem mais sai, mas em 60 dias ninguém sabe se ela ajudou.</span>
+    </div>
+    <div class="card borda" style="font-size:.88em">
+      <span class="rot">B · com teste embutido</span>
+      <span>Sorteio da faixa alta em duas metades: <b>798</b> recebem desafio + cupom (<b>R$ 28,7 mil</b>), <b>799</b> recebem só o desafio.</span>
+      <span><b>O que compra:</b> cabe nos R$ 40 mil (sobram R$ 11,3 mil) e distingue diferenças de <b>4 p.p. ou mais</b>.</span>
+      <span><b>Regra:</b> somando 5 p.p. ou mais sobre o desafio, o cupom escala; abaixo disso, sai e fica só o desafio.</span>
+    </div>
+  </div>
+  <div class="rodape"><span>Fontes: <b>uplift_personas_ouro.py</b> (I4–I6), <b>scores_floresta.csv</b> (J9), case v1 §03 · 30/09/26</span><span>Anexo, não é slide do deck</span></div>
 </section>
 
 </main>
