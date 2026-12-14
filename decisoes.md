@@ -826,8 +826,15 @@ assinantes, CAC R$ 118, CRM de R$ 40 mil/mês), como pedem o passo a passo v1 (0
   Regulares mensais e o score de J.
 - **Nomes no mock do Board Deck**: trocar os grupos de L pelos cinco de Y4. **Feito em 14/12/2026** na branch
   `feat/board-deck-personas`: slides 2 e 4 reescritos com as cinco personas (B8–B10) e o slide 5 com os mesmos nomes.
-  Continua aberto: a frase de 24/11 (só o grupo tem), o corte defendido antes da aula do César e as três linhas de
-  cliente do slide 4, que pedem `dados/3.ouro/scores_floresta.csv` (J9), fora do git.
+  Continua aberto só o que depende do grupo: a frase de 24/11 e o corte que defendia antes da aula do César (26/11).
+
+- **Pipeline refeito em 14/12/2026** para os três clientes do slide 4. Rodados `segmentos_personas_ouro.py` e
+  `treino_floresta_ouro.py` sobre a prata de 09/12: os números bateram com os publicados (personas 515 · 1.885 ·
+  4.781 · 4.124 · 1.198 em 30/09, saída 29,7% a 5,5%; AUC de 0,925; 1.474 mensais Regulares com score ≥ 0,129, perto
+  do teto de 1.500). Os três clientes são as linhas **26.412** (`u_4ebb135e`, Regulares ao ar livre mensal, 0,449),
+  **23.677** (`u_d73da443`, Regulares em ambiente fechado mensal, 0,129) e **20.504** (`u_c29dc8c1`, Parados anual,
+  0,484) de `scores_floresta.csv` em 30/09, com o cabeçalho contando como linha 1. O terceiro é o caso que separa
+  score de persona: maior score dos Parados e ainda assim sem contato, pela evidência da campanha (I1–I4).
 
 ### Board Deck (Artefato 2)
 
