@@ -12,7 +12,7 @@ Como funciona:
   mudam juntos, no mesmo commit.
 - IDs: prefixo da seção + número, nunca reaproveitado. Em uso: `U` usuários · `A` assinaturas ·
   `E` eventos de assinatura · `P` pagamentos · `M` uso mensal · `T` atividades · `Z` amizades · `C` campanha ago/26 · `O` onboarding ·
-  `F` feed · `Q` pesquisa de saída · `S` tickets de suporte · `G` churn mensal (ouro) · `K` quem saiu em jul–set/26 (ouro) · `W` por que saem (ouro) · `V` variáveis antes de agrupar (ouro) · `I` campanha de ago/26 por persona (ouro) · `D` Artefato 1 corrigido · `J` modelo de churn (ouro) · `Y` personas em uso no Artefato 2 (ouro) · `L` segmentação (ouro) · `N` segmentos k-means de nove variáveis (ouro) · `R` recusas de cobrança (ouro) · `X` conciliação dos segmentos (ouro) · `H` validação com árvore de decisão (ouro) · `B` Board Deck (Artefato 2).
+  `F` feed · `Q` pesquisa de saída · `S` tickets de suporte · `G` churn mensal (ouro) · `K` quem saiu em jul–set/26 (ouro) · `W` por que saem (ouro) · `V` variáveis antes de agrupar (ouro) · `I` campanha de ago/26 por persona (ouro) · `D` Artefato 1 corrigido · `J` modelo de churn (ouro) · `Y` personas em uso no Artefato 2 (ouro) · `L` segmentação (ouro) · `N` segmentos k-means de nove variáveis (ouro) · `R` recusas de cobrança (ouro) · `X` conciliação dos segmentos (ouro) · `H` validação com árvore de decisão (ouro) · `B` Board Deck (Artefato 2) · `AP` app de retenção (Tecnologia, semana 10).
 - Decisão revista não se apaga: risque a antiga e aponte para a nova.
 - "Em aberto", no fim, é a lista de pendências: toda sessão que termina com algo pela
   metade deixa uma linha lá.
@@ -610,7 +610,26 @@ cupom = clique), H7 (retido = CAC de R$ 118) e I6 (efeito por faixa de risco). R
 todos os 4.813 Regulares mensais retém 312,8 assinantes (R$ 36.916); custo total R$ 310,00 na opção A. Cupom a todos com aceite de 16%:
 ROI 0,53x; com aceite total, −0,75x.
 
+## App de retenção (ouro) (`3.ouro/floresta.pkl` + `scores_floresta.csv` + prata → `3.ouro/vitrine_app.csv` → `app/`)
+
+Notebook `notebooks/vitrine_app_ouro.py` (base que o app lê) e app em `app/` (Marimo, ver `app/README.md`).
+
+| ID | Decisão | Escolha | Motivo | Efeito |
+|---|---|---|---|---|
+| AP1 | Base do app | Os 14.753 pagantes ativos em 30/09/2026, com as 32 variáveis do modelo (J1–J11) e a persona dos centros de 31/07 (Y7, J9) | O app mostra o score do ciclo que vai até 29/11/2026, o mesmo das listas do deck | 14.753 linhas em `vitrine_app.csv` |
+| AP2 | Conferência do modelo | O app recalcula o score com as árvores de `floresta.pkl`; o notebook para se a diferença para `scores_floresta.csv` passar de 1e-9 | O modelo do app tem que ser o mesmo das páginas e do deck | Confere em 30/09 (diferença ≤ 1e-9) |
+| AP3 | Segmento mostrado | "Já desligou" quando a renovação está desligada; senão, a persona Y | Mesma leitura do deck e da página 10 | — |
+| AP4 | Regra de contato | Regulares mensais: desafio por push + e-mail, cupom só nos 10% de maior score (B10); Parados sem contato (B9); Irregulares em teste com sorteio, plano de treino personalizado; Já desligou: CS com pausa de 60 dias para os 300 de maior score (teto do CS, enunciado §03); Regulares anuais e Veteranos sem contato neste ciclo (I1–I4) | Repete no app o plano do deck, para segmento → risco → oferta → prompt serem a mesma linha | 5.113 a contatar (4.813 Regulares mensais + 300 CS), 1.885 em teste, 515 Parados sem contato |
+| AP5 | Corte do cupom | Os 10% de maior score **por posição** entre os 4.792 Regulares mensais de renovação ligada; os 21 em carência recebem o desafio e ficam fora da ordem | O percentil com interpolação dava 482 pessoas (0,189) ao incluir os 21 em carência e 480 sem eles; por posição reproduz a B10 | 479 pessoas, score ≥ 0,188 |
+| AP6 | Explicação do score | Para cada variável, troca o valor do assinante pela mediana da persona dele e mede a mudança do score; mostra as 5 maiores | Leitura individual, que a importância global da página 10 não dá; a rubrica pede interpretação crítica | Ex.: cliente 1 (u_4ebb135e, 44,9%): dias sem treino +20,0 p.p. |
+| AP7 | Modelo de IA da mensagem | **Claude Sonnet 5.5** (US$ 2 / US$ 10 por milhão de tokens), saída em JSON (push, e-mail, roteiro de CS, dados usados), com fallback do servidor em caso de recusa | Escolha do grupo entre as três opções da planilha de custo (B14–B16); a diferença de custo é de ~R$ 75/mês | Custo por mensagem calculado na tela com o câmbio de R$ 5,70 (B14) |
+| AP8 | Conteúdo do prompt | Briefing fixo (tom Vitaliza, só as ofertas do case, nada de risco, score, saúde, peso ou resultado prometido) + contexto do assinante: segmento, score e faixa (alto ≥ 0,20, médio ≥ 0,10), plano, canal, oferta e condições, motivo e as variáveis do slide 4 (treinos por semana, dias sem treino, tempo de casa, % ao ar livre, dias até renovar, treinos em 30 dias, km por treino); objetivo de saúde fora (B7). A mensagem passa por checagem automática e vai para revisão humana se falhar | Rubrica: o prompt usa segmento, score e variáveis do cliente; o score só calibra a urgência | Sem mensagem para quem tem ação "não contatar" |
+
 ## Em aberto
+
+- **App de retenção (14/12/2026).** Pronto e testado no navegador sem a chave de API (AP1–AP8). Falta: (1) gerar uma
+  mensagem real com a chave no `.env` e conferir tom e custo; (2) a captura da mensagem do cliente 1 para o slide 4 do deck;
+  (3) decidir onde hospedar (B16).
 
 ### Segmentação: registros de treino repetidos
 
