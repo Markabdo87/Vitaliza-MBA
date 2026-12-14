@@ -47,12 +47,14 @@ score e faixa de risco, plano, canal, oferta e condições, motivo da ação e a
 Deck (treinos por semana, dias sem treino, tempo de casa, % ao ar livre, dias até renovar). O objetivo de saúde do
 cadastro não entra (B7).
 
-Antes de exibir, o app confere a mensagem contra o briefing (palavras proibidas, desconto sem cupom, tamanho) e pede
+Antes de exibir, o app confere a mensagem contra o briefing (palavras proibidas, desconto sem cupom, cupom sem os 30%, tamanho,
+roteiro de CS só no canal CS) e pede
 revisão humana se algo falhar. Também mostra os tokens usados e o custo da mensagem em reais.
 
 ## De onde vêm os números
 
 - Modelo: `dados/3.ouro/floresta.pkl` (J1–J11). O app recalcula o score com as mesmas árvores, e
   `vitrine_app_ouro.py` para se o resultado não bater com `scores_floresta.csv`.
-- Regra de contato: `vitrine_app_ouro.py` (AP1–AP6), que segue o plano do Board Deck (B9–B11).
+- Regra de contato: `vitrine_app_ouro.py` (AP1–AP6 e AP9), que segue o plano do Board Deck (B9–B11). O teste dos
+  Irregulares sorteia metade para o grupo de controle (AP9): eles aparecem como "testar", sem oferta e sem mensagem.
 - Custo: preço do Claude Sonnet 5.5 (US$ 2 e US$ 10 por milhão de tokens) e câmbio de R$ 5,70 da planilha de ROI.

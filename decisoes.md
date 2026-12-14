@@ -603,6 +603,7 @@ assinantes, CAC R$ 118, CRM de R$ 40 mil/mês), como pedem o passo a passo v1 (0
 | B14 | Câmbio da conta de custo de IA no ROI (slide 5) | **Premissa do grupo**: R$ 5,70 por US$ (PTAX de venda de 04/12/2026 = R$ 5,6934, Banco Central, arredondada). A H5 (validação da árvore) segue com R$ 5,50 e não é refeita | Os preços das APIs são em dólar e o enunciado não dá câmbio (seção 03 manda usar a tabela do provedor); usar a cotação mais recente da data do deck | Custo de IA por mês, opção A (Claude Sonnet 5.5): R$ 261,87, contra R$ 252,68 com R$ 5,50 (+R$ 9,19); B e C: +R$ 6,57 e +R$ 6,75 |
 | B15 | Tokens a mais por teste, regeração e erro de formato | **Premissa do grupo**: multiplicar os tokens de todas as tarefas de IA por 1,10 | O volume medido na prata é o mínimo; produção sempre reprocessa parte. Medir na amostra rotulada e trocar pelo número real | +10% no custo de tokens: +R$ 10,85/mês na opção A, +R$ 4,07 na B e +R$ 4,54 na C |
 | B16 | Custo de infraestrutura de IA (rubrica pede tokens **e** infraestrutura) | **Premissa do grupo, a confirmar**: US$ 25 por mês para hospedar o app (servidor pequeno + armazenamento), igual nas três opções | O enunciado não dá esse custo; valor de servidor pequeno de nuvem, a trocar pela cotação de quem for hospedar | R$ 142,50/mês: 54% do custo de IA na opção A e 76% e 74% nas B e C. ROI do cenário recomendado (desafio a todos os Regulares mensais): 118x (A), 156x (B), 152x (C) |
+| B17 | Conciliar o ROI do slide 5 (B13) com a planilha de custo de IA (B14–B16) | **Proposto, falta o grupo decidir.** Retidos = contatados × efeito (B14); valor do retido = CAC de R$ 118 (H7) com margem × 12 como sensibilidade; custo de IA da B14 (R$ 0,0226 por mensagem + extração e hospedagem, dois meses por ciclo); cupom só nos 479, com aceite de 16% (H5) e ganho extra zero até o teste (B12) | O efeito da campanha (`efeito_pp`) já é diferença de taxa de saída em p.p.; o B13 multiplica também pelo churn do controle e conta o churn duas vezes. B13 cobra IA a R$ 2,50/mi em real, sem câmbio | B13 como está: 49,5 retidos, líquido R$ 389. Corrigido, plano do deck, central: **312,8 retidos, custo R$ 3.215, líquido R$ 33.700 (CAC) ou R$ 108.358 (margem × 12)**; pessimista R$ 9.279 / R$ 34.548. Conta em `estudos-analises/board_deck/concilia_roi.py` → `conciliacao_roi.md` |
 
 Planilha do slide 5: `estudos-analises/board_deck/roi_custo_ia.xlsx`, gerada por `estudos-analises/board_deck/gera_roi_custo_ia.py`
 (só `openpyxl`; todas as contas em fórmula, premissas em azul com a fonte). Usa B14–B16, H5 (800/200 tokens por mensagem, aceite do
@@ -624,6 +625,7 @@ Notebook `notebooks/vitrine_app_ouro.py` (base que o app lê) e app em `app/` (M
 | AP6 | Explicação do score | Para cada variável, troca o valor do assinante pela mediana da persona dele e mede a mudança do score; mostra as 5 maiores | Leitura individual, que a importância global da página 10 não dá; a rubrica pede interpretação crítica | Ex.: cliente 1 (u_4ebb135e, 44,9%): dias sem treino +20,0 p.p. |
 | AP7 | Modelo de IA da mensagem | **Claude Sonnet 5.5** (US$ 2 / US$ 10 por milhão de tokens), saída em JSON (push, e-mail, roteiro de CS, dados usados), com fallback do servidor em caso de recusa | Escolha do grupo entre as três opções da planilha de custo (B14–B16); a diferença de custo é de ~R$ 75/mês | Custo por mensagem calculado na tela com o câmbio de R$ 5,70 (B14) |
 | AP8 | Conteúdo do prompt | Briefing fixo (tom Vitaliza, só as ofertas do case, nada de risco, score, saúde, peso ou resultado prometido) + contexto do assinante: segmento, score e faixa (alto ≥ 0,20, médio ≥ 0,10), plano, canal, oferta e condições, motivo e as variáveis do slide 4 (treinos por semana, dias sem treino, tempo de casa, % ao ar livre, dias até renovar, treinos em 30 dias, km por treino); objetivo de saúde fora (B7). A mensagem passa por checagem automática e vai para revisão humana se falhar | Rubrica: o prompt usa segmento, score e variáveis do cliente; o score só calibra a urgência | Sem mensagem para quem tem ação "não contatar" |
+| AP9 | Grupo de controle do teste dos Irregulares | **Sorteio fixo** pelo md5 do `user_id` (par = contato), a mesma regra da AW5; o controle fica com ação "testar", canal "— (controle)", oferta "nenhuma" e sem mensagem da IA | Sem sorteio na tabela, o app escrevia mensagem para os 1.885 e o teste perdia o controle | 930 contato · 955 controle |
 
 ## App de retenção, versão HTML (rascunho, PR #4) (`3.ouro/floresta.pkl` + `scores_floresta.csv` + prata → `3.ouro/app_clientes.csv`)
 
@@ -646,6 +648,15 @@ Notebook: `notebooks/app_clientes.py`, com a regra de contato em `notebooks/_pla
 - **App de retenção (14/12/2026).** Pronto e testado no navegador sem a chave de API (AP1–AP8). Falta: (1) gerar uma
   mensagem real com a chave no `.env` e conferir tom e custo; (2) a captura da mensagem do cliente 1 para o slide 4 do deck;
   (3) decidir onde hospedar (B16).
+- **Revisão do app e do ROI (14/12/2026, Leonardo).** Corrigido em `app/`: a explicação do score quebrava para Veteranos e
+  "Já desligou" (pandas 3 não grava mediana x,5 em coluna inteira); o slider de treinos em 30 dias dava erro para os 37
+  assinantes com mais de 40; a busca, o exemplo e a tabela agora seguem o último controle mexido; o teste dos Irregulares
+  ganhou grupo de controle sem mensagem (AP9); a checagem da mensagem cobre corpo, "sentimos sua falta", cupom sem os
+  30% e roteiro de CS. Testado no navegador nos seis segmentos, no controle e com `user_id` inexistente; a chamada à IA
+  testada com cliente simulado (recusa, corte por tokens, beta recusado). **Continua aberto o item (1)**: a chave da
+  API não pode ser posta como segredo de rede na nuvem; rodar localmente com o `.env`. **ROI**: o slide 5 (B13) conta o
+  churn duas vezes (49,5 retidos em vez de 312,8); conciliação proposta na B17, falta o grupo decidir o valor do retido
+  (CAC ou margem × 12) e corrigir o slide e a `ROI_plano_retencao.xlsx` (fórmula da linha 8 da aba ROI).
 
 ### Segmentação: registros de treino repetidos
 
