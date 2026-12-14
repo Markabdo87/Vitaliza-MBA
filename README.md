@@ -98,6 +98,10 @@ ant auth login                                    # ou crie .env na raiz com ANT
 .venv/bin/marimo run app/app_retencao.py          # abre o app no navegador
 ```
 
+Versão HTML (publicada como página no claude.ai): `app/web/index.html` + `app/web/motor.js` rodam a mesma
+floresta no navegador, com os dados de `app/exporta_web.py` (em `dados/3.ouro/app_web/`, fora do git);
+`node app/web/confere.js` confere que score, persona, decisão e prompt saem iguais aos do Python.
+
 Sem credencial, o app funciona até o prompt e avisa que a mensagem não pode ser gerada. O modelo de IA
 é `claude-sonnet-5-5` (H5); para trocar, defina `VITALIZA_MODELO`. Para editar o app: `.venv/bin/marimo edit app/app_retencao.py`.
 
