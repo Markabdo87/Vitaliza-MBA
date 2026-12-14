@@ -12,7 +12,7 @@ Como funciona:
   mudam juntos, no mesmo commit.
 - IDs: prefixo da seção + número, nunca reaproveitado. Em uso: `U` usuários · `A` assinaturas ·
   `E` eventos de assinatura · `P` pagamentos · `M` uso mensal · `T` atividades · `Z` amizades · `C` campanha ago/26 · `O` onboarding ·
-  `F` feed · `Q` pesquisa de saída · `S` tickets de suporte · `G` churn mensal (ouro) · `K` quem saiu em jul–set/26 (ouro) · `W` por que saem (ouro) · `L` segmentação (ouro) · `N` segmentos k-means de nove variáveis (ouro) · `R` recusas de cobrança (ouro) · `X` conciliação dos segmentos (ouro).
+  `F` feed · `Q` pesquisa de saída · `S` tickets de suporte · `G` churn mensal (ouro) · `K` quem saiu em jul–set/26 (ouro) · `W` por que saem (ouro) · `V` variáveis antes de agrupar (ouro) · `I` campanha de ago/26 por persona (ouro) · `D` Artefato 1 corrigido · `J` modelo de churn (ouro) · `Y` personas em uso no Artefato 2 (ouro) · `L` segmentação (ouro) · `N` segmentos k-means de nove variáveis (ouro) · `R` recusas de cobrança (ouro) · `X` conciliação dos segmentos (ouro) · `H` validação com árvore de decisão (ouro) · `B` Board Deck (Artefato 2).
 - Decisão revista não se apaga: risque a antiga e aponte para a nova.
 - "Em aberto", no fim, é a lista de pendências: toda sessão que termina com algo pela
   metade deixa uma linha lá.
@@ -29,6 +29,7 @@ Passo a passo em `.claude/skills/registrar-decisao/SKILL.md`.
 | Preço do anual | R$ 299,90; R$ 239,90 no 1º ano com cupom de influenciador | enunciado, seção 03 |
 | Taxa por cobrança | 15% App Store e Google Play · 3,5% cartão · 0,99% Pix Automático | enunciado, seção 03 |
 | Arredondamento | comercial (meio para cima), por linha: 39,90 na loja deixa R$ 33,92 | enunciado, seção 03 |
+| Números das entregas | sempre do nosso ouro; os do enunciado, dos slides e das aulas são referência para conferir, não para copiar | decisão do grupo (B1) |
 
 ## Visão geral da prata
 
@@ -44,7 +45,7 @@ Uma tabela de prata por arquivo da bronze, no mesmo grão. Todas são recriadas 
 | `eventos_assinatura` | 275.565 | 275.565 | 0 | E |
 | `pagamentos` | 165.548 | 163.607 | −1.941 cobranças duplicadas | P |
 | `uso_mensal` | 591.662 | 591.662 | 0 | M |
-| `atividades` | 1.254.475 | 1.252.575 | −1.900 treinos em dobro (relógio + app) | T |
+| `atividades` | 1.254.475 | 1.251.108 | −1.900 treinos em dobro (relógio + app, T3) · −1.467 um registro por minuto de início (T12) | T |
 | `amizades` | 113.480 | 113.480 | 0 | Z |
 | `campanha_ago26` | 14.120 | 14.120 | 0 | C |
 | `onboarding` | 63.929 | 63.929 | 0 | O |
@@ -171,7 +172,7 @@ Notebook: `notebooks/uso_mensal_prata.py`. Bronze: 591.662 linhas · prata: 591.
 
 ## Atividades (`1.bronze/atividades.parquet` → `2.prata/atividades.parquet`)
 
-Notebook: `notebooks/atividades_prata.py` (rodar com `.venv/bin/python`, exige pyarrow). Bronze: 1.254.475 linhas · prata: 1.252.575 linhas.
+Notebook: `notebooks/atividades_prata.py` (rodar com `.venv/bin/python`, exige pyarrow). Bronze: 1.254.475 linhas · prata: 1.251.108 linhas.
 
 | # | Problema | Decisão | Motivo | Efeito na contagem |
 |---|---|---|---|---|
@@ -179,13 +180,14 @@ Notebook: `notebooks/atividades_prata.py` (rodar com `.venv/bin/python`, exige p
 | T2 | Desde 15/04/2026 o app grava o tipo em inglês (`run`, `walk`, `ride`, `strength`, `hiit`); antes e nos relógios, em português | **Corrigir**: `run`→`corrida`, `walk`→`caminhada`, `ride`→`pedal`, `strength`→`forca`, `hiit`→`funcional`. Original em `tipo_bronze` | Mesmo treino com rótulo diferente: a troca é de um dia para o outro e duração, ritmo e FC de cada par batem (`hiit` e `funcional`: mediana 32,5 e 32,4 min, FC 141) | 486.864 linhas traduzidas · 6 tipos na prata (eram 11) |
 | T3 | O mesmo treino aparece duas vezes, uma pelo relógio e outra pelo app: mesmo `user_id`, `inicio_brt`, tipo, duração, distância e ritmo, com `atividade_id` diferente | **Remover** a cópia do app (fica a linha do relógio; no empate, o menor `atividade_id`) | Mesmo minuto e mesmas medidas não são dois treinos; é o relógio sincronizado também pelo app. A origem que fica é a de onde o treino veio | −1.900 linhas: 1.032 pares Garmin/app, 867 Apple Health/app, 1 app/app · bronze tinha 3.649 durações zero, 4 delas nas cópias removidas |
 | T4 | `distancia_km` 40 a 160 vezes maior que `duracao_min / ritmo_min_km` (ex.: caminhada de 81 min a 12,76 min/km com 512,86 km) | **Corrigir**: distância = duração ÷ ritmo, 2 casas. Original em `distancia_km_bronze` | Nos demais treinos com GPS a razão fica entre 0,99 e 1,01 e não há nenhuma entre 1,2 e 40: o erro é só da distância, duração e ritmo estão coerentes com o tipo | 998 linhas · soma dessas distâncias: 992.003 km → 9.933 km |
-| T5 | `gps_ok = False`: a distância gravada é um trecho do percurso e não há ritmo | **Corrigir**: `distancia_km` vira nulo. Original em `distancia_km_bronze` | A distância desses treinos não mede o treino (mediana de 0,60 km para uma mediana de 46 min de treino). Só acontece no app, em `run`/`walk`/`ride`, depois da troca de 15/04/2026 | 14.779 linhas com GPS falho · 7.455 tinham distância e viram nulo · 7.324 já vinham sem distância · o treino continua contando |
-| T6 | `duracao_min = 0` | **Corrigir**: com distância e ritmo, duração = distância × ritmo (1 casa). Sem eles, nulo. Se a distância também estiver inflada (duração recalculada acima do teto do tipo: caminhada 120, corrida 360, pedal 600 min), duração e distância ficam nulas. Original em `duracao_min_bronze`; todas marcadas com `flag_duracao_zero = 1` | Treino registrado com duração zero não existe; em treino com GPS a duração é recuperável pela relação distância × ritmo, válida nas demais linhas | 3.645 linhas: 1.966 recalculadas · 1.676 sem GPS ficam nulas · 3 com distância inflada ficam sem duração e sem distância · 1.679 durações nulas na prata · minutos somados: 58.269.442 (bronze) → 58.285.655 (prata) |
-| T7 | `treino_com` vazio gravado como texto `''` | **Corrigir** para nulo | Ausência de companhia, não um `user_id` | 14.112 treinos com companhia · nenhum aponta para o próprio usuário |
-| T8 | Dois treinos do mesmo usuário começando no mesmo minuto, com tipo ou duração diferentes | **Marcar** `flag_inicio_repetido = 1` | Não são cópia um do outro (as medidas diferem); pode ser registro em dobro com medidas divergentes ou dois treinos reais lançados juntos. Sem outra fonte não dá para afirmar erro | 2.934 linhas em 1.467 grupos · 671 grupos com o mesmo tipo · nenhuma removida |
+| T5 | `gps_ok = False`: a distância gravada é um trecho do percurso e não há ritmo | **Corrigir**: `distancia_km` vira nulo. Original em `distancia_km_bronze` | A distância desses treinos não mede o treino (mediana de 0,60 km para uma mediana de 46 min de treino). Só acontece no app, em `run`/`walk`/`ride`, depois da troca de 15/04/2026 | 14.779 linhas com GPS falho (14.761 depois da T12) · 7.455 tinham distância e viram nulo · 7.324 já vinham sem distância · o treino continua contando |
+| T6 | `duracao_min = 0` | **Corrigir**: com distância e ritmo, duração = distância × ritmo (1 casa). Sem eles, nulo. Se a distância também estiver inflada (duração recalculada acima do teto do tipo: caminhada 120, corrida 360, pedal 600 min), duração e distância ficam nulas. Original em `duracao_min_bronze`; todas marcadas com `flag_duracao_zero = 1` | Treino registrado com duração zero não existe; em treino com GPS a duração é recuperável pela relação distância × ritmo, válida nas demais linhas | 3.645 linhas: 1.966 recalculadas · 1.676 sem GPS ficam nulas · 3 com distância inflada ficam sem duração e sem distância · 1.679 durações nulas antes de T12, 1.674 depois · minutos somados: 58.269.442 (bronze) → 58.285.655 (prata) · depois da T12 a prata fica em 58.215.732 |
+| T7 | `treino_com` vazio gravado como texto `''` | **Corrigir** para nulo | Ausência de companhia, não um `user_id` | 14.112 treinos com companhia (14.092 depois da T12) · nenhum aponta para o próprio usuário |
+| T8 | ~~Dois treinos do mesmo usuário começando no mesmo minuto, com tipo ou duração diferentes~~ (revista pela T12) | ~~**Marcar** `flag_inicio_repetido = 1`~~ → **ver T12** | O diagnóstico continua valendo: não são cópia um do outro (as medidas diferem) e o arquivo não diz qual registro é fiel. A marcação, porém, deixou L e N lendo bases de treino diferentes, sem critério para escolher (Em aberto que a T12 resolve) | 2.934 linhas em 1.467 grupos · 671 grupos com o mesmo tipo · ~~nenhuma removida~~ na T8; 1.467 removidas pela T12 |
 | T9 | Treinos longos: corrida até 333 min, pedal até 544 min | **Manter** | Distância × ritmo bate com a duração (ex.: corridas de 42 km em 4–5h, maratona) | nenhuma |
 | T10 | `fc_media` só em parte dos treinos do app | **Manter** | Vem sempre do Garmin e do Apple Health e em 116.719 treinos do app (relógio conectado); faixa de 61 a 195 bpm, fisiológica | nenhuma |
 | T11 | `gps_ok = True` em treinos sem GPS (força, funcional, yoga) | **Manter** | O campo só tem significado em corrida, caminhada e pedal; nos demais é o valor padrão | nenhuma |
+| T12 | Dois treinos do mesmo usuário começando no mesmo minuto **depois** das correções T3–T6, com tipo, duração, distância ou ritmo diferentes (não é a cópia relógio + app da T3): o caso que a T8 marcava e deixava na tabela | **Manter um** registro por (`user_id`, `inicio_brt`): fica o do relógio (`garmin`/`apple_health`) e, no empate, o menor `atividade_id`. A escolha é feita depois das correções T4–T6, então a linha que fica já carrega os valores corrigidos | **Premissa explícita**, não erro comprovado: um usuário tem no máximo um treino começando em cada minuto. Os dois registros podem ser o mesmo treino gravado em dobro com medidas divergentes ou dois treinos reais lançados juntos, e o arquivo não tem como distinguir. A cópia que fica (relógio antes de app, menor `atividade_id` no empate) é arbitrária: dá um resultado estável e reproduzível, não prova qual registro é fiel. Não se deduplica por proximidade (1–2 min): o arquivo não sustenta esse limiar e ele apagaria treinos curtos sucessivos. Resolve o Em aberto em que L mantinha as linhas marcadas e N excluía as mesmas linhas (N9) | −1.467 linhas (prata 1.252.575 → 1.251.108) em 1.350 usuários · 796 dos pares com tipo diferente · set/2026: 150.946 → 150.742 treinos · minutos 58.285.655 → 58.215.732 · km 6.573.469 → 6.564.697 · `flag_inicio_repetido` sai da prata: 0 linhas marcadas |
 
 ## Amizades (`1.bronze/amizades.csv` → `2.prata/amizades.csv`)
 
@@ -357,6 +359,93 @@ assinaturas, 2,1 a 3,6 nos outros métodos. Antecedência mediana (voluntárias 
 exatamente 42 dias antes do fim. Pesquisa: "objetivo cumprido" em 55,3% dos comentários com
 tema; dos 187 que marcaram `preco` e comentaram, 2 falam de cobrança.
 
+## Variáveis antes de agrupar (ouro) (`3.ouro/segmentos.csv` + `3.ouro/segmentos_kmeans.csv` → `3.ouro/variaveis.csv`)
+
+Notebook: `notebooks/variaveis_ouro.py`. Grão: variável × base × transformação, 116 linhas. Artefato:
+`artefatos/03b_variaveis.html`; resumo na seção 7 de `artefatos/00_historia_da_eda.html`. Base: os 11.688
+pagantes de L1 em 31/07/2026. Responde à devolutiva do Artefato 1: assimetria e ausência de treino.
+
+| # | Problema | Decisão | Motivo | Efeito na contagem |
+|---|---|---|---|---|
+| V1 | Variável de cauda longa num método de distância | **Transformar por regra**: zeros em ≥ 50% da base viram indicador tem/não tem, fora da distância; assimetria entre −1 e 1, só padronizar; senão log, e raiz se o log passar do limite; percentual não recebe log nem raiz | Padronizar iguala a escala, mas não encurta a cauda. O limite de 1 é regra de bolso, premissa do grupo | Medido nos 11.126 que treinaram, a base do k-means (V2). Dias sem treino 4,64 → 0,73 em log; treinos por semana 1,13 → −0,19 em log; tempo de casa 2,08 → −0,79 em log ou 0,98 em raiz; % ao ar livre −0,28, só padronizar; recusas (96% zeros), chamados + GPS (74%) e GPS falho (77%) viram indicador |
+| V2 | Quem não treinou nas 12 semanas | **Separar por regra**, antes do agrupamento | Recebia 0% ao ar livre, igual a quem só treina em ambiente fechado, e dias sem treino limitados pelo início do arquivo. Nenhuma transformação corrige isso | 562 de 11.688 (4,8%); 358 treinaram só em ambiente fechado |
+| V3 | Treinos por semana divididos por 12 para todos | **Dividir** pelas semanas desde o cadastro, até 12 | O novato não teve 12 semanas para treinar. Conta do cadastro, não da assinatura, porque os 7 dias de teste já têm treino em `atividades` | 1.948 assinantes (16,7%): mediana 1,1 → 2,5 treinos por semana; demais inalterados |
+| V4 | Log ou raiz em tempo de casa | **Escolher na segmentação**, pela estabilidade dos grupos, sem olhar a saída (resolvido em Y3: raiz) | As duas cabem no limite de V1, e a escolha pesa: Rand com os grupos publicados de 0,60 (log) e 0,96 (raiz) | nenhuma linha alterada |
+
+## Personas em uso no Artefato 2 (ouro) (`3.ouro/segmentos.csv` + `3.ouro/segmentos_kmeans.csv` + prata → `3.ouro/segmentos_personas.csv`)
+
+Notebook: `notebooks/segmentos_personas_ouro.py`. Grão: assinante pagante ativo × data de referência (31/07 e
+30/09/2026), 28.785 linhas. Artefato: `artefatos/09_personas.html`. Responde à devolutiva do Artefato 1.
+As segmentações L e N seguem no repo como foram entregues; o plano da semana 10 usa esta.
+
+| # | Problema | Decisão | Motivo | Efeito na contagem |
+|---|---|---|---|---|
+| Y1 | Onde guardar a segmentação revisada | **Tabela nova**, sem alterar `segmentos.csv` nem `segmentos_kmeans.csv` | O Customer Segmentation Report foi entregue e corrigido com L e N, e os textos dele dependem desses grupos. Manter permite mostrar o antes e o depois | nenhuma linha alterada em L e N |
+| Y2 | Parados | **Definir por regra**: nenhum treino nas 12 semanas até a data de referência | V2. Em L, 553 dos 560 já eram quem não treinou | 562 em 31/07 (555 anuais, 7 mensais) · 515 em 30/09 |
+| Y3 | Transformação e k, em quem treinou | **Log** em treinos por semana (desde o cadastro, V3) e dias sem treino; **raiz** em tempo de casa; % ao ar livre só padronizada; **k = 4**. Critério: maior silhueta entre as combinações com Rand mínimo ≥ 0,90 em 30 reamostras, k de 3 a 5 | V1 e V4. A saída e o plano não participam. O notebook para se o critério passar a escolher outra combinação | raiz, k = 4: silhueta 0,291, Rand mínimo 0,943. Log, k = 4: 0,264 e 0,932. A vantagem é pequena e a separação segue fraca. **Confirmado por Pedro (PVS) em 12/12/2026**: log funciona bem e raiz em tempo de casa é aceitável; o que importa é cada variável chegar normalizada ao agrupamento, e não usar a mesma transformação em todas |
+| Y4 | Nomes | **Definir por regra** sobre as medianas: menor % ao ar livre = Regulares em ambiente fechado; maior tempo de casa = Veteranos; dos dois restantes, mais treinos = Regulares ao ar livre e menos = Irregulares | Um só jogo de nomes. "Irregulares" não leva "ao ar livre": 25% treinam mais em ambiente fechado | 31/07: Irregulares 2.127 · Regulares ao ar livre 4.171 · Regulares em ambiente fechado 3.651 · Veteranos 1.177. 30/09: 1.885 · 4.781 · 4.124 · 1.198 |
+| Y5 | Segunda segmentação (N) | **Não usar** no plano da semana 10. "Cobrança falhando" vira lista por regra: `recusa_180d = 1` | 96% da base tem zero recusas, então o grupo era só "teve recusa"; 58% dos Parados de N já tinham desligado. As variáveis de N continuam em uso | 445 com recusa em 31/07 · 462 em 30/09, os mesmos tamanhos do grupo de N |
+| Y6 | Perfil de cadastro | **Descrever** as personas com idade, sexo, cidade, aquisição, relógio, nível e dias planejados; não agrupar por eles | A devolutiva pede os assinantes descritos por si mesmos | idade mediana de 46 a 47 anos e mulheres de 51% a 53% em todas: o cadastro quase não distingue |
+| Y7 | Tamanho atual | **Classificar** 30/09 com a padronização e os centros de 31/07 | Igual a L8 | 12.503 nas personas · 2.250 já desligaram |
+
+### Resultado de referência
+
+Saída em 60 dias (L2): Parados 29,7% · Irregulares 17,2% · Regulares ao ar livre 12,7% · Regulares em ambiente
+fechado 10,3% · Veteranos 5,5%; média 12,9%. Rand ajustado com L: 0,66. Os Irregulares vêm de 1.562 Ativos ao
+ar livre e 519 Ativos em ambiente fechado de L.
+
+## Modelo de churn (ouro) (prata + `3.ouro/segmentos_personas.csv` → `3.ouro/scores_floresta.csv`)
+
+Notebooks: `notebooks/treino_floresta_ouro.py`, com `_base_modelo.py` (variáveis em qualquer data) e `_floresta.py` (algoritmo).
+Grão: assinante × data de referência, 28.785 linhas. Artefato: `artefatos/10_floresta.html`.
+
+| # | Problema | Decisão | Motivo | Efeito na contagem |
+|---|---|---|---|---|
+| J1 | Um modelo por persona ou um só | **Um modelo** para todos os pagantes ativos, inclusive quem já desligou a renovação; a persona entra como variável (Pedro, 12/12/2026) | Base das aulas 6 e 8; nas personas pequenas faltam saídas para treinar | 14.032 em 31/07 · 14.753 em 30/09 |
+| J2 | Alvo | **`expirou_60d`**: assinatura encerrada nos 60 dias após a data. `saiu_60d` (L2) fica como comparação | Alvo das aulas. Expirar segue a data de renovação; decidir sair é outra pergunta | 1.469 saídas (10,5%) até 29/09. Nos mensais de renovação ligada, o score ordena os dois alvos quase igual (AUC 0,66 e 0,64) |
+| J3 | Variáveis | **32**: 18 de comportamento, cobrança e cadastro, 5 do estado da renovação, 9 da persona. Fora: idade, sexo e o sorteio da campanha | Tudo conhecido na data de referência | nenhuma linha alterada |
+| J4 | Algoritmo | **Random forest escrita no repo**: 300 árvores sem limite de profundidade, bootstrap com reposição, folha mínima 20, 11 das 32 variáveis por pergunta, corte de menor Gini | Método das aulas 6 e 8 | a 0,003 de AUC do scikit-learn, correlação 0,998 |
+| J5 | Escolha da configuração | Validação cruzada 5 × 2 **só no treino**; entre as que têm persona, a de menos variáveis a até 1 erro padrão da melhor | Não escolher pelo teste. A persona soma só 0,002 de AUC; fica porque liga score e mensagem | AUC 0,925 (melhor: 0,926, com o texto do objetivo) |
+| J6 | Avaliação | **Teste** de 30% estratificado pela saída, por recorte, ao lado de uma regra fixa e de uma floresta só de calendário | Mostra quanto vem da data e quanto vem do comportamento | **0,925**, contra 0,898 só com calendário e 0,881 da regra fixa. Renovação ligada 0,83; **ligada mensal 0,68** |
+| J7 | Separação no tempo | Treinar em 31/05 (com padronização e centros de 31/05) e testar em 31/07 | Objetivo 4 do enunciado | 0,922 na base; **0,64 na ligada mensal** |
+| J8 | Cortes | 0,50, 0,25 e 0,10 **ilustrativos**; para lista de ação, ordenar dentro de `renovacao = ligada` | Um corte único marca quase só quem já desligou | com 0,50, ninguém da renovação ligada é marcado no teste |
+| J9 | Scores publicados | 31/07 = out-of-bag; 30/09 = previsão até 29/11/2026 | Nenhum score de 31/07 vem de árvore que viu o assinante | 14.032 + 14.753 linhas |
+| J10 | Importância das variáveis | Queda do Gini e queda da AUC por embaralhamento, por variável e por grupo | Treino, tempo de casa e persona se substituem | estado da renovação e calendário: 71% da queda do Gini |
+| J11 | `periodo_carencia` tem a data da recusa, mas só existe nas recusas que terminam em perda | **Não usar** no modelo; usar "última cobrança recusada" | Revela o desfecho: 1.321 de 1.321 recusas perdidas têm o evento, nenhuma das 1.881 recuperadas | 22 assinantes em carência em 31/07, todos saíram. Na campanha (I1), tirar os 15 nesse estado não muda nenhuma conclusão |
+
+## Campanha de ago/26 por persona (ouro) (`3.ouro/segmentos_personas.csv` + prata → `3.ouro/uplift_personas.csv`)
+
+Notebook: `notebooks/uplift_personas_ouro.py`. Grão: quadro × persona × plano × oferta, 56 linhas. Artefato:
+`artefatos/11_campanha_personas.html`.
+
+| # | Problema | Decisão | Motivo | Efeito na contagem |
+|---|---|---|---|---|
+| I1 | Quem entra na comparação | **Usar** os sorteados com persona em 31/07 e renovação não desligada às 10h de 10/08/2026, hora do envio | Quem decidiu antes do envio não pode ter sido influenciado por ele | 11.387 de 14.120. Fora: 247 decidiram entre 01/08 e o envio, 2.144 já desligados em 31/07, 342 assinaram em agosto |
+| I2 | Resultado | **Definir**: desligou, cancelou ou expirou de 10/08 10h a 30/09/2026 | Igual a L2 e H4, na janela que existe depois do envio | 7 semanas; efeito que só apareça na renovação do anual não é visto |
+| I3 | Quem conta como contatado | **Todos** os sorteados para uma oferta, tenham aberto ou não | Comparar só quem abriu quebra o sorteio | 8.490 contatados · 2.897 no controle |
+| I4 | Muitas comparações | **Classificar**: firme (Bonferroni dentro do quadro), indício (só o intervalo de 95%) ou sem efeito claro | Com 56 comparações, algumas dariam diferença por acaso | firme em Parados e nos dois Regulares |
+| I5 | Nomes e base | **Usar** as personas Y, medidas antes do envio | Um só jogo de nomes | nenhuma linha alterada |
+| I6 | O contato ajuda mais quem tem risco alto? | **Medir** nos Regulares mensais, em três faixas iguais do score de 31/07 (J9) | Liga o modelo à escolha de quem contatar | −4,8, −7,0 e −7,7 p.p. do risco baixo ao alto; as três excluem o zero, mas a diferença entre elas não é conclusiva |
+
+### Resultado de referência
+
+Saída no controle → contatados (p.p.): Parados 7,1% → 36,3% (+29,2) · Irregulares 13,1% → 14,1% (+1,0) ·
+Regulares ao ar livre 13,9% → 9,3% (−4,6) · Regulares em ambiente fechado 10,7% → 7,5% (−3,2) · Veteranos 6,9% →
+4,0% (−2,9). Nos mensais, −7,3 ao ar livre e −5,7 em ambiente fechado. Quem já tinha desligado não religa mais com o
+contato (5,8% × 5,5%).
+
+## Artefato 1 corrigido (`3.ouro/*` + prata → `artefatos/artefato_1_corrigido.html`)
+
+Notebook: `notebooks/artefato_1_corrigido.py`, depois do laço do ouro. Comparação com o original: `artefatos/09_personas.html`,
+seção 5.
+
+| # | Problema | Decisão | Motivo | Efeito na contagem |
+|---|---|---|---|---|
+| D1 | O Artefato 1 recebeu críticas de método e de texto | **Manter** o original (`customer_segmentation_report.html`) e publicar a correção ao lado (Pedro, 12/12/2026) | Só com os dois dá para ver se melhorou | Maior valor padronizado 6,8 → 3,6; silhueta nas próprias variáveis 0,43 → 0,29; AUC do grupo para a saída 0,58 → 0,60, e 0,55 → 0,54 só no controle. Melhora a leitura, não a previsão |
+| D2 | Quantas personas | **Manter cinco**: 4 grupos do k-means mais os Parados por regra, condicionado a cotovelo e silhueta (Pedro, 12/12/2026) | De k = 1 a 8, os dois apontam k = 4 | silhueta 0,267 · **0,291** · 0,275 em k = 3, 4 e 5. O notebook para se deixarem de concordar |
+| D3 | Duas segmentações no original | **Usar uma só**, a das personas Y | A segunda (N, 9 variáveis) veio de uma frente paralela em 07/11/2026 (commit 967db45), no mesmo dia da primeira (b67bd4b); o grupo não a pediu. N fica no repo porque o original depende dela | nenhuma linha alterada |
+| D4 | Descrever os assinantes por si | **Classificar** o objetivo escrito no cadastro em seis temas, por palavras; "evento com data" vale antes dos outros | Os textos são frases-base repetidas; regra é verificável e sem custo de API | 10.312 de 14.753 com objetivo útil; 1,3% sem tema. Saúde 23,8%, evento com data 23,4% |
+
 ## Segmentação (ouro) (`2.prata/*` → `3.ouro/segmentos.csv`)
 
 Notebook: `notebooks/segmentos_ouro.py`. Grão: um assinante pagante ativo × data de referência
@@ -369,7 +458,7 @@ Conceitos e debate de método: `memorial.md`, etapa 04. Segue o roteiro da aula 
 | L2 | Saída para descrever os grupos | **Definir**: `saiu_60d` = evento `renovacao_automatica_desligada`, `cancelamento_web` ou `assinatura_expirada` entre 01/08 e 29/09/2026. Não entra no agrupamento | Mede a decisão de sair, como na aula ("pelos eventos"): o anual desliga meses antes de expirar (W4). Carência sozinha não conta (pode pagar) | 1.502 de 11.688 (12,9%; a aula mostra 12,5%) · vazio para `Já desligou` e para 30/09 |
 | L3 | Variáveis do agrupamento | **Usar** as quatro da aula, medidas até 31/07 em `atividades`: treinos por semana (12 semanas, 09/05–31/07, ÷ 12); dias sem treino (sem treino no arquivo: desde 01/01/2026 ou desde o início, o que vier depois); tempo de casa em dias; % dos treinos das 12 semanas em corrida, caminhada ou pedal (0 sem treino) | Aula 3; `atividades` começa em 01/01/2026, daí o teto de dias sem treino | medianas: 1,9 treino por semana, 2 dias sem treino, 267 dias de casa, 69% ao ar livre · 562 sem treino nas 12 semanas |
 | L4 | Escala e algoritmo | **Padronizar** (StandardScaler) e rodar k-means de k = 2 a 8, `n_init = 10`, `random_state = 0` | Sem padronizar, o tempo de casa (dias) dominaria a distância; semente fixa para refazer | nenhuma linha alterada |
-| L5 | Número de grupos | **k = 4** pelas quatro lentes: inércia dobra entre 4 e 5 (−7.522 de 3 para 4, −4.252 de 4 para 5); silhueta 0,43 (fraca; a maior é 0,59 em k = 2); Rand ajustado em 10 reamostras médio 0,999, mínimo 0,998 (k = 6: mínimo 0,63); outra semente 1,000; quatro grupos com ação diferente | Nenhuma lente decide sozinha (aula 3) | Parados 560 · Ativos ao ar livre 5.837 · Ativos em ambiente fechado 4.219 · Veteranos 1.072 |
+| L5 | Número de grupos | **k = 4** pelas quatro lentes: a inércia cai (−7.522 de 3 para 4, −4.249 de 4 para 5, depois da T12), sem cotovelo que isole um k; silhueta 0,43 (fraca; a maior é 0,59 em k = 2); Rand ajustado em 10 reamostras médio 0,999, mínimo 0,998 (k = 6: mínimo 0,63); outra semente 1,000; quatro grupos com ação diferente | Nenhuma lente decide sozinha (aula 3) | Parados 560 · Ativos ao ar livre 5.837 · Ativos em ambiente fechado ~~4.219~~ 4.217 · Veteranos ~~1.072~~ 1.074 (T12) |
 | L6 | Variáveis do grupo (até duas, aula 3) | **Testar e deixar de fora**: % de treinos ao ar livre com GPS falho, km por treino ao ar livre e conexões recíprocas; plano, canal e método também fora | Nenhuma muda os grupos (Rand 0,986–0,998 com os quatro) e todas baixam a silhueta (0,32–0,37). Variável 0/1 padronizada pesa demais na distância (aula 3) | ficam no perfil (colunas da tabela), não no agrupamento |
 | L7 | Nome dos grupos | **Definir por regra** sobre as medianas: maior dias sem treino = Parados; maior tempo de casa = Veteranos; dos dois restantes, maior % ao ar livre = Ativos ao ar livre | O k-means devolve números; a regra fixa o nome se a ordem dos rótulos mudar | o notebook para se a regra não separar os quatro |
 | L8 | Tamanho atual | **Classificar** os pagantes de 30/09/2026 com o mesmo padronizador e os mesmos centros, variáveis medidas até 30/09 | O relatório prioriza a base de hoje; a de 31/07 só serve para ver a saída | 14.753 ativos (= enunciado) · Parados 514 · Ao ar livre 6.327 · Ambiente fechado 4.616 · Veteranos 1.046 · Já desligou 2.250 |
@@ -377,7 +466,7 @@ Conceitos e debate de método: `memorial.md`, etapa 04. Segue o roteiro da aula 
 ### Resultado de referência
 
 Saída em 60 dias (01/08–29/09/2026) por grupo: Parados 29,8% (todos anuais), Ativos ao ar livre
-14,0% (mensal 15,4%, anual 12,6%), Ativos em ambiente fechado 10,9% (12,8% e 8,7%), Veteranos 5,4%;
+14,0% (mensal 15,4%, anual 12,6%), Ativos em ambiente fechado 10,9% (12,8% e 8,6%), Veteranos 5,5%;
 média 12,9%. Mensal com até 90 dias de casa: 20,8% ao ar livre, 15,2% em ambiente fechado. Mensal
 no cartão: 17,2%. Já desligou: 32,3% expiraram em 60 dias, 6,9% religaram.
 ## Segmentos k-means (ouro) (prata → `3.ouro/segmentos_kmeans.csv`)
@@ -389,25 +478,27 @@ Notebook: `notebooks/segmentos_kmeans_ouro.py`. Grão: assinante × data de refe
 |---|---|---|---|---|
 | N1 | Quem segmentar | **Definir**: assinaturas pagas (`flag_cortesia = 0`) ativas no fim da data de referência (`inicio <= ref` e `data_fim` vazia ou depois de `ref`) | O relatório da semana 5 segmenta a base que pode sair | 14.032 em 31/07/26 · 14.753 em 30/09/26 |
 | N2 | Data de ajuste | **Ajustar** o k-means em 31/07/2026 e medir a saída nos 60 dias seguintes (`data_fim` de 01/08 a 29/09/26); em 30/09 só **atribuir** o centróide mais próximo, com a padronização de 31/07 | Em 30/09 o horizonte de 60 dias ainda não aconteceu; 31/07 é a última data com 60 dias observados até o corte | saída em 60 dias da base de 31/07: 10,5% |
-| N3 | Variáveis | **Usar** nove variáveis de comportamento até `ref`: treinos em 30 dias, tendência (30 dias contra os 60 anteriores), dias sem treinar (teto 120), sessões no app (média de 3 meses), conexões recíprocas, posts em 90 dias, chamados + treinos com GPS falho em 90 dias, recusas em 180 dias, meses de assinatura. Contagens em `log1p`, z-score com média e desvio de 31/07 | Só informação até a data de referência; treinos de `atividades` (sem `flag_inicio_repetido`), que conta o relógio que `uso_mensal` subconta (M9) | — |
+| N3 | Variáveis | **Usar** nove variáveis de comportamento até `ref`: treinos em 30 dias, tendência (30 dias contra os 60 anteriores), dias sem treinar (teto 120), sessões no app (média de 3 meses), conexões recíprocas, posts em 90 dias, chamados + treinos com GPS falho em 90 dias, recusas em 180 dias, meses de assinatura. Contagens em `log1p`, z-score com média e desvio de 31/07 | Só informação até a data de referência; treinos de `atividades` (~~sem `flag_inicio_repetido`~~ — hoje um registro por minuto, sem filtro, ver N9), que conta o relógio que `uso_mensal` subconta (M9) | — |
 | N4 | Plano, canal, sistema | **Não usar** no agrupamento; só para descrever os segmentos | O anual só sai na renovação: com plano no k-means o segmento repetiria o plano | — |
-| N5 | Número de segmentos | **k = 4** (k-means++, 20 inicializações, `random_state = 7`) | Guia pede 3–4 segmentos; entre 3 e 4, k = 4 tem o maior silhouette (0,237; k = 3: 0,203). k = 5 (0,253) separa Android com GPS falho, que sai 7,6%, abaixo da média | — |
+| N5 | Número de segmentos | **k = 4** (k-means++, 20 inicializações, `random_state = 7`) | Guia pede 3–4 segmentos; entre 3 e 4, k = 4 tem o maior silhouette (0,239 depois da T12; k = 3: 0,203). k = 5 (0,253) separa Android com GPS falho, que sai 7,6%, abaixo da média | — |
 | N6 | Nome dos segmentos | **Rotular** pelo traço do centróide: maior recusa = Cobrança falhando; mais dias sem treino = Parados; menos meses de assinatura = Recém-chegados; o restante = Engajados | Rótulo estável se a ordem dos clusters mudar | — |
-| N7 | Prioridade e rótulo quando a prata muda | **Definir**: prioridade "ação imediata" se o segmento sai em 60 dias ≥ 1,5 × a média da base, senão "monitorar". Rótulo de N6 só vale se o centróide está a ≥ 1 desvio da média na variável; grupo sem rótulo vira "Grupo n". k recalculado pela regra de N5 a cada execução | O ouro é refeito quando os colegas atualizam a prata: prioridade, rótulos, k e todo número da página saem do cálculo, não do código | Recém-chegados (9,4% contra limite de 15,7%) passa de "ação imediata" (escolha manual anterior) para "monitorar"; demais iguais |
+| N7 | Prioridade e rótulo quando a prata muda | **Definir**: prioridade "ação imediata" se o segmento sai em 60 dias ≥ 1,5 × a média da base, senão "monitorar". Rótulo de N6 só vale se o centróide está a ≥ 1 desvio da média na variável; grupo sem rótulo vira "Grupo n". k recalculado pela regra de N5 a cada execução | O ouro é refeito quando os colegas atualizam a prata: prioridade, rótulos, k e todo número da página saem do cálculo, não do código | Recém-chegados (9,5% contra limite de 15,7%) passa de "ação imediata" (escolha manual anterior) para "monitorar"; demais iguais |
+| N8 | Idade por data de referência | **Calcular** idade completa em `data_ref` a partir de `usuarios.data_nascimento`; exportar como `idade` em vez de `idade_corte` | U7 fixa `idade_corte` em 30/09; usá-la em 31/07 antecipa aniversários de agosto e setembro. A idade é descritiva e não entra no k-means | Em 31/07, 2.183 de 14.032 assinantes ficam um ano mais novos; mediana 47 → 46 anos. Em 30/09 a idade é igual à de U7. Segmentos e taxas de saída inalterados |
+| N9 | Base de treinos do k-means de nove variáveis | **Usar** a mesma `atividades.parquet` de L, sem filtro de flag: a T12 deixou um registro por (`user_id`, `inicio_brt`) e a coluna `flag_inicio_repetido` saiu da prata | Antes, L mantinha as linhas com início repetido e N excluía as mesmas linhas: cada segmentação via uma base de treino diferente, o que podia explicar diferença de segmento. Com a T12 as duas leem a mesma base | 193 linhas mudam de segmento, somando as duas datas de referência. Em 31/07: Engajados 8.218 → 8.298, Recém-chegados 2.614 → 2.523, Parados 2.755 → 2.766, Cobrança falhando 445 (inalterado). Em L, 2 linhas: Ativos em ambiente fechado 4.219 → 4.217 e Veteranos 1.072 → 1.074 |
 
 ### Resultado de referência
 
-Base de 31/07/2026, saída em 60 dias: Engajados 8.218 (58,6%) saem 6,8% · Recém-chegados
-2.614 (18,6%) saem 9,4% · Parados 2.755 (19,6%, 93% anual) saem 20,9% · Cobrança falhando
+Base de 31/07/2026, saída em 60 dias: Engajados 8.298 (59,1%) saem 6,8% · Recém-chegados
+2.523 (18,0%) saem 9,5% · Parados 2.766 (19,7%, 93% anual) saem 20,9% · Cobrança falhando
 445 (3,2%, 90% mensal, 64% site) saem 18,9%, 32% das saídas por falha de pagamento. No
-mensal, Parados saem 46,7% contra 12,6% dos Engajados. Base de 30/09: 8.368 · 3.477 · 2.446 ·
-462.
+mensal, Parados saem 47,0% contra 12,5% dos Engajados. Base de 30/09: 8.447 · 3.382 · 2.462 ·
+462. Tamanhos e taxas são os recalculados depois da T12 (N9); pequenas variações podem ficar ocultas pelo arredondamento.
 
 ## Conciliação dos segmentos (ouro) (`3.ouro/segmentos.csv` + `3.ouro/segmentos_kmeans.csv` → `3.ouro/conciliacao_segmentos.csv`)
 
 Notebook: `notebooks/conciliacao_segmentos.py`. Grão: segmento L × segmento N × data de
 referência (31/07 e 30/09/2026), 36 linhas. Cruza `segmentos.csv` (decisões L1–L8) com `segmentos_kmeans.csv` (N1–N7). Página:
-`estudos-analises/rascunho_customer_segmentation_report.html`, seção 04.
+`artefatos/customer_segmentation_report.html`, seção 04.
 
 | # | Problema | Decisão | Motivo | Efeito na contagem |
 |---|---|---|---|---|
@@ -416,10 +507,19 @@ referência (31/07 e 30/09/2026), 36 linhas. Cruza `segmentos.csv` (decisões L1
 ### Resultado de referência
 
 31/07/2026: 558 dos 560 Parados (L) estão nos Parados de N. Dos 1.422 mensais ativos (L) com
-até 90 dias de casa, 1.104 estão em Recém-chegados (N). Cobrança falhando (N): 54% no cartão;
+até 90 dias de casa, 1.091 estão em Recém-chegados (N). Cobrança falhando (N): 54% no cartão;
 193 nos Ativos ao ar livre e 189 nos de ambiente fechado. Dentro dos Ativos ao ar livre, quem
-está em Parados de N (pouco treino nos últimos 30 dias) sai 25,9% pela decisão, contra 11,7%
+está em Parados de N (pouco treino nos últimos 30 dias) sai 26,3% pela decisão, contra 11,7%
 dos Engajados.
+## Segmentos por plano (ouro) (`3.ouro/segmentos.csv` + `3.ouro/segmentos_kmeans.csv` → `3.ouro/segmentos_plano.csv`)
+
+Notebook: `notebooks/segmentos_plano_ouro.py`. Grão: persona L × plano em 31/07/2026;
+8 combinações. Página: `artefatos/07_segmentos_por_plano.html`.
+
+| # | Problema | Decisão | Motivo | Efeito na contagem |
+|---|---|---|---|---|
+| X2 | Comparar as réguas de saída por persona e plano | **Usar** a mesma base de pagantes com renovação não desligada em 31/07; agrupar pela persona L e pelo plano; comparar sinal L2 e término N2 em 01/08–29/09, cada um com o mesmo denominador do grupo. Grupo sem assinantes tem taxa vazia | Plano altera o calendário de renovação e as duas réguas medem eventos diferentes; não transformar associação em causalidade | 11.688 assinantes, 1.502 sinais e 711 términos; 8 combinações, sendo Parados mensal sem assinantes. Recontado no ouro depois da T12 (N9): mesmos totais; algumas taxas por persona e plano variam após a troca de grupo de dois assinantes |
+
 ## Recusas de cobrança (ouro) (`2.prata/pagamentos.csv` + `2.prata/assinaturas.csv` → `3.ouro/recusas_cobranca.csv`)
 
 Notebook: `notebooks/recusas_cobranca_ouro.py`. Grão: uma cobrança recusada; jul/2024–set/2026,
@@ -452,7 +552,65 @@ aprovada com início/renovação no mesmo dia; nenhuma cobrança fora da vida da
 só os preços do enunciado; P12) e o ouro já gerado (5,6% e 6,6%; R3). Sai com erro se algo
 quebrar. Rode depois de mexer em qualquer notebook.
 
+## Validação com árvore de decisão (ouro) (`3.ouro/segmentos.csv` + `segmentos_kmeans.csv` + prata da campanha → `3.ouro/validacao_arvore.csv`)
+
+Notebook: `notebooks/validacao_arvore_ouro.py`. Grão: um corte de score da árvore. Artefato:
+`artefatos/08_validacao_arvore.html`. Serve para formular a hipótese de precisão × recall levada
+à Tecnologia (Aula 7, 24/11/2026); não é o modelo final.
+
+| # | Problema | Decisão | Motivo | Efeito na contagem |
+|---|---|---|---|---|
+| H1 | Persona da validação | **Usar** Ativos ao ar livre · mensal em 31/07/2026; rótulo `saiu_60d` (L2) | Maior volume de saídas, aviso curto (≈ 14 dias) e efeito do contato medido na campanha | 2.877 assinantes · 15,4% de decisão de sair |
+| H2 | Variáveis | **Usar** só o que foi medido até 31/07 nas duas segmentações (16 variáveis); **tirar** `tratado` da campanha | O sorteio de 10/08 é posterior à data de referência (vazamento) | — |
+| H3 | Modelo | **Árvore** de profundidade 3, ≥ 80 por folha, `class_weight="balanced"`, 70/30 estratificado, `random_state = 0` | Regras legíveis para o Conselho; classe rara (15%) | AUC 0,64 no teste e no treino |
+| H4 | Taxa de reversão | **Medir** na campanha de ago/26, mensais das personas Ativos: 1 − decisão no grupo da oferta ÷ no controle (10/08–30/09) | Premissa do ROI com dado do próprio grupo (passo a passo do Artefato 2) | desafio 42% · cupom 54% |
+| H5 | Custo do falso positivo | **Premissa do grupo**: contato = R$ 0,01 (e-mail, enunciado seção 03) + R$ 0,02 de IA (Claude Sonnet 5.5, ~800/200 tokens, câmbio R$ 5,50); cupom = R$ 35,91 (enunciado) para quem usa, em dois casos: aceite = clique (16%) e aceite total | O aceite real do cupom não está nos dados | — |
+| H6 | Cortes | **Arredondar** score e cortes em 2 casas e marcar os mais próximos de 0,40, 0,55 e 0,70 (opções da Aula 7) | Folhas com score quase igual viram o mesmo corte; o score balanceado não é probabilidade | cortes 0,38 · 0,54 · 0,69 |
+| H7 | Valor de um assinante retido (09/12/2026) | **CAC de R$ 118** (enunciado seção 03: custo de repor quem saiu), no lugar do LTV de R$ 287 do case v2 | O professor pede só o case v1 (B1), que não traz LTV; o CAC é o valor que o próprio enunciado dá para a perda de um assinante e o mesmo da B2. É piso: quem fica também paga as mensalidades seguintes | Precisão e recall iguais; valor líquido no teste cai (desafio, corte 0,06: R$ 16.194 → R$ 6.643); o cupom passa a perder para o desafio em todo corte e, com aceite total, fica negativo em todos (melhor: −R$ 1.776 no 0,69) |
+
+### Resultado de referência
+
+Folha de maior risco: tempo de casa ≤ 234,5 dias, mais de 2,5 dias sem treino e mais de 6 km por
+treino ao ar livre: 29,8% de decisão de sair no teste e 33,3% no grupo controle da campanha (n = 90),
+contra 15,4% na persona. Com o desafio (falso positivo quase sem custo) e com o cupom aceito só por
+quem clica, o maior valor está em contatar quase toda a persona (recall alto); ~~com o cupom usado por
+todos, o único corte com valor positivo é o mais alto (0,69, precisão 30%).~~ Com o valor do retido
+pelo CAC (H7): o desafio rende mais que o cupom em todo corte (melhor: contatar toda a persona,
+R$ 6.643 no teste); o cupom aceito só por quem clica rende no máximo R$ 3.637 (corte 0,38, 68% contatados,
+recall 84%); com o cupom usado por todos, nenhum corte paga a oferta.
+
+## Board Deck (Artefato 2) (`3.ouro/*` → `artefatos/board_deck_mock.html`)
+
+Deck de 6 slides para o Conselho (entrega 18/12/2026). Base financeira: **case v1** (14.753
+assinantes, CAC R$ 118, CRM de R$ 40 mil/mês), como pedem o passo a passo v1 (02/12) e a Aula 9
+(08/12); o `.docx` "RETIFICADO" traz números do case v2 e não é usado.
+
+| # | Problema | Decisão | Motivo | Efeito na contagem |
+|---|---|---|---|---|
+| B1 | Número do deck diferente do número do enunciado ou da aula | **Usar o nosso** (ouro), com a fonte no rodapé; o da aula vira nota de conferência quando divergir | Os números dependem da limpeza; o passo a passo exige que todo número tenha origem e que o deck mostre trabalho próprio | — |
+| B2 | Perdas por mês no slide 1 | **Média de `perdas`** do recorte total do `churn_mensal.csv`, jan–set/2026, e não 6,6% × 14.753 (conta da aula) | Média medida, não aproximação (B1) | 924/mês em 2026 (630/mês em 2025, +47%), contra ≈ 970 da aula; × CAC R$ 118 ≈ R$ 109 mil/mês, R$ 1,31 mi/ano |
+| B3 | Persona e regra operacional misturadas | **Separar**: persona descreve a rotina; "Já desligou" e "cobrança recusada" são listas com regra e ação próprias | Devolutiva de Negócios do Artefato 1 | nenhuma linha alterada |
+| B4 | Peças que não conversam | **Uma linha só** em todo material: evidência → segmento → score/threshold → intervenção → mensagem do app. Número que não serve a um desses elos sai | Devolutiva; critério "alinhamento ambidestro" (20%) | — |
+| B5 | Taxa do grupo lida como risco da pessoa | **Chamar** de "taxa histórica do grupo"; risco individual é só o score de J9, e efeito é só a diferença contra o controle (I3) | Devolutiva. São três medidas diferentes | — |
+| B6 | `pct_ar_livre = 0` | **Ler** como treino em ambiente fechado só em quem treinou. Em Parados é ausência de treino | Devolutiva; já garantido nas personas (Y2) | 562 Parados em 31/07 |
+| B7 | Objetivo de saúde escrito no cadastro | **Usar** só em agregado para descrever; não entra no prompt nem na regra de contato | Dado de saúde é sensível (Aula 9) e a mensagem não fala de saúde | — |
+| B8 | Qual segmentação aparece nos slides 2 e 4 | **As cinco personas de Y** (Parados, Irregulares, Regulares ao ar livre, Regulares em ambiente fechado, Veteranos), e não os quatro grupos de L | Um só jogo de nomes (Y4) e o deck precisa conversar com o modelo e com o app, que já usam as personas Y. O slide 2 tem 5 linhas em vez das 3–4 do passo a passo; a priorização fica nas colunas de saída esperada e de contato | 30/09: as cinco somam 12.503, com 1.575 saídas esperadas em 60 dias e R$ 46,8 mil de margem por mês a esse ritmo (× R$ 29,72) |
+| B9 | Quem é o grupo "não acordar" | **Parados**, e só eles: saíram 7,1% sem contato e 36,3% com contato (+29,2 p.p.), nas três ofertas (I1–I4) | O passo a passo pede o grupo "não acordar" de Siegel e a campanha de ago/26 dá a evidência; o problema é o contato, não a oferta | 515 em 30/09, 153 saídas esperadas; nenhum contato, R$ 0 de custo |
+| B10 | Caminho, canal e threshold da recomendação | **Caminho B** nos Regulares mensais (4.813 em 30/09): **desafio por push + e-mail para todos** (R$ 48,13/mês) e **cupom só nos 10% de maior risco**, score ≥ **0,188** (479 pessoas, R$ 17,2 mil/mês); Parados fora; WhatsApp só como piloto, com controle. Na semana 6, se o uplift ficar abaixo de −3 p.p., corta a oferta, não o modelo | Efeito firme só nos mensais dos Regulares (−7,3 e −5,7 p.p.), e ele foi medido em **push + e-mail**: a campanha não testou WhatsApp (I1–I3). **Decidido em 14/12/2026: o grupo topou o caminho e os canais** na mensagem de 14/12. O corte deixou de ser o 0,129 do teto de WhatsApp: cupom para os 1.474 acima de 0,129 custaria R$ 52,9 mil e estouraria os R$ 40 mil; o cupom só cabe até 1.113 pessoas | corta a oferta, não o modelo, se o uplift ficar abaixo de −3 p.p. na semana 6 (premissa do grupo; o menor efeito firme medido foi −5,7) |
+| B11 | WhatsApp | **Não usar** no plano, só em piloto com controle e até 1.500 mensagens/mês (R$ 600 sem oferta) | Canal novo, sem efeito medido; a campanha de 10/08 foi só push + e-mail | 1.474 acima de 0,129 é onde o teto encheria, mas nenhum resultado sustenta o canal |
+| B13 | Como a conta do ROI foi montada | **Margem conservadora** de R$ 29,72 (mensal da loja, R$ 33,92 − R$ 4,20), horizonte de **12 meses**, custo de IA por mensagem de R$ 0,005 (1.200 tokens de entrada a R$ 2,50/mi e 200 de saída a R$ 10/mi) e churn sem ação de **15,83%** (controle da campanha, ponderado pelas três faixas). Os três cenários mudam **só** o efeito: 2,2 · 6,5 · 10,7 p.p., que são os limites do IC de 95% do efeito medido, ponderado | O guia pede premissas escritas e nenhuma conversão de 100%. Usar o piso de margem deixa o número defensável ao Conselho; o mix 70/30 daria R$ 31,09 e subiria o ROI 4,6% | Planilha `artefatos/anexos/ROI_plano_retencao.xlsx`, com fórmulas abertas. Realista: 49,5 saídas evitadas em 60 dias e R$ 17.662 de margem preservada em 12 meses, por R$ 72 de custo sem cupom. Com cupom, o líquido do ano fica em R$ 389 no realista, −R$ 11.295 no pessimista e R$ 11.801 no otimista |
+| B12 | Testar o cupom em paralelo ao desafio | **Alternativa registrada** no anexo C do deck: desafio por push + e-mail para os 4.813 (R$ 48,13) e cupom sorteado em **metade da faixa alta** (798 pessoas, R$ 28.656), com os outros 799 de controle; total R$ 28,7 mil, sobram R$ 11,3 mil dos R$ 40 mil. **Proposto: falta o grupo decidir** | O cupom custa R$ 35,91, ou **1,2 meses de margem** por pessoa, e o que ele acrescenta ao desafio grátis nunca foi medido: a campanha mediu as ofertas juntas (−7,7 p.p. na faixa alta, IC de −12,5 a −2,9) | 312 saídas evitadas pelo desafio em 60 dias, R$ 9,3 mil de margem/mês. O teste distingue 4 p.p. ou mais; para se pagar em 12 meses o cupom precisa de 10 p.p. |
+
 ## Em aberto
+
+### Segmentação: registros de treino repetidos
+
+- ~~L mantém as linhas com `flag_inicio_repetido = 1`; N exclui as linhas marcadas. Avaliar
+  casos de possível duplicata versus treinos distintos no mesmo minuto e decidir uma regra
+  comum antes de reclassificar assinantes. Não excluir nem escolher uma cópia sem evidência.~~
+  Resolvido pela T12 (12/11/2026): a prata fica com um registro por (`user_id`, `inicio_brt`),
+  relógio antes de app e menor `atividade_id` no empate — **premissa**, não erro comprovado. L
+  e N passam a ler a mesma base (N9); a flag saiu da prata.
 
 ### Usuários
 
@@ -493,7 +651,9 @@ quebrar. Rode depois de mexer em qualquer notebook.
   a menos; nunca conta mais. Todo usuário que bate em todos os meses só tem treinos de origem
   `app`: a divergência está em quem sincroniza Garmin ou Apple Health. Outros 2.205
   usuário-mês com treino no parquet (3.258 treinos) não têm linha aqui. Confirmar depois de
-  limpar o parquet e decidir a fonte de engajamento em 2026 (ouro).
+  limpar o parquet e decidir a fonte de engajamento em 2026 (ouro). **Contas medidas na prata
+  antes da T12**: com 1.467 treinos a menos no parquet, os números acima descem um pouco —
+  recontar quando M9 for analisado (a conta não é feita por nenhum notebook hoje).
 - M6: confirmar a causa da queda de `sessoes_app` em mar/2026 (versão do app em
   `usuarios.csv`, tickets de suporte). Coincide com o reajuste de 01/03/2026.
 - Quem entra na tabela em 2026 (assinante? conta ativa?) não está no dicionário: 63.830
@@ -504,8 +664,9 @@ quebrar. Rode depois de mexer em qualquer notebook.
 
 - `treino_com` não foi conferido contra `usuarios.csv` (prata não cruza): validar na ouro se toda companhia é uma conta existente.
 - GPS falho (T5) só aparece na versão do app que passou a gravar o tipo em inglês: provável defeito da versão de 15/04/2026. Candidato a variável de experiência ruim no modelo de churn; cruzar com a versão do app em `usuarios.csv`.
-- Duplicatas em que só uma das cópias tem distância inflada ou duração zero não casam na regra T3 e ficam como `flag_inicio_repetido`. Ao contar minutos ou km por usuário, decidir se esses grupos contam uma vez.
+- ~~Duplicatas em que só uma das cópias tem distância inflada ou duração zero não casam na regra T3 e ficam como `flag_inicio_repetido`. Ao contar minutos ou km por usuário, decidir se esses grupos contam uma vez.~~ Resolvido pela T12: esses grupos ficam com um registro só (relógio antes de app; empate no menor `atividade_id`), então minutos e km por usuário já contam uma vez. A premissa por trás disso (no máximo um treino por minuto) continua sendo premissa, não fato provado.
 - Minutos de treino: 1.679 treinos sem duração (T6). O treino conta na frequência; a métrica de minutos precisa dizer se ignora ou imputa.
+- T12: a premissa não é verificável no arquivo — ele não diz qual dos dois registros do mesmo minuto é fiel. Se aparecer fonte oficial (log de sincronização do app ou do relógio), conferir a escolha "relógio antes de app, menor `atividade_id` no empate". Efeito hoje: −1.467 linhas, 2 linhas de L e 193 de N (somando as duas datas) mudam de segmento.
 
 ### Campanha ago/26
 
@@ -610,8 +771,9 @@ quebrar. Rode depois de mexer em qualquer notebook.
 - GPS falho: entre os mensais ao ar livre, quem teve treino com GPS falho saiu **menos** em ago–set
   (11,8% × 16,6%), o contrário da etapa 02. Suspeita de seleção (quem teve a falha e saiu em julho
   não está na base de 31/07): testar no modelo com a base de 30/06.
-- Alvo do modelo da semana 10: decisão de sair (L2, desligar ou expirar) ou perda (G1, expirar)?
-  Muda o anual, que desliga meses antes de expirar.
+- ~~Alvo do modelo da semana 10: decisão de sair (L2, desligar ou expirar) ou perda (G1, expirar)?
+  Muda o anual, que desliga meses antes de expirar.~~ J2 usa a perda, como nas aulas. No público da ação (mensais), os dois quase se equivalem; no
+  anual, o score não serve para achar quem vai desligar.
 - `Já desligou` (2.250 em 30/09, 93% anuais): decidir se entra no plano de intervenção como lista
   de reversão.
 - Diferença para a referência da aula (12,5% de saída; parados 472): não sabemos a regra de borda da
@@ -641,3 +803,80 @@ quebrar. Rode depois de mexer em qualquer notebook.
 - ~~`segmentos_ouro.py` quebra no pandas 2.x (`np.maximum` entre data e `Timestamp`).~~
   Trocado por `b.inicio.clip(lower=INICIO_ARQUIVO)` na integração; mesmo resultado.
 - Validar X1 com o grupo (Camila, Douglas) antes de fechar o relatório de 15/11.
+
+### Validação com árvore de decisão (ouro)
+
+- H5: o aceite real do cupom decide se o corte do mensal deve ser baixo (recall) ou alto (precisão).
+  Medir no próximo teste (uso do cupom, não só clique).
+- Comparar com o modelo da Tecnologia em 26/11: recall na folha de maior risco e AUC acima de 0,64.
+
+### Personas do Artefato 2
+
+- **Handoff de 13/12/2026.** Feito: Artefato 1 corrigido (D1–D4), personas (Y), campanha por persona (I), modelo de churn (J) e
+  regras da devolutiva (B3–B7). Falta, nesta ordem, para 18/12: (1) o grupo assumir a recomendação e o corte; (2) slides 2 e 4 do
+  `artefatos/board_deck_mock.html` com as personas novas, a frase de 24/11 e três clientes reais; (3) ROI em planilha com fórmulas e
+  custo de IA, slide 5; (4) slides 3 e 6; (5) anexos: diário de decisões e registro de uso de IA. Para 20/12: app que mostra o
+  score (`dados/3.ouro/floresta.pkl`, `scores_floresta.csv`) e gera a mensagem. O guia é
+  `documentos/referencias-aulas/BoardDeck_Passo-a-passo_v1.pdf`, não o RETIFICADO.
+
+- **Prioridade assumida pelo grupo (14/12/2026)**: agir nos Regulares mensais (4.813 em 30/09), não contatar
+  Parados e testar Irregulares. Falta escolher entre desafio e cupom pelo ROI (a conta do slide 5).
+- **Threshold resolvido em 14/12/2026**: o corte **não** é o 0,129 do teto de WhatsApp, porque o plano usa push +
+  e-mail, o canal que a campanha mediu. Desafio para os 4.813 (R$ 48,13/mês) e cupom nos 10% de maior risco,
+  score ≥ 0,188, 479 pessoas, R$ 17,2 mil/mês. Cupom acima de 0,129 custaria R$ 52,9 mil e não cabe nos R$ 40 mil.
+  WhatsApp fica em piloto com controle (B11).
+  O guia pede ainda a frase de 24/11 e o corte defendido antes de 26/11, que só o grupo tem.
+- **Árvore (H1–H7)**: usa a persona "Ativos ao ar livre · mensal" de L. O modelo em uso passa a ser J; falta refazer a conta de valor por oferta com os
+  Regulares mensais e o score de J.
+- **Nomes no mock do Board Deck**: trocar os grupos de L pelos cinco de Y4. **Feito em 14/12/2026** na branch
+  `feat/board-deck-personas`: slides 2 e 4 reescritos com as cinco personas (B8–B10) e o slide 5 com os mesmos nomes.
+  Continua aberto só o que depende do grupo: a frase de 24/11 e o corte que defendia antes da aula do César (26/11).
+
+- **Pipeline refeito em 14/12/2026** para os três clientes do slide 4. Rodados `segmentos_personas_ouro.py` e
+  `treino_floresta_ouro.py` sobre a prata de 09/12: os números bateram com os publicados (personas 515 · 1.885 ·
+  4.781 · 4.124 · 1.198 em 30/09, saída 29,7% a 5,5%; AUC de 0,925; 1.474 mensais Regulares com score ≥ 0,129, perto
+  do teto de 1.500). Os três clientes são as linhas **26.412** (`u_4ebb135e`, Regulares ao ar livre mensal, 0,449),
+  **23.677** (`u_d73da443`, Regulares em ambiente fechado mensal, 0,129) e **20.504** (`u_c29dc8c1`, Parados anual,
+  0,484) de `scores_floresta.csv` em 30/09, com o cabeçalho contando como linha 1. O terceiro é o caso que separa
+  score de persona: maior score dos Parados e ainda assim sem contato, pela evidência da campanha (I1–I4).
+
+### Board Deck (Artefato 2)
+
+- **Slide 1, chamados do incidente de GPS (mai–jun/2026): contar ou tirar o número?** Em
+  aberto (08/12/2026). O "por que agora" cita o incidente com uma lacuna `[n] tickets`. O número
+  não sai limpo do ouro: `categoria_atendente` diverge do texto em 33,6% (S9), então contar por
+  categoria (693 `tecnico` em mai–jun) não mede GPS. Opções: (a) contar pelo `texto_cliente`
+  (regra de texto ou extração com IA, que vira decisão S/B nova e talvez tabela de ouro);
+  (b) tirar o número e só citar o incidente. Afeta também o slide 2 (hipótese de driver por
+  segmento: GPS falho pesa nos Ativos ao ar livre) e o slide 6 (riscos). Decidir antes de
+  fechar os slides 1, 2 e 6.
+- **Handoff da sessão de 08/12/2026 (Board Deck).** Feito: mock dos 6 slides em
+  `artefatos/board_deck_mock.html` (estrutura do passo a passo v1; lacunas tracejadas) e
+  slide 1 com números do ouro (B1–B2). Próximo passo combinado: **slide 2**. Achado a
+  transformar em etapa de ouro antes de entrar no deck (conta avulsa, ainda não reproduzível):
+  na campanha de 10/08, os **Parados** (L, 31/07) saem *mais* quando contatados — 36,5%
+  (151/414) contra 9,1% no controle (13/143), Fisher p ≈ 4e-11, nas três ofertas. Candidatos
+  a "não acordar" e inverte a prioridade do Artefato 1 (Parados eram "ação imediata"). Nos
+  Ativos, desafio e cupom baixam a saída 3–4 p.p.; Veteranos inconclusivo. Fazer
+  `notebooks/campanha_segmentos_ouro.py` → `3.ouro/campanha_segmentos.csv` +
+  `artefatos/09_campanha_segmentos.html` (efeito por segmento × oferta, com IC), registrar
+  decisões e estender H4 a todos os segmentos (alimenta a taxa de reversão do slide 5).
+  Pendente com o Pedro: o conteúdo da devolutiva do Artefato 1 (08/12), para o "antes e
+  depois" do slide 2. `notebooks/modelo_arvore_ouro.py` e `artefatos/08_modelo_arvore.html`
+  seguem fora do git: sobrepõem o `08_validacao_arvore` do Marcos e usam LTV de R$ 287
+  (case v2), o que fere B1; decidir se aproveita algo ou descarta.
+- **Handoff da sessão de 09/12/2026 (material do curso e devolutiva).** A devolutiva do
+  Artefato 1 chegou: correção do G07 por critério (seis "atende", cinco "atende
+  parcialmente"), nota demonstrativa 7,00 e um "Para ajustar" por seção. Resolve a pendência
+  com o Pedro. O texto completo está guardado fora do git, em
+  `../material-do-curso/devolutivas/`, com os slides das Aulas 2, 4, 7 e 8: o item 1.1 da
+  correção pede tirar do repositório público a base bruta e os PDFs do curso, então nada
+  disso é versionado. Decidido em 09/12 manter o que já está em `documentos/` e em
+  `dados/1.bronze/` por enquanto; se o grupo fechar a remoção, tirar do git e ignorar.
+  O comentário do professor na devolutiva do Artefato 2 confirma a base: "usem somente o case
+  v1", e o ROI é requisito da entrega final, não da parcial — as duas coisas batem com B1.
+  Ajustes da correção que atingem o deck: (a) um só jogo de nomes para os segmentos, porque
+  "Parados" hoje são 560 numa segmentação e 2.766 na outra; (b) personas descritas pelo que
+  ficou fora do modelo (aquisição, relógio, idade, nível do cadastro), não só pelas quatro
+  variáveis do k-means; (c) recomendação assumida pelo grupo no fim do deck, sem "proposto,
+  falta o grupo"; (d) corrigir a G1, que registra 5,68%/6,67% e a tabela dá 5,62%/6,62%.

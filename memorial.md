@@ -326,10 +326,10 @@ dividem, o que distingue cada grupo e o que a Vitaliza faria diferente com cada 
 ### O que a etapa mostrou
 
 - **A estrutura da aula se reproduz.** k = 4 dá Parados (560), Ativos ao ar livre (5.837), Ativos
-  em ambiente fechado (4.219) e Veteranos (1.072), com silhueta 0,43 e Rand 0,999, perto da
+  em ambiente fechado (4.217) e Veteranos (1.074), com silhueta 0,43 e Rand 0,999, perto da
   referência da aula (472, 5.927, 4.215 e 1.074; silhueta 0,44).
 - **A saída ordena os grupos.** Parados 29,8%, ao ar livre 14,0%, ambiente fechado 10,9%, veteranos
-  5,4% (média 12,9%). Os parados são todos anuais: nenhum mensal com a renovação ligada estava sem
+  5,5% (média 12,9%). Os parados são todos anuais: nenhum mensal com a renovação ligada estava sem
   treinar.
 - **Taxa × volume.** O grupo com a maior taxa é pequeno (514 em 30/09); o com mais saídas é o ao ar
   livre (6.327 em 30/09, acima da média). A priorização olha as duas coisas.
@@ -353,6 +353,13 @@ fronteira: o segmento orienta a mensagem; quem recebe a ação é decidido pelo 
 | D04.3 | k | 2 (maior silhueta) · 4 · 5 (dobra da inércia) | 4: estável e acionável; k = 2 só separa quem parou | **proposto** (aplicado em L5) |
 | D04.4 | Variáveis do grupo | somar até duas (aula) · ficar com as quatro | ficar com as quatro: as candidatas não mudam os grupos e pioram a silhueta | **proposto** (aplicado em L6) |
 | D04.5 | Plano no segmento | eixo do k-means · corte depois do grupo · segmento por plano | corte depois do grupo: as ofertas do CRM são por plano, mas como 0/1 o plano dominaria a distância | **proposto** |
+| D04.6 | Treinos com início repetido | manter todas as linhas · excluir as marcadas · identificar sessões comprovadamente duplicadas | ~~Investigar antes de harmonizar: L mantém as linhas marcadas, N exclui ambas; início no mesmo minuto, sozinho, não prova duplicata~~ → o minuto de início deixa de ser marcação e vira **premissa**: um usuário tem no máximo um treino por minuto, fica o do relógio e, no empate, o menor `atividade_id` (T12). A cópia escolhida é arbitrária; o que ela garante é base única e reproduzível, não fidelidade ao treino | **decidido** (12/11/2026, T12 e N9) |
+
+**Comparação por plano (X2).** `artefatos/07_segmentos_por_plano.html` cruza as duas réguas
+na mesma população: personas L com renovação não desligada em 31/07, por plano. Na janela
+01/08–29/09, sinal de saída inclui desligamento/cancelamento/expiração; término mede o fim da
+assinatura. São medidas diferentes, não causalidade nem previsão. Parados não tem assinantes
+mensais nessa base, portanto não há taxa mensal a comparar.
 
 ### Referências da etapa
 
@@ -416,6 +423,27 @@ responde.
 
 ---
 
+## Etapa 08 · Validação com árvore de decisão (`artefatos/08_validacao_arvore.html`)
+
+Pergunta: na persona Ativos ao ar livre · mensal, quanto um modelo simples acerta (precisão) e
+vê (recall) em cada corte, e quanto vale contatar conforme a oferta? Decisões H1–H7.
+
+### Conceitos
+
+- **Precisão**: dos marcados como risco, quantos saíram. O erro que ela mede é o falso positivo
+  (contato em quem ficaria), que custa a oferta.
+- **Recall**: dos que saíram, quantos foram marcados. O erro é o falso negativo (churner não
+  visto), que custa o valor de um assinante perdido: no case v1, o CAC de R$ 118 para repô-lo (H7).
+- **Threshold**: o corte de score que separa agir de ignorar. É decisão de negócio: o corte que
+  maximiza o valor depende do custo do falso positivo, isto é, da oferta.
+
+### Pontos em debate
+
+| # | Ponto | Opções | Proposta | Status |
+|---|---|---|---|---|
+| D08.1 | Oferta do mensal | desafio (sem custo) · cupom 30% | desafio: com o retido valendo o CAC (H7), rende mais que o cupom em todo corte | em debate |
+| D08.2 | Corte | 0,40 · 0,55 · 0,70 | corte baixo com o desafio (recall); alto só com oferta cara | em debate · calibrar com a Tecnologia em 26/11 |
+
 ## Referências gerais
 
 - CHAPMAN, P. et al. **CRISP-DM 1.0**: step-by-step data mining guide. SPSS, 2000.
@@ -426,3 +454,72 @@ responde.
 - WANG, R. Y.; STRONG, D. M. Beyond accuracy: what data quality means to data consumers.
   **Journal of Management Information Systems**, v. 12, n. 4, 1996.
 - WICKHAM, H. Tidy data. **Journal of Statistical Software**, v. 59, n. 10, 2014.
+
+---
+
+## Etapa 09 · Variáveis e personas revisadas (`artefatos/03b_variaveis.html`, `artefatos/09_personas.html`)
+
+**Pergunta.** Tratadas a ausência de treino e a cauda longa, em quantos grupos os pagantes se dividem, e quem são?
+
+**Para onde vai.** Personas do plano de intervenção e do briefing da IA generativa (semana 10).
+
+### Conceitos
+
+- **Padronizar não é transformar.** O z-score iguala a escala; a cauda continua. Como o k-means usa distância ao
+  quadrado, um valor a 7 desvios pesa 49 vezes um valor a 1 desvio.
+- **Log e raiz.** O log aproxima razões: de 1 para 3 meses conta como de 1 para 3 anos. A raiz encurta menos. Nenhum
+  dos dois é exigido pelo k-means; servem para os extremos não decidirem os grupos.
+- **Zero estrutural.** Quem não treinou não tem "0% ao ar livre": a medida não existe para essa pessoa. O caso se trata
+  com regra, não com transformação.
+- **Exposição.** Uma taxa por semana só é comparável se o denominador for o tempo em que a pessoa podia treinar.
+
+### Pontos em debate
+
+| # | Ponto | Opções | Proposta | Status |
+|---|---|---|---|---|
+| D09.1 | Tempo de casa | log · raiz | raiz: maior silhueta, com estabilidade parecida. A diferença é pequena | **aplicado** (Y3) |
+| D09.2 | Número de personas | 4 (k = 3) · 5 (k = 4) | 5: k = 4 separa melhor que k = 3 e mantém os Veteranos | **aplicado** (Y3) |
+| D09.3 | Segunda segmentação | corrigir · aposentar | aposentar; a recusa vira lista por regra | **aplicado** (Y5) |
+| D09.4 | Prioridade | taxa · volume · resposta à campanha | resposta à campanha (etapa 11) | **proposto** |
+
+## Etapa 10 · Modelo de churn: uma random forest para a base (`artefatos/10_floresta.html`)
+
+**Pergunta.** Entre todos os pagantes, quem deixa de ser assinante em 60 dias?
+
+**Para onde vai.** App preditivo e escolha de quem contatar (semana 10).
+
+### Conceitos
+
+- **Gini e árvore.** A árvore testa cortes em cada variável e fica com o que mais reduz a mistura entre quem sai e quem fica.
+- **Por que muitas árvores.** Uma árvore funda decora o treino: AUC de 1,00 no treino e 0,76 no teste. A média de 300, cada uma
+  com uma amostra com reposição e 11 das 32 variáveis por pergunta, faz 0,93 no teste.
+- **De onde vem o acerto.** Estado da renovação, última cobrança, plano e dias até renovar já dão 0,90. Nos mensais com renovação
+  ligada a data não informa, e a AUC é 0,68 (0,64 em outro período).
+- **Precisão e recall.** Com corte de 0,50, 96 de cada 100 marcados saem, mas quase todos já tinham desligado. Na renovação ligada, o
+  corte de 0,10 acha 71% das saídas com 17% de precisão. Oferta barata aceita isso; cupom, nem sempre.
+
+### Pontos em debate
+
+| # | Ponto | Opções | Proposta | Status |
+|---|---|---|---|---|
+| D10.1 | Alvo | expirar · decidir sair | expirar, como nas aulas; no público mensal os dois quase se equivalem | **aplicado** (J2) |
+| D10.2 | Texto do objetivo no modelo | incluir · deixar fora | fora: o ganho (0,644 para 0,652 nos mensais) cabe no ruído. A escolha é instável | **aplicado** (J5) |
+
+## Etapa 11 · Campanha de agosto por persona (`artefatos/11_campanha_personas.html`)
+
+**Pergunta.** Em cada persona, o contato mudou a decisão de sair?
+
+**Para onde vai.** Prioridade, oferta e ROI do plano de intervenção (semana 10).
+
+### Conceitos
+
+- **Risco não é efeito.** O modelo diz quem tende a sair. Só a comparação com o controle sorteado diz em quem o contato ajuda.
+- **Intenção de tratar.** Conta todo sorteado, tenha aberto a mensagem ou não. Comparar só quem abriu quebraria o sorteio.
+- **Efeito contrário.** Entre os Parados, o contato aumentou a saída. É o grupo que não se deve acordar.
+
+### Pontos em debate
+
+| # | Ponto | Opções | Proposta | Status |
+|---|---|---|---|---|
+| D11.1 | Quem contatar | maior risco · quem responde | Regulares mensais; não contatar Parados | **proposto** |
+| D11.2 | Oferta | desafio · cupom | decidir pelo ROI: os intervalos se sobrepõem | **aberto** |

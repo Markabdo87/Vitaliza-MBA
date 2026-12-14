@@ -58,7 +58,7 @@ print("\n1. Contagem de linhas (bronze = dicionário · prata = decisoes.md)")
 CONTAGENS = {  # arquivo: (bronze, prata)
     "usuarios.csv": (64948, 63989), "assinaturas.csv": (32643, 32643),
     "eventos_assinatura.csv": (275565, 275565), "pagamentos.csv": (165548, 163607),
-    "uso_mensal.csv": (591662, 591662), "atividades.parquet": (1254475, 1252575),
+    "uso_mensal.csv": (591662, 591662), "atividades.parquet": (1254475, 1251108),
     "amizades.csv": (113480, 113480), "campanha_ago26.csv": (14120, 14120),
     "onboarding.csv": (63929, 63929), "feed_posts.csv": (119309, 119309),
     "pesquisa_saida.csv": (643, 643), "tickets_suporte.csv": (4422, 4422),
@@ -99,6 +99,11 @@ for arq in ["assinaturas.csv", "eventos_assinatura.csv", "pagamentos.csv", "uso_
     confere(f"{arq}: user_id fora de usuarios", 0, int((~u.isin(ids)).sum()))
 u = pd.read_parquet(PRATA / "atividades.parquet", columns=["user_id"]).user_id
 confere("atividades.parquet: user_id fora de usuarios", 0, int((~u.isin(ids)).sum()))
+at = pd.read_parquet(PRATA / "atividades.parquet", columns=["user_id", "inicio_brt", "origem"])
+confere("atividades.parquet: um treino por user_id + inicio_brt (T12)", 0,
+        int(at.duplicated(["user_id", "inicio_brt"]).sum()))
+confere("atividades.parquet: nenhuma coluna de flag sobre registro no mesmo minuto", 0,
+        sum("inicio_repetido" in c for c in at.columns))
 am = ler("amizades.csv", usecols=["seguidor_id", "seguido_id", "flag_id_invalido"])
 am = am[am.flag_id_invalido == 0]
 confere("amizades.csv: ids fora de usuarios", 0,
@@ -150,6 +155,26 @@ if arq.exists():
             int((ass.motivo_fim == "falha_pagamento").sum()), int((r.desfecho == "perdida").sum()))
 else:
     print("-      recusas_cobranca.csv não gerado: rode notebooks/recusas_cobranca_ouro.py")
+
+arq = OURO / "segmentos_personas.csv"
+if arq.exists():
+    pe = pd.read_csv(arq)
+    confere("segmentos_personas: pagantes ativos em 30/09", 14753, int((pe.data_ref == "2026-09-30").sum()))
+    confere("segmentos_personas: Parados com treino nas 12 semanas", 0,
+            int(((pe.segmento == "Parados") & (pe.treinos_12s > 0)).sum()))
+    confere("segmentos_personas: renovação desligada fora de Já desligou", 0,
+            int(((pe.renovacao == "desligada") != (pe.segmento == "Já desligou")).sum()))
+else:
+    print("-      segmentos_personas.csv não gerado: rode notebooks/segmentos_personas_ouro.py")
+
+arq = OURO / "scores_floresta.csv"
+if arq.exists():
+    sf = pd.read_csv(arq)
+    confere("scores_floresta: saídas até 29/09 entre os ativos de 31/07", 1469,
+            int(sf[sf.data_ref == "2026-07-31"].expirou_60d.sum()))
+    confere("scores_floresta: pagantes ativos em 30/09", 14753, int((sf.data_ref == "2026-09-30").sum()))
+else:
+    print("-      scores_floresta.csv não gerado: rode notebooks/treino_floresta_ouro.py")
 
 print(f"\n{'Tudo certo.' if not falhas else f'{len(falhas)} conferência(s) falharam: {falhas}'}")
 sys.exit(1 if falhas else 0)
