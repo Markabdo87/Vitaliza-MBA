@@ -206,7 +206,7 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
 <!-- 5. PLANO E MÉTRICAS -->
 <section class="slide">
   <div class="topo"><span class="pergunta">5 · Quanto custa, quanto volta e como acompanhamos?</span><span class="num">05</span></div>
-  <h1 style="font-size:2.05em">Sem cupom, o plano custa R$ 72 por mês e preserva R$ 17,6 mil no ano; com cupom, fecha em R$ 389</h1>
+  <h1 style="font-size:2.05em">O desafio custa R$ 564 por ciclo e preserva R$ 72,6 mil; o cupom leva o custo a R$ 17,8 mil e o resultado a R$ 54,8 mil</h1>
   <div class="corpo" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:auto 1fr">
     <table style="grid-column:1/3;font-size:.82em">
       <thead><tr><th>Segmento</th><th>Gatilho</th><th>Degrau e canal</th><th>Oferta (case)</th><th>Custo/contato</th><th>Métrica</th></tr></thead>
@@ -221,14 +221,14 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
       <span class="rot">ROI · premissas escritas</span>
       <table style="font-size:.8em"><thead><tr><th></th><th>Pessimista</th><th>Realista</th><th>Otimista</th></tr></thead>
       <tbody>
-        <tr><td>Uplift (premissa)</td><td>2,2 p.p.</td><td>6,5 p.p.</td><td>10,7 p.p.</td></tr>
-        <tr><td>Saídas evitadas em 60 d</td><td>17</td><td>50</td><td>82</td></tr>
-        <tr><td>Margem preservada (12 m)</td><td>R$ 5.978</td><td>R$ 17.662</td><td>R$ 29.074</td></tr>
-        <tr><td>Custo (canal + IA)</td><td colspan="3">R$ 72,20 · com cupom: R$ 17.273</td></tr>
-        <tr><td><b>Resultado do ano, sem cupom</b></td><td>R$ 5.906</td><td><b>R$ 17.590</b></td><td>R$ 29.002</td></tr>
-        <tr><td>Resultado do ano, com cupom</td><td>−R$ 11.295</td><td>R$ 389</td><td>R$ 11.801</td></tr>
+        <tr><td>Uplift medido (IC 95%)</td><td>2,3 p.p.</td><td>6,5 p.p.</td><td>10,8 p.p.</td></tr>
+        <tr><td>Saídas evitadas em 60 d</td><td>109</td><td>314</td><td>520</td></tr>
+        <tr><td>Receita preservada (12 m)</td><td>R$ 25.127</td><td>R$ 72.606</td><td>R$ 120.046</td></tr>
+        <tr><td>Custo do ciclo (canal + IA + app)</td><td colspan="3">R$ 563,69 · com cupom: R$ 17.764,58</td></tr>
+        <tr><td><b>Resultado, sem cupom</b></td><td>R$ 24.563</td><td><b>R$ 72.042</b></td><td>R$ 119.482</td></tr>
+        <tr><td>Resultado, com cupom</td><td>R$ 7.362</td><td>R$ 54.841</td><td>R$ 102.281</td></tr>
       </tbody></table>
-      <span class="nota">Margem R$ 29,72 × 12 meses · IA a R$ 0,005 por mensagem · cenários = limites do IC de 95% do medido · <b>payback:</b> menos de 1 mês sem cupom, 11,7 com. Planilha com fórmulas no anexo.</span>
+      <span class="nota">Quem fica vale R$ 230,93 (margem de R$ 29,72 × 7,8 meses pagos esperados em 12) · IA a R$ 0,048 por mensagem + R$ 285 de hospedagem por ciclo · cenários = IC de 95% do efeito de cada faixa de risco · <b>payback:</b> 2 dias sem cupom, 1,9 mês com (ROI 3,1x). Planilha com fórmulas no anexo.</span>
     </div>
     <div class="card verde">
       <span class="rot">Briefing GenAI · app do grupo</span>
@@ -237,7 +237,7 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
       <span class="nota">KPIs: churn por segmento, retenção da campanha, uplift × controle e payback · reavaliação na semana 6</span>
     </div>
   </div>
-  <div class="rodape"><span>Fontes: case v1 §03 (custos, ofertas, tetos); <b>uplift_personas_ouro.py</b> (I1–I6); planilha de ROI (anexo)</span><span>Custo de IA incluído · nenhuma conversão de 100%</span></div>
+  <div class="rodape"><span>Fontes: case v1 §03 (custos, ofertas, tetos); <b>uplift_personas_ouro.py</b> (I1–I6); planilha de ROI (anexo, <b>roi_retencao.py</b>, B17–B20)</span><span>Custo de IA incluído · nenhuma conversão de 100%</span></div>
 </section>
 
 <!-- 6. RISCOS -->
@@ -257,25 +257,25 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
 <!-- ANEXO C · O TESTE DO CUPOM -->
 <section class="slide">
   <div class="topo"><span class="pergunta">Anexo C · dá para testar o cupom dentro do orçamento?</span><span class="num">C</span></div>
-  <h1>O desafio custa R$ 48/mês e evita 312 saídas; o cupom é a parte cara e nunca foi medido sozinho</h1>
+  <h1>O desafio custa R$ 48 de envio e evita 314 saídas; o cupom é a parte cara e nunca foi medido sozinho</h1>
   <div class="corpo" style="grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto 1fr">
     <div class="card borda" style="font-size:.9em">
       <span class="rot">As três faixas, com o efeito que a campanha mediu</span>
       <table style="font-size:.85em">
         <thead><tr><th>Faixa</th><th>Score</th><th>Pessoas</th><th>Saída sem ação</th><th>Efeito</th><th>Saídas evitadas</th></tr></thead>
         <tbody>
-          <tr><td>Baixa</td><td>0,006–0,072</td><td>1.598</td><td>11,5%</td><td>−4,8 p.p.</td><td>77</td></tr>
-          <tr><td>Média</td><td>0,072–0,123</td><td>1.597</td><td>15,5%</td><td>−7,0 p.p.</td><td>112</td></tr>
-          <tr><td>Alta</td><td>0,123–0,449</td><td>1.597</td><td>20,5%</td><td>−7,7 p.p.</td><td>123</td></tr>
-          <tr><td>Total</td><td>—</td><td>4.792</td><td>—</td><td>—</td><td>312</td></tr>
+          <tr><td>Baixa</td><td>até 0,071</td><td>1.568</td><td>11,5%</td><td>−4,8 p.p.</td><td>75</td></tr>
+          <tr><td>Média</td><td>0,071–0,119</td><td>1.516</td><td>15,5%</td><td>−7,0 p.p.</td><td>106</td></tr>
+          <tr><td>Alta</td><td>0,119 ou mais</td><td>1.729</td><td>20,5%</td><td>−7,7 p.p.</td><td>134</td></tr>
+          <tr><td>Total</td><td>—</td><td>4.813</td><td>16,0%</td><td>−6,5 p.p.</td><td>314</td></tr>
         </tbody>
       </table>
-      <span class="nota">Faixas iguais em 30/09, só renovação ligada (4.792; os outros 21 mensais não têm score ordenável). Saída e efeito vêm do controle e dos contatados da campanha de 10/08 (I6), que foi push + e-mail. 312 saídas em 60 dias × R$ 29,72 = <b>R$ 9,3 mil de margem por mês</b>.</span>
+      <span class="nota">Faixas com os cortes do score de 31/07, os mesmos em que a campanha de 10/08 (push + e-mail) mediu saída e efeito (I6), aplicados aos 4.813 Regulares mensais de 30/09. 314 saídas em 60 dias × R$ 230,93 = <b>R$ 72,6 mil no horizonte de 12 meses</b> (B17–B18).</span>
     </div>
     <div class="card escuro" style="font-size:.9em">
       <span class="rot">O que o cupom tem que provar</span>
       <span>R$ 35,91 de cupom = <b>1,2 meses de margem</b> por pessoa (R$ 29,72).</span>
-      <span>Para se pagar em 12 meses, precisa evitar <b>1 saída a mais a cada 10 pessoas</b> (10 p.p.) só dele.</span>
+      <span>Para se pagar em 12 meses, precisa evitar <b>1 saída a mais a cada 6 pessoas</b> (15,6 p.p.) só dele, porque quem fica vale R$ 230,93, não 12 meses cheios.</span>
       <span>O total medido na faixa alta é −7,7 p.p., e dentro disso está o desafio grátis. Quanto o cupom soma, ninguém mediu.</span>
       <span class="nota" style="color:#d9d4e6">Fonte: case v1 §03 (oferta) e I6 para o efeito por faixa.</span>
     </div>
@@ -286,8 +286,8 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
     </div>
     <div class="card borda" style="font-size:.88em">
       <span class="rot">B · com teste embutido</span>
-      <span>Sorteio da faixa alta em duas metades: <b>798</b> recebem desafio + cupom (<b>R$ 28,7 mil</b>), <b>799</b> recebem só o desafio.</span>
-      <span><b>O que compra:</b> cabe nos R$ 40 mil (sobram R$ 11,3 mil) e distingue diferenças de <b>4 p.p. ou mais</b>.</span>
+      <span>Sorteio da faixa alta em duas metades: <b>864</b> recebem desafio + cupom (<b>R$ 31,0 mil</b>), <b>865</b> recebem só o desafio.</span>
+      <span><b>O que compra:</b> cabe nos R$ 40 mil mesmo com todos os blocos do ciclo (sobram R$ 2,3 mil) e distingue diferenças de <b>3,2 p.p. ou mais</b>.</span>
       <span><b>Regra:</b> somando 5 p.p. ou mais sobre o desafio, o cupom escala; abaixo disso, sai e fica só o desafio.</span>
     </div>
   </div>

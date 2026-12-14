@@ -877,8 +877,9 @@ Notebook `notebooks/vitrine_app_ouro.py` (base que o app lê) e app em `app/` (M
 
 ### Board Deck (Artefato 2)
 
-- **ROI unificado (14/12/2026).** Uma planilha só (B17–B20), gerada do ouro por `notebooks/roi_retencao.py`. Falta: (1) **o slide 5
-  do deck ainda mostra os números da B13** (49,5 saídas evitadas, R$ 17.662, R$ 389 com cupom): trocar pelos da B17–B20; (2) a Camila
+- **ROI unificado (14/12/2026).** Uma planilha só (B17–B20), gerada do ouro por `notebooks/roi_retencao.py`. Slide 5 e anexo C do deck
+  atualizados com a planilha em 14/12. Falta: (1) a regra do anexo C ("somando 5 p.p. ou mais, o cupom escala") ficou abaixo dos
+  15,6 p.p. que o cupom precisa para se pagar em 12 meses com o valor da B18: o grupo rever a regra da B12; (2) a Camila
   conferir a revisão da B13; (3) o grupo decidir se o cupom fica no plano recomendado, já que sem ele o resultado é quase o mesmo por
   R$ 17 mil a menos; (4) medir os tokens reais com a chave de API (B20) e conferir os preços do Gemini e do GPT nas tabelas oficiais;
   (5) o efeito vem de uma campanha só: supor que se repete a cada ciclo não está testado.
