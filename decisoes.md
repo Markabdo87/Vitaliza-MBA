@@ -12,7 +12,7 @@ Como funciona:
   mudam juntos, no mesmo commit.
 - IDs: prefixo da seção + número, nunca reaproveitado. Em uso: `U` usuários · `A` assinaturas ·
   `E` eventos de assinatura · `P` pagamentos · `M` uso mensal · `T` atividades · `Z` amizades · `C` campanha ago/26 · `O` onboarding ·
-  `F` feed · `Q` pesquisa de saída · `S` tickets de suporte · `G` churn mensal (ouro) · `K` quem saiu em jul–set/26 (ouro) · `W` por que saem (ouro) · `V` variáveis antes de agrupar (ouro) · `I` campanha de ago/26 por persona (ouro) · `D` Artefato 1 corrigido · `J` modelo de churn (ouro) · `Y` personas em uso no Artefato 2 (ouro) · `L` segmentação (ouro) · `N` segmentos k-means de nove variáveis (ouro) · `R` recusas de cobrança (ouro) · `X` conciliação dos segmentos (ouro) · `H` validação com árvore de decisão (ouro) · `B` Board Deck (Artefato 2).
+  `F` feed · `Q` pesquisa de saída · `S` tickets de suporte · `G` churn mensal (ouro) · `K` quem saiu em jul–set/26 (ouro) · `W` por que saem (ouro) · `V` variáveis antes de agrupar (ouro) · `I` campanha de ago/26 por persona (ouro) · `D` Artefato 1 corrigido · `J` modelo de churn (ouro) · `Y` personas em uso no Artefato 2 (ouro) · `L` segmentação (ouro) · `N` segmentos k-means de nove variáveis (ouro) · `R` recusas de cobrança (ouro) · `X` conciliação dos segmentos (ouro) · `H` validação com árvore de decisão (ouro) · `B` Board Deck (Artefato 2) · `AP` app de retenção (semana 10).
 - Decisão revista não se apaga: risque a antiga e aponte para a nova.
 - "Em aberto", no fim, é a lista de pendências: toda sessão que termina com algo pela
   metade deixa uma linha lá.
@@ -601,6 +601,22 @@ assinantes, CAC R$ 118, CRM de R$ 40 mil/mês), como pedem o passo a passo v1 (0
 | B13 | Como a conta do ROI foi montada | **Margem conservadora** de R$ 29,72 (mensal da loja, R$ 33,92 − R$ 4,20), horizonte de **12 meses**, custo de IA por mensagem de R$ 0,005 (1.200 tokens de entrada a R$ 2,50/mi e 200 de saída a R$ 10/mi) e churn sem ação de **15,83%** (controle da campanha, ponderado pelas três faixas). Os três cenários mudam **só** o efeito: 2,2 · 6,5 · 10,7 p.p., que são os limites do IC de 95% do efeito medido, ponderado | O guia pede premissas escritas e nenhuma conversão de 100%. Usar o piso de margem deixa o número defensável ao Conselho; o mix 70/30 daria R$ 31,09 e subiria o ROI 4,6% | Planilha `artefatos/anexos/ROI_plano_retencao.xlsx`, com fórmulas abertas. Realista: 49,5 saídas evitadas em 60 dias e R$ 17.662 de margem preservada em 12 meses, por R$ 72 de custo sem cupom. Com cupom, o líquido do ano fica em R$ 389 no realista, −R$ 11.295 no pessimista e R$ 11.801 no otimista |
 | B12 | Testar o cupom em paralelo ao desafio | **Alternativa registrada** no anexo C do deck: desafio por push + e-mail para os 4.813 (R$ 48,13) e cupom sorteado em **metade da faixa alta** (798 pessoas, R$ 28.656), com os outros 799 de controle; total R$ 28,7 mil, sobram R$ 11,3 mil dos R$ 40 mil. **Proposto: falta o grupo decidir** | O cupom custa R$ 35,91, ou **1,2 meses de margem** por pessoa, e o que ele acrescenta ao desafio grátis nunca foi medido: a campanha mediu as ofertas juntas (−7,7 p.p. na faixa alta, IC de −12,5 a −2,9) | 312 saídas evitadas pelo desafio em 60 dias, R$ 9,3 mil de margem/mês. O teste distingue 4 p.p. ou mais; para se pagar em 12 meses o cupom precisa de 10 p.p. |
 
+## App de retenção (semana 10) (`3.ouro/floresta.pkl` + `scores_floresta.csv` + prata → `3.ouro/app_clientes.csv`)
+
+Notebook: `notebooks/app_clientes.py`, com a regra de contato em `notebooks/_plano.py`. App: `app/app_retencao.py`
+(Marimo), com `app/motor.py` (modelo, decisão, prompt, API). Grão: um pagante ativo em 30/09/2026, 14.753 linhas.
+
+| # | Problema | Decisão | Motivo | Efeito na contagem |
+|---|---|---|---|---|
+| AP1 | O app roda o modelo ou lê a nota pronta | **Roda**: refaz as variáveis de 30/09 (`_base_modelo`, personas de 31/07) e o score com as 300 árvores do `floresta.pkl`; o notebook para se diferir do `scores_floresta.csv` | Rubrica: o app roda o modelo treinado em Python; a simulação precisa do modelo vivo | diferença máxima 0 nos 14.753 |
+| AP2 | Segmento do app | **Persona Y**, ou "Já desligou" se a renovação está desligada; "cobrança recusada" (Y5) vira marca `lista_cobranca`, não segmento | B3: persona e regra operacional separadas | Parados 515 · Irregulares 1.885 · R. ar livre 4.781 · R. fechado 4.124 · Veteranos 1.198 · Já desligou 2.250 |
+| AP3 | Decisão por pessoa | **A do Board Deck**: Parados não contatar (B9); Regulares mensais desafio por push + e-mail e cupom acima do corte (B10); Regulares anuais e Veteranos monitorar; Irregulares em teste; Já desligou com CS e pausa pelo maior score até 300/mês (enunciado §03) | B4: uma linha só, do segmento à mensagem | 4.813 desafios (482 com cupom) · 930 no teste · 300 CS · R$ 22.766/mês de canal + ofertas |
+| AP4 | Corte do cupom | **Percentil 90 do score** nos Regulares mensais, calculado a cada execução | B10 ("10% de maior risco") sem número fixo no código | 0,1891 → **482** pessoas (R$ 17,3 mil); o deck diz 0,188 e 479 (ver "Em aberto") |
+| AP5 | Sorteio do teste dos Irregulares | **md5 do `user_id`**, par = contato | Refazível por qualquer pessoa e estável entre execuções | 930 contato · 955 controle |
+| AP6 | Quem recebe texto da IA | **Só contato por push + e-mail** (`gera_mensagem = 1`); CS é conversa humana | Custo de IA só onde há mensagem | 5.743 mensagens/mês |
+| AP7 | Briefing e prompt | **System**: tom Vitaliza, sem saúde/corpo, sem promessa, sem citar risco ou cancelamento, só a oferta indicada, limites de caracteres. **User**: segmento, rotina e ângulo da persona, faixa e score, plano, treinos/semana, dias sem treino, tempo de casa, % ao ar livre, dias até renovar, oferta e canal. Saída em JSON (push + e-mail). O texto passa por uma conferência automática contra o briefing | Slide 5 do deck; B7 (objetivo de saúde fora) | — |
+| AP8 | Modelo e custo de IA | **`claude-sonnet-5-5`** (H5), configurável por `VITALIZA_MODELO`; esforço baixo, saída estruturada, fallback do servidor em caso de recusa. Custo pela tabela da Anthropic (US$ 2/US$ 10 por milhão de tokens) × câmbio R$ 5,50 (H5) | Enunciado §03: custo pela tabela do provedor escolhido | ~R$ 0,019 por mensagem (≈740 entrada, ≈200 saída) → ~R$ 110–140/mês para 5.743 mensagens |
+
 ## Em aberto
 
 ### Segmentação: registros de treino repetidos
@@ -880,3 +896,15 @@ assinantes, CAC R$ 118, CRM de R$ 40 mil/mês), como pedem o passo a passo v1 (0
   ficou fora do modelo (aquisição, relógio, idade, nível do cadastro), não só pelas quatro
   variáveis do k-means; (c) recomendação assumida pelo grupo no fim do deck, sem "proposto,
   falta o grupo"; (d) corrigir a G1, que registra 5,68%/6,67% e a tabela dá 5,62%/6,62%.
+- **Handoff da sessão de 14/12/2026 (app da semana 10, Leonardo).** Feito: `notebooks/app_clientes.py`
+  (AP1–AP8), regra em `notebooks/_plano.py`, app Marimo em `app/` com score, explicação, simulação,
+  decisão, prompt, mensagem e modo em lote; `conferencias.py` confere o app. Não testado com a API
+  real (sem chave no ambiente da sessão; testado com servidor simulado). Para o time de Negócios:
+  (a) **custo de IA**: H5 dá R$ 0,02/mensagem e B13 R$ 0,005 (entrada a R$ 2,50/mi não bate com
+  nenhum preço da Anthropic); pela tabela do Sonnet 5.5 sai ~R$ 0,019, ou ~R$ 110/mês para as 5.743
+  mensagens, contra R$ 24–29 hoje no deck — muda pouco o ROI, mas o número do slide 5 deve ser este;
+  (b) **cupom**: AP4 dá 482 pessoas acima de 0,1891 e o deck 479 com 0,188 (≥ 0,188 seriam 501);
+  alinhar a regra do slide; (c) **CS do "Já desligou"**: o app prioriza por score, que nesse grupo
+  é quase 1 para quem expira logo; confirmar se a prioridade é essa ou valor/plano; (d) **cobrança
+  recusada** (462) não tem ação no deck: o app só marca a lista.
+

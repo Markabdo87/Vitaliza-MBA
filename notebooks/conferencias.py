@@ -27,6 +27,7 @@ Sai com código 1 se qualquer conferência falhar.
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pyarrow.parquet as pq
 
@@ -175,6 +176,23 @@ if arq.exists():
     confere("scores_floresta: pagantes ativos em 30/09", 14753, int((sf.data_ref == "2026-09-30").sum()))
 else:
     print("-      scores_floresta.csv não gerado: rode notebooks/treino_floresta_ouro.py")
+
+arq = OURO / "app_clientes.csv"
+if arq.exists() and (OURO / "scores_floresta.csv").exists():
+    ap = pd.read_csv(arq, keep_default_na=False)
+    s30 = sf[sf.data_ref == "2026-09-30"].set_index("user_id").score
+    confere("app_clientes: pagantes ativos em 30/09", 14753, len(ap))
+    confere("app_clientes: score igual ao de scores_floresta (AP1)", True,
+            bool(np.allclose(ap.set_index("user_id").score.reindex(s30.index), s30)))
+    confere("app_clientes: Regulares mensais com desafio (B10)", 4813, int(ap.acao.str.startswith("desafio").sum()))
+    confere("app_clientes: Parados sem contato (B9)", True,
+            bool((ap[ap.segmento == "Parados"].acao == "não contatar").all()))
+    confere("app_clientes: atendimentos de CS no teto de 300", 300, int((ap.acao == "CS: pausa").sum()))
+    ex = ap.set_index("user_id").acao
+    confere("app_clientes: clientes do slide 4", ["desafio + cupom", "desafio", "não contatar"],
+            [ex["u_4ebb135e"], ex["u_d73da443"], ex["u_c29dc8c1"]])
+else:
+    print("-      app_clientes.csv não gerado: rode notebooks/app_clientes.py")
 
 print(f"\n{'Tudo certo.' if not falhas else f'{len(falhas)} conferência(s) falharam: {falhas}'}")
 sys.exit(1 if falhas else 0)
