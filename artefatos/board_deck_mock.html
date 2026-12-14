@@ -163,12 +163,12 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
 <!-- 4. A RECOMENDAÇÃO -->
 <section class="slide">
   <div class="topo"><span class="pergunta">4 · O que vocês propõem?</span><span class="num">04</span></div>
-  <h1>B nos Regulares mensais (4.813): desafio sem custo para todos e cupom só acima do score 0,129 — e nenhum contato nos Parados</h1>
+  <h1>B nos Regulares mensais (4.813): push + e-mail para todos, cupom nos 10% de maior risco e nenhum contato nos Parados</h1>
   <div class="corpo" style="grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto 1fr">
     <div class="card escuro" style="font-size:.92em">
       <span class="rot">Por quê, em três argumentos</span>
       <ul class="l">
-        <li>Mensais dos Regulares: <b>−7,3 p.p.</b> de saída ao ar livre e <b>−5,7 p.p.</b> em ambiente fechado. No anual, sem efeito claro.</li>
+        <li>Mensais dos Regulares, por push + e-mail (os canais que a campanha mediu): <b>−7,3 p.p.</b> de saída ao ar livre e <b>−5,7 p.p.</b> em ambiente fechado. No anual, sem efeito claro.</li>
         <li>Parados: <b>+29,2 p.p.</b> com contato. Ficam fora, apesar do churn de 29,7%.</li>
         <li>Objeção ao Caminho A: a oferta na tela alcança <b>1.118 das 3.389 saídas</b> de jun–set/26 (33%).</li>
       </ul>
@@ -176,17 +176,17 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
     <div class="card verde" style="font-size:.88em">
       <span class="rot">Threshold e preço do erro</span>
       <span>Frase de 24/11: <span class="gap">"Para [X], [precisão/recall] pesa mais porque…"</span></span>
-      <span>Antes do César: <span class="gap">[corte]</span> → depois <b>0,129</b> = teto de 1.500 WhatsApp/mês</span>
-      <span>Precisão <b>16,9%</b> · recall <b>70,9%</b> no corte 0,10 (renovação ligada, no teste)</span>
-      <span><b>Por que recall:</b> o desafio não tem desconto; o falso positivo custa um contato, não um cupom. Com cupom (R$ 35,91) a precisão passa a pesar: −7,7 p.p. na faixa alta contra −4,8 na baixa.</span>
+      <span>Antes do César: <span class="gap">[corte]</span> → no plano: <b>0,188</b>, os 10% de maior risco (479 pessoas)</span>
+      <span>Push + e-mail para os 4.813: <b>R$ 48/mês</b>. Cupom nos 479: <b>R$ 17,2 mil</b>; nos 1.474 acima de 0,129 seriam R$ 52,9 mil, acima do teto de R$ 40 mil</span>
+      <span>Precisão <b>16,9%</b> · recall <b>70,9%</b> (corte 0,10, renovação ligada, no teste). Recall no desafio (R$ 0,01 por contato), precisão no cupom (R$ 35,91 por falso positivo).</span>
       <span class="nota">Fica de fora: risco aceito pelo Conselho, não erro do modelo · <b>10_floresta.html</b> §6</span>
     </div>
     <div class="card borda" style="grid-column:1/2">
       <span class="rot">Três clientes reais</span>
-      <table style="font-size:.8em"><thead><tr><th>Linha</th><th>Persona · plano</th><th>Score</th><th>Corte</th><th>Ação</th></tr></thead>
+      <table style="font-size:.8em"><thead><tr><th>Linha</th><th>Persona · plano</th><th>Score</th><th>Cupom</th><th>Ação</th></tr></thead>
       <tbody>
-        <tr><td>26.412</td><td>R. ar livre · mensal</td><td>0,4489</td><td>dentro</td><td>WhatsApp + desafio</td></tr>
-        <tr><td>23.677</td><td>R. fechado · mensal</td><td>0,1288</td><td>fora</td><td>push mensal</td></tr>
+        <tr><td>26.412</td><td>R. ar livre · mensal</td><td>0,4489</td><td>dentro</td><td>push/e-mail + cupom</td></tr>
+        <tr><td>23.677</td><td>R. fechado · mensal</td><td>0,1288</td><td>fora</td><td>push/e-mail, sem cupom</td></tr>
         <tr><td>20.504</td><td>Parados · anual</td><td>0,4838</td><td>—</td><td>não contatar</td></tr>
       </tbody></table>
       <span class="nota">O 3º tem o maior score dos Parados e não é contatado: a persona vale mais que o score.</span>
@@ -194,13 +194,13 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
     <div class="card borda">
       <span class="rot">Marcos das 10 semanas</span>
       <div class="timeline">
-        <div class="marco"><div class="s">Sem. 2</div><span>Score no app e piloto do desafio acima de 0,129, com controle</span></div>
-        <div class="marco"><div class="s">Sem. 6</div><span>1ª leitura de uplift. Abaixo de −3 p.p., corta-se a oferta, não o modelo</span></div>
-        <div class="marco"><div class="s">Sem. 10</div><span>Escala ou retreino mensal (piso de 0,68 de AUC)</span></div>
+        <div class="marco"><div class="s">Sem. 2</div><span>Score no app; desafio por push e e-mail para os 4.813, com controle</span></div>
+        <div class="marco"><div class="s">Sem. 6</div><span>1ª leitura de uplift; abaixo de −3 p.p., corta a oferta</span></div>
+        <div class="marco"><div class="s">Sem. 10</div><span>Escala ou retreino; WhatsApp em piloto</span></div>
       </div>
     </div>
   </div>
-  <div class="rodape"><span>Fontes: <b>treino_floresta_ouro.py</b> (J6–J9), scores em 30/09/26; <b>uplift_personas_ouro.py</b> (I1–I6); case v1 §03. Clientes reais: <code>dados/3.ouro/scores_floresta.csv</code></span><span>Corte 0,129 = teto de 1.500 WhatsApp/mês</span></div>
+  <div class="rodape"><span>Fontes: <b>treino_floresta_ouro.py</b> (J6–J9); <b>uplift_personas_ouro.py</b> (I1–I6); case v1 §03 · clientes de <code>3.ouro/scores_floresta.csv</code></span><span>Cupom: 479 pessoas, R$ 17,2 mil/mês</span></div>
 </section>
 
 <!-- 5. PLANO E MÉTRICAS -->
@@ -211,7 +211,7 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
     <table style="grid-column:1/3;font-size:.82em">
       <thead><tr><th>Segmento</th><th>Gatilho</th><th>Degrau e canal</th><th>Oferta (case)</th><th>Custo/contato</th><th>Métrica</th></tr></thead>
       <tbody>
-        <tr><td>Regulares mensais (4.813)</td><td>score ≥ 0,129</td><td>mid · WhatsApp (GenAI)</td><td>desafio, sem custo · cupom (30% × 3 meses) só no risco alto</td><td>R$ 0,40 + oferta</td><td>saída 60 d × controle</td></tr>
+        <tr><td>Regulares mensais (4.813)</td><td>todos · cupom ≥ 0,188</td><td>push + e-mail, com GenAI</td><td>desafio, sem custo · cupom (30% × 3 meses) nos 479</td><td>R$ 0,01 + oferta</td><td>saída 60 d × controle</td></tr>
         <tr><td>Irregulares</td><td><span class="gap">[sinal]</span></td><td>push / e-mail</td><td>plano personalizado</td><td>≈ R$ 0,01</td><td>volta a treinar</td></tr>
         <tr><td>Já desligou (A)</td><td>renovação desligada</td><td>high · CS (≤ 300/mês)</td><td><span class="gap">[pausa 60 d / 1 mês grátis]</span></td><td>R$ 18,00</td><td>religação</td></tr>
         <tr><td>Parados (não acordar)</td><td>qualquer contato sobe a saída</td><td>nenhum contato</td><td>—</td><td>R$ 0</td><td>churn estável</td></tr>
@@ -227,7 +227,7 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
         <tr><td>Custo (canal + oferta + IA)</td><td colspan="3"><span class="gap">[R$ ≤ 40 mil]</span> · tokens: <span class="gap">[R$]</span></td></tr>
         <tr><td>ROI · payback</td><td><span class="gap">[x]</span></td><td><span class="gap">[x]</span></td><td><span class="gap">[x]</span></td></tr>
       </tbody></table>
-      <span class="nota">Margem mensal: R$ 33,92 (loja) − R$ 4,20 = R$ 29,72; mix 70% loja / 30% site. Uplift ancorado na campanha de ago/26 (dado do grupo). Planilha com fórmulas no anexo.</span>
+      <span class="nota">Margem mensal: R$ 33,92 (loja) − R$ 4,20 = R$ 29,72; mix 70% loja / 30% site. Uplift ancorado na campanha de ago/26 (dado do grupo): push + e-mail, R$ 48/mês para os 4.813. WhatsApp fica fora da conta, em piloto. Planilha com fórmulas no anexo.</span>
     </div>
     <div class="card verde">
       <span class="rot">Briefing GenAI · app do grupo</span>

@@ -596,7 +596,8 @@ assinantes, CAC R$ 118, CRM de R$ 40 mil/mês), como pedem o passo a passo v1 (0
 | B7 | Objetivo de saúde escrito no cadastro | **Usar** só em agregado para descrever; não entra no prompt nem na regra de contato | Dado de saúde é sensível (Aula 9) e a mensagem não fala de saúde | — |
 | B8 | Qual segmentação aparece nos slides 2 e 4 | **As cinco personas de Y** (Parados, Irregulares, Regulares ao ar livre, Regulares em ambiente fechado, Veteranos), e não os quatro grupos de L | Um só jogo de nomes (Y4) e o deck precisa conversar com o modelo e com o app, que já usam as personas Y. O slide 2 tem 5 linhas em vez das 3–4 do passo a passo; a priorização fica nas colunas de saída esperada e de contato | 30/09: as cinco somam 12.503, com 1.575 saídas esperadas em 60 dias e R$ 46,8 mil de margem por mês a esse ritmo (× R$ 29,72) |
 | B9 | Quem é o grupo "não acordar" | **Parados**, e só eles: saíram 7,1% sem contato e 36,3% com contato (+29,2 p.p.), nas três ofertas (I1–I4) | O passo a passo pede o grupo "não acordar" de Siegel e a campanha de ago/26 dá a evidência; o problema é o contato, não a oferta | 515 em 30/09, 153 saídas esperadas; nenhum contato, R$ 0 de custo |
-| B10 | Caminho e threshold da recomendação | **Caminho B** nos Regulares mensais (4.813 em 30/09), score ≥ **0,129** = teto de 1.500 WhatsApp/mês; **desafio sem custo para todos** da faixa e **cupom só no risco alto**; Parados fora. Rotina para recall (16,9% de precisão, 70,9% de recall no corte de 0,10) porque o desafio não tem custo de desconto | Efeito firme só nos mensais dos Regulares (−7,3 e −5,7 p.p.); o Caminho A alcança 1.118 das 3.389 saídas de jun–set. **Proposto: falta o grupo assumir** o caminho, o corte e a oferta (handoff de 13/12) | corta a oferta, não o modelo, se o uplift ficar abaixo de −3 p.p. na semana 6 (premissa do grupo; o menor efeito firme medido foi −5,7) |
+| B10 | Caminho, canal e threshold da recomendação | **Caminho B** nos Regulares mensais (4.813 em 30/09): **desafio por push + e-mail para todos** (R$ 48,13/mês) e **cupom só nos 10% de maior risco**, score ≥ **0,188** (479 pessoas, R$ 17,2 mil/mês); Parados fora; WhatsApp só como piloto, com controle. Na semana 6, se o uplift ficar abaixo de −3 p.p., corta a oferta, não o modelo | Efeito firme só nos mensais dos Regulares (−7,3 e −5,7 p.p.), e ele foi medido em **push + e-mail**: a campanha não testou WhatsApp (I1–I3). **Decidido em 14/12/2026: o grupo topou o caminho e os canais** na mensagem de 14/12. O corte deixou de ser o 0,129 do teto de WhatsApp: cupom para os 1.474 acima de 0,129 custaria R$ 52,9 mil e estouraria os R$ 40 mil; o cupom só cabe até 1.113 pessoas | corta a oferta, não o modelo, se o uplift ficar abaixo de −3 p.p. na semana 6 (premissa do grupo; o menor efeito firme medido foi −5,7) |
+| B11 | WhatsApp | **Não usar** no plano, só em piloto com controle e até 1.500 mensagens/mês (R$ 600 sem oferta) | Canal novo, sem efeito medido; a campanha de 10/08 foi só push + e-mail | 1.474 acima de 0,129 é onde o teto encheria, mas nenhum resultado sustenta o canal |
 
 ## Em aberto
 
@@ -816,11 +817,12 @@ assinantes, CAC R$ 118, CRM de R$ 40 mil/mês), como pedem o passo a passo v1 (0
   score (`dados/3.ouro/floresta.pkl`, `scores_floresta.csv`) e gera a mensagem. O guia é
   `documentos/referencias-aulas/BoardDeck_Passo-a-passo_v1.pdf`, não o RETIFICADO.
 
-- **Prioridade assumida pelo grupo**: a campanha por persona (I1–I5) sugere agir nos Regulares mensais (4.813 em
-  30/09), não contatar Parados e testar Irregulares. Falta o grupo assumir, e escolher desafio ou cupom pelo ROI.
-- **Threshold (proposta, falta o grupo decidir)**: nos Regulares mensais, ordenar pelo score e cortar onde o canal enche. O teto de 1.500
-  WhatsApp por mês equivale a score ≥ 0,129 em 30/09. A campanha de agosto usou só push + e-mail: o efeito medido vale para esses canais, que não
-  têm esse teto, e o desafio por eles pode ir a todos os 4.813. WhatsApp seria aposta nova, a testar com controle.
+- **Prioridade assumida pelo grupo (14/12/2026)**: agir nos Regulares mensais (4.813 em 30/09), não contatar
+  Parados e testar Irregulares. Falta escolher entre desafio e cupom pelo ROI (a conta do slide 5).
+- **Threshold resolvido em 14/12/2026**: o corte **não** é o 0,129 do teto de WhatsApp, porque o plano usa push +
+  e-mail, o canal que a campanha mediu. Desafio para os 4.813 (R$ 48,13/mês) e cupom nos 10% de maior risco,
+  score ≥ 0,188, 479 pessoas, R$ 17,2 mil/mês. Cupom acima de 0,129 custaria R$ 52,9 mil e não cabe nos R$ 40 mil.
+  WhatsApp fica em piloto com controle (B11).
   O guia pede ainda a frase de 24/11 e o corte defendido antes de 26/11, que só o grupo tem.
 - **Árvore (H1–H7)**: usa a persona "Ativos ao ar livre · mensal" de L. O modelo em uso passa a ser J; falta refazer a conta de valor por oferta com os
   Regulares mensais e o score de J.
