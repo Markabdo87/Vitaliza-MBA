@@ -1,4 +1,4 @@
-"""Ouro + prata -> ouro: uplift_personas.csv (persona × plano × oferta) + artefatos/11_campanha_personas.html.
+"""Ouro + prata -> ouro: uplift_personas.csv (persona × plano × oferta), uplift_faixas.csv (regra 6) + artefatos/11_campanha_personas.html.
 
 Pergunta: em cada persona, o contato da campanha de 10/08/2026 mudou a decisão de sair, oferta por oferta,
 contra o controle sorteado?
@@ -32,6 +32,7 @@ from _artefato import CORES, Pagina, layout_padrao
 from _ouro import OURO, RAIZ, ler_prata
 
 SAIDA = OURO / "uplift_personas.csv"
+FAIXAS_SAIDA = OURO / "uplift_faixas.csv"   # regra 6: efeito por faixa de risco nos Regulares mensais
 ENVIO, FIM = pd.Timestamp("2026-08-10 10:00"), pd.Timestamp("2026-10-01")
 ORDEM = ["Parados", "Irregulares", "Regulares ao ar livre", "Regulares em ambiente fechado", "Veteranos"]
 OFERTAS = ["desafio", "cupom", "conteudo"]
@@ -119,6 +120,8 @@ FAIXAS = ["baixo", "médio", "alto"]
 rm = b[b.segmento.isin(ORDEM[2:4]) & (b.plano == "mensal")].merge(sc[sc.data_ref == "2026-07-31"], on="user_id", validate="one_to_one")
 rm["faixa"], lim = pd.qcut(rm.score, 3, labels=FAIXAS, retbins=True)
 risco = pd.DataFrame([{"faixa": f_, **efeito(rm[rm.faixa == f_], "contatados")} for f_ in FAIXAS]).set_index("faixa")
+# a regra 6 também vai para o ouro: a conta do ROI (notebooks/roi_retencao.py) lê o efeito e os cortes de cada faixa
+risco.assign(score_de=lim[:-1], score_ate=lim[1:]).round(6).to_csv(FAIXAS_SAIDA)
 ep_ = (risco.ic_sup - risco.ic_inf) / 3.92
 dif_risco = risco.efeito_pp["alto"] - risco.efeito_pp["baixo"]
 mg_risco = 1.96 * np.hypot(ep_["alto"], ep_["baixo"])
