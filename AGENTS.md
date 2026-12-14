@@ -118,6 +118,8 @@ Regras das camadas:
 - Ao criar uma tabela nova, registre-a em "Tabelas prontas" abaixo.
 - `artefatos/00_historia_da_eda.html` resume as páginas 01–04, 03b e 09 (EDA da semana 5, no lugar do
   mini deck); é gerada por `notebooks/eda_historia.py`, que lê o ouro e não cria tabela.
+- `artefatos/anexos/ROI_plano_retencao.xlsx` é a conta única do ROI do slide 5 (B17–B20), gerada por
+  `notebooks/roi_retencao.py` a partir do ouro, com as fórmulas abertas; edite o notebook, não a planilha.
 - `artefatos/artefato_1_corrigido.html` é a versão corrigida do Artefato 1 (D1–D4), gerada por
   `notebooks/artefato_1_corrigido.py` com as personas Y; o texto mora no próprio notebook.
 - `artefatos/customer_segmentation_report.html` (Artefato 1 original, mantido para comparação) é gerado por `notebooks/relatorio_segmentacao.py`
@@ -155,6 +157,7 @@ done
 .venv/bin/python notebooks/eda_historia.py                            # página-resumo 00 (lê o ouro)
 .venv/bin/python notebooks/relatorio_segmentacao.py                    # gera relatório a partir do ouro
 .venv/bin/python notebooks/artefato_1_corrigido.py                    # Artefato 1 corrigido (lê ouro e prata)
+.venv/bin/python notebooks/roi_retencao.py                           # planilha única do ROI do slide 5 (lê o ouro; B17–B20)
 
 # visões: bronze só lê a bronze; prata só depois do ouro, porque compara com o churn_mensal
 .venv/bin/python notebooks/visao_bronze.py                            # opcional: perfil da bronze (00a)
@@ -261,7 +264,7 @@ Ao descobrir uma armadilha nova, acrescente aqui.
 | `dados/3.ouro/segmentos.csv` | `notebooks/segmentos_ouro.py` | um assinante pagante ativo × `data_ref` (2026-07-31 ou 2026-09-30) | `segmento` = Parados, Ativos ao ar livre, Ativos em ambiente fechado, Veteranos (k-means k = 4 nas quatro variáveis da aula, ajustado em 31/07, L1–L5) ou Já desligou (renovação desligada, fora do agrupamento); `saiu_60d` só em 31/07 e fora de Já desligou (L2); 30/09 classificado com os mesmos centros (L8), 14.753 ativos; gera `artefatos/04_segmentos.html` |
 | `dados/3.ouro/segmentos_personas.csv` | `notebooks/segmentos_personas_ouro.py` | um assinante pagante ativo × `data_ref` (2026-07-31 ou 2026-09-30) | **segmentação em uso no Artefato 2** (Y1–Y7): `segmento` = Parados (regra), Irregulares, Regulares ao ar livre, Regulares em ambiente fechado, Veteranos (k-means) ou Já desligou; `segmento_artefato1` = grupo de L; `recusa_180d` = lista de cobrança; `treinos_semana` conta desde o cadastro (difere da coluna de mesmo nome em `segmentos.csv`); gera `artefatos/09_personas.html` |
 | `dados/3.ouro/scores_floresta.csv` | `notebooks/treino_floresta_ouro.py` | assinante × data de referência (31/07 e 30/09/26) | **modelo de churn em uso** (J1–J11), random forest única: `score` = chance de a assinatura encerrar em 60 dias (31/07 out-of-bag; 30/09 até 29/11/2026), inclui "Já desligou"; para lista de ação, ordene dentro da renovação ligada; AUC 0,925 no teste, 0,68 nos mensais de renovação ligada; gera `floresta.pkl` e `artefatos/10_floresta.html`; ~3 min |
-| `dados/3.ouro/uplift_personas.csv` | `notebooks/uplift_personas_ouro.py` | quadro × persona × plano × oferta | efeito da campanha de 10/08/2026 contra o controle, em p.p. (I1–I6): `efeito_pp` negativo = menos saídas; `leitura` firme, indício ou sem efeito claro; **Parados saem mais quando contatados**; gera `artefatos/11_campanha_personas.html` |
+| `dados/3.ouro/uplift_personas.csv` | `notebooks/uplift_personas_ouro.py` | quadro × persona × plano × oferta | efeito da campanha de 10/08/2026 contra o controle, em p.p. (I1–I6): `efeito_pp` negativo = menos saídas; `leitura` firme, indício ou sem efeito claro; **Parados saem mais quando contatados**; gera também `uplift_faixas.csv` (efeito por faixa de risco nos Regulares mensais, I6, com os cortes do score) e `artefatos/11_campanha_personas.html` |
 | `dados/3.ouro/vitrine_app.csv` | `notebooks/vitrine_app_ouro.py` | um assinante pagante ativo em 30/09/2026 | **base do app** (`app/`, AP1–AP8): variáveis do modelo, `score` (confere com `scores_floresta.csv`), `segmento`, `acao`/`canal_contato`/`oferta`/`motivo` do plano do deck e `corte_cupom` (0,188, 479 pessoas); gera também `vitrine_app_medianas.csv`; rode depois de `treino_floresta_ouro.py` |
 | `dados/3.ouro/variaveis.csv` | `notebooks/variaveis_ouro.py` | variável × base × transformação | 15 variáveis candidatas à segmentação em 31/07/2026: assimetria, zeros e extremos sem transformação, em raiz, log e Yeo-Johnson, com a proposta por regra (V1–V4); gera `artefatos/03b_variaveis.html` |
 | `dados/3.ouro/pagamentos_mensal.csv` | `notebooks/pagamentos_mensal_ouro.py` | mês × meio de pagamento | jul/24–set/26; aprovadas, devoluções (no mês do lançamento) e recusadas; `valor_bruto` = aprovado − devolvido; soma set/26 = referência abaixo |
