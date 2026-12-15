@@ -28,24 +28,74 @@ Gerar o ouro que o app lê (prata, depois o ouro inteiro; ver `AGENTS.md`). O m�
 .venv/bin/python notebooks/vitrine_app_ouro.py         # vitrine_app.csv: variáveis + regra de contato
 ```
 
-Chave da API: crie na raiz um arquivo `.env` (fica fora do git) com **uma** destas linhas:
-
-```
-OPENROUTER_API_KEY=sua-chave      # grátis: crie em openrouter.ai/keys; o app usa meta/muse-ember-1.1:free
-ANTHROPIC_API_KEY=sua-chave       # Claude Sonnet 5.5, pago
-```
-
-Cada pessoa usa a própria chave. **Não suba a chave para o git**: o repositório é público, e uma chave sem crédito
-continua funcionando nos modelos grátis, em nome de quem a criou. Para trocar o modelo, defina `VITALIZA_MODELO_IA`
-(o preço precisa estar em `vitaliza.PRECOS`).
-
-Sem a chave, o app abre normalmente, mostra o prompt e desliga só o botão de gerar a mensagem.
-
 Abrir o app:
 
 ```bash
 .venv/bin/marimo run app/app.py
 ```
+
+## Gerar a mensagem com IA: passo a passo
+
+O score, a decisão e a simulação funcionam sem nada disso. A chave só liga o botão **Gerar mensagem com IA**.
+Cada pessoa do grupo faz uma vez, na própria máquina.
+
+**1. Escolha o provedor.** Os dois usam o mesmo briefing, o mesmo prompt e a mesma revisão do texto (AP12).
+
+| Provedor | Custo | Modelo que o app usa | Onde criar a chave |
+|---|---|---|---|
+| **OpenRouter** (recomendado para o grupo) | grátis, sem cartão | `meta/muse-ember-1.1:free` | https://openrouter.ai/keys |
+| Anthropic | pago (precisa de crédito na conta) | `claude-sonnet-5-5` | https://console.anthropic.com/settings/keys |
+
+**2. Crie a chave.** No OpenRouter: entre com Google ou GitHub, vá em **Keys → Create Key**, dê um nome
+(ex.: `vitaliza`) e copie a chave, que começa com `sk-or-v1-`. Ela só aparece uma vez; se perder, crie outra. Na
+Anthropic, o caminho é **API Keys → Create Key**, e a chave começa com `sk-ant-`.
+
+**3. Ponha a chave no `.env`, na raiz do repositório** (a mesma pasta do `AGENTS.md`):
+
+```bash
+cp .env.example .env          # Windows: copy .env.example .env
+```
+
+Abra o `.env` num editor e cole a chave logo depois do `=` da linha do seu provedor, sem aspas e sem espaço:
+
+```
+OPENROUTER_API_KEY=sk-or-v1-...
+ANTHROPIC_API_KEY=
+```
+
+Preencha só uma. Se as duas estiverem preenchidas, vale o OpenRouter. Salve o arquivo.
+
+**4. Confira** (mostra o provedor e o modelo, nunca a chave):
+
+```bash
+.venv/bin/python -c "import sys; sys.path.insert(0, 'app'); import vitaliza as vz; print(vz.PROVEDOR, vz.MODELO_IA, 'chave ok' if vz.tem_chave() else 'SEM CHAVE')"
+```
+
+O esperado é `openrouter meta/muse-ember-1.1:free chave ok`.
+
+**5. Abra o app**, escolha um assinante que recebe contato (por exemplo o **Cliente 1** dos exemplos do Board
+Deck) e clique em **Gerar mensagem com IA**. Leva uns 10 segundos.
+
+### Se der errado
+
+| O que aparece | O que fazer |
+|---|---|
+| Botão desligado e aviso para criar o `.env` | O app não achou a chave: confira o passo 4. Se mexeu no `.env` com o app aberto, feche (Ctrl+C no terminal) e abra de novo |
+| Botão desligado e "Sem mensagem para este assinante" | Normal: o plano não contata esse assinante (Parados, controle do teste, anual, Veteranos) |
+| `OpenRouter respondeu 401` | Chave errada ou apagada: copie de novo ou crie outra |
+| `OpenRouter respondeu 429` | Limite do modelo grátis (por minuto e por dia): espere um pouco e tente de novo |
+| `OpenRouter respondeu 402` | O modelo escolhido não é grátis: confira `VITALIZA_MODELO_IA` no `.env` |
+| "fora do formato JSON" ou "veio sem ..." | O modelo errou o formato: clique de novo |
+| Aviso amarelo de revisão humana | A mensagem saiu, mas fere uma regra do briefing (ex.: fala de desconto sem cupom); leia antes de usar |
+
+### Segurança da chave
+
+- **Nunca** coloque a chave no `.env.example`, em notebook, no código ou em mensagem do grupo. O repositório é
+  **público**: chave que sobe para o GitHub é chave de todo mundo. Mesmo sem crédito, uma chave do OpenRouter
+  funciona nos modelos grátis e gasta o seu limite.
+- Antes de commitar, `git status` não pode mostrar o `.env`. O `.gitignore` já barra, mas não force (`git add -f`).
+- Se uma chave vazar, apague no site (**Keys → Delete**) e crie outra.
+- Para usar outro modelo, acrescente `VITALIZA_MODELO_IA=...` no `.env` e o preço dele em `PRECOS`, em `vitaliza.py`.
 
 ## O que entra no prompt
 

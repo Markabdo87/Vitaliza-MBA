@@ -159,8 +159,10 @@ def _(d, escolhido, mo, r, vz):
     if not pode:
         avisos.append(mo.callout(mo.md(f"**Sem mensagem para este assinante.** {r.motivo}"), kind="neutral"))
     elif not chave:
-        avisos.append(mo.callout(mo.md("Para gerar a mensagem, crie o arquivo `.env` na raiz do repositório com "
-                                       "`OPENROUTER_API_KEY=...` (ou `ANTHROPIC_API_KEY=...`) e recarregue o app (ver `app/README.md`)."),
+        avisos.append(mo.callout(mo.md("**Falta a chave da IA.** Copie `.env.example` para `.env` na raiz do repositório, "
+                                       "cole a sua chave em `OPENROUTER_API_KEY=` (grátis, openrouter.ai/keys) ou em "
+                                       "`ANTHROPIC_API_KEY=` e abra o app de novo. Passo a passo: `app/README.md`, "
+                                       "seção \"Gerar a mensagem com IA\"."),
                                  kind="warn"))
     mo.vstack([
         mo.md(f"## 3 · Mensagem de retenção\nModelo de IA: `{vz.MODELO_IA}` ({vz.PROVEDOR}). O briefing é fixo; "

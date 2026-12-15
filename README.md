@@ -88,14 +88,18 @@ algumas afirmações exigem revisão humana quando os dados mudam; consulte `est
 
 `app/app.py` é o protótipo preditivo-generativo: escolhe um assinante, roda a random forest
 (`dados/3.ouro/floresta.pkl`), mostra score, segmento, decisão do plano e o que pesa no score, simula
-mudanças de comportamento e pede ao Claude Sonnet 5.5 a mensagem de retenção (push, e-mail ou roteiro de CS).
+mudanças de comportamento e pede a um LLM a mensagem de retenção (push, e-mail ou roteiro de CS), pelo OpenRouter
+(grátis) ou pela Anthropic (AP12).
 A lógica fica em `app/vitaliza.py` e a regra de contato em `notebooks/vitrine_app_ouro.py` (AP1–AP11 no
 `decisoes.md`), a mesma do Board Deck. Detalhes em `app/README.md`.
 
 ```bash
 .venv/bin/python notebooks/vitrine_app_ouro.py    # depois do pipeline acima: gera dados/3.ouro/vitrine_app.csv
-.venv/bin/marimo run app/app.py                   # abre o app; a chave fica no .env da raiz (ANTHROPIC_API_KEY=..., fora do git)
+.venv/bin/marimo run app/app.py                   # abre o app
 ```
+
+Para gerar a mensagem, cada pessoa põe a própria chave (OpenRouter grátis ou Anthropic) num `.env` na raiz, a partir
+do `.env.example`: passo a passo em `app/README.md`, seção "Gerar a mensagem com IA". A chave nunca vai para o git.
 
 Versão de navegador (AP10): `app/web/index.html` + `app/web/motor.js` rodam a mesma floresta, a mesma regra e o
 mesmo prompt no navegador, com os dados de `app/exporta_web.py` (em `dados/3.ouro/app_web/`, fora do git);
