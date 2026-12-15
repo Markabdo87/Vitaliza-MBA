@@ -2,7 +2,7 @@
 
 Protótipo preditivo-generativo: escolhe-se um assinante, o app roda a random forest de churn treinada em Python,
 mostra a chance de a assinatura acabar em 60 dias, a ação do plano de retenção e escreve a mensagem com IA
-(Claude Sonnet 5.5), usando o segmento, o score e as variáveis do cliente.
+(pelo OpenRouter, `meta/muse-ember-1.1:free`, ou pelo Claude Sonnet 5.5; AP12), usando o segmento, o score e as variáveis do cliente.
 
 | Arquivo | O que faz |
 |---|---|
@@ -28,11 +28,16 @@ Gerar o ouro que o app lê (prata, depois o ouro inteiro; ver `AGENTS.md`). O m�
 .venv/bin/python notebooks/vitrine_app_ouro.py         # vitrine_app.csv: variáveis + regra de contato
 ```
 
-Chave da API: crie na raiz um arquivo `.env` (fica fora do git) com a linha
+Chave da API: crie na raiz um arquivo `.env` (fica fora do git) com **uma** destas linhas:
 
 ```
-ANTHROPIC_API_KEY=sua-chave
+OPENROUTER_API_KEY=sua-chave      # grátis: crie em openrouter.ai/keys; o app usa meta/muse-ember-1.1:free
+ANTHROPIC_API_KEY=sua-chave       # Claude Sonnet 5.5, pago
 ```
+
+Cada pessoa usa a própria chave. **Não suba a chave para o git**: o repositório é público, e uma chave sem crédito
+continua funcionando nos modelos grátis, em nome de quem a criou. Para trocar o modelo, defina `VITALIZA_MODELO_IA`
+(o preço precisa estar em `vitaliza.PRECOS`).
 
 Sem a chave, o app abre normalmente, mostra o prompt e desliga só o botão de gerar a mensagem.
 
@@ -60,7 +65,7 @@ revisão humana se algo falhar. Também mostra os tokens usados e o custo da men
   `vitrine_app_ouro.py` para se o resultado não bater com `scores_floresta.csv`.
 - Regra de contato: `vitrine_app_ouro.py` (AP1–AP6 e AP9), que segue o plano do Board Deck (B9–B11). O teste dos
   Irregulares sorteia metade para o grupo de controle (AP9): eles aparecem como "testar", sem oferta e sem mensagem.
-- Custo: preço do Claude Sonnet 5.5 (US$ 2 e US$ 10 por milhão de tokens) e câmbio de R$ 5,70 da planilha de ROI.
+- Custo: pelo preço do modelo que respondeu (`vitaliza.PRECOS`; zero no modelo grátis, com o custo da versão paga ao lado) e câmbio de R$ 5,70 da planilha de ROI. A conta do ROI (B20) usa o Claude Sonnet 5.5 (AP12).
 
 ## Versão de navegador (`web/`)
 

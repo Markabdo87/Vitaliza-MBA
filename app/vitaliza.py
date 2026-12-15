@@ -6,8 +6,9 @@ gerados pelos notebooks:
   - `dados/3.ouro/vitrine_app.csv`: os 14.753 pagantes de 30/09/2026 com as variáveis do modelo e a regra de
     contato (`vitrine_app_ouro.py`, AP1–AP6), mais `vitrine_app_medianas.csv`.
 
-A mensagem é escrita pelo Claude Sonnet 5.5 (o modelo da premissa H5 e da conta de custo do ROI). A chave fica em
-`.env` na raiz do repositório (`ANTHROPIC_API_KEY=...`), fora do git. Sem chave, o app funciona e mostra o prompt.
+A mensagem é escrita por um LLM (AP12). Com `OPENROUTER_API_KEY` no `.env` da raiz (fora do git), o app chama o
+OpenRouter com `meta/muse-ember-1.1:free` (US$ 0 por token); com `ANTHROPIC_API_KEY`, chama o Claude Sonnet 5.5 (AP7).
+Se as duas existirem, vale o OpenRouter. `VITALIZA_MODELO_IA` troca o modelo. Sem chave, o app funciona e mostra o prompt.
 """
 from __future__ import annotations
 
@@ -27,9 +28,26 @@ OURO = RAIZ / "dados" / "3.ouro"
 sys.path.insert(0, str(RAIZ / "notebooks"))
 from _floresta import preve_arvore  # noqa: E402  (o mesmo código que treinou a floresta)
 
-MODELO_IA = os.environ.get("VITALIZA_MODELO_IA", "claude-sonnet-5-5")
-# US$ por 1 milhão de tokens do Claude Sonnet 5.5 (tabela da Anthropic, 03/11/2026) e câmbio da planilha de ROI
-PRECO_ENTRADA, PRECO_SAIDA, CAMBIO = 2.00, 10.00, 5.70
+
+
+def _carrega_env():
+    """Lê o .env da raiz (fora do git) sem sobrescrever o que já está no ambiente."""
+    try:
+        from dotenv import load_dotenv
+        load_dotenv(RAIZ / ".env", override=False)
+    except ImportError:
+        pass
+
+
+_carrega_env()
+PROVEDOR = "openrouter" if os.environ.get("OPENROUTER_API_KEY") else "anthropic"          # AP12
+MODELO_IA = os.environ.get("VITALIZA_MODELO_IA",
+                           "meta/muse-ember-1.1:free" if PROVEDOR == "openrouter" else "claude-sonnet-5-5")
+# US$ por 1 milhão de tokens (entrada, saída): tabela da Anthropic (03/11/2026) e do OpenRouter (15/12/2026)
+PRECOS = {"claude-sonnet-5-5": (2.00, 10.00), "meta/muse-ember-1.1:free": (0.0, 0.0), "meta/muse-ember": (0.10, 0.50)}
+PAGO = {"meta/muse-ember-1.1:free": "meta/muse-ember"}       # versão paga de cada modelo grátis (mesmo modelo)
+PRECO_ENTRADA, PRECO_SAIDA = PRECOS["claude-sonnet-5-5"]    # modelo da conta de custo do ROI (AP7, B20)
+CAMBIO = 5.70                                                # câmbio da planilha de ROI (B14)
 
 EXEMPLOS = {  # os três clientes do slide 4 do Board Deck (scores_floresta.csv, 30/09/2026)
     "u_4ebb135e": "Cliente 1 · Regulares ao ar livre, mensal",
@@ -194,7 +212,21 @@ class Mensagem:
 
     @property
     def custo_rs(self) -> float:
-        return (self.tokens_entrada * PRECO_ENTRADA + self.tokens_saida * PRECO_SAIDA) / 1e6 * CAMBIO
+        """Custo desta chamada, pelo preço do modelo que respondeu (zero num modelo :free)."""
+        return custo_rs(self.modelo, self.tokens_entrada, self.tokens_saida)
+
+    @property
+    def custo_pago_rs(self) -> float | None:
+        """Num modelo :free, o custo dos mesmos tokens na versão paga do modelo (escala real); senão None."""
+        pago = PAGO.get(self.modelo)
+        return custo_rs(pago, self.tokens_entrada, self.tokens_saida) if pago else None
+
+
+def custo_rs(modelo: str, entrada: int, saida: int) -> float:
+    if modelo not in PRECOS:
+        raise KeyError(f"sem preço para o modelo {modelo}: acrescente em PRECOS (US$ por milhão de tokens)")
+    pin, pout = PRECOS[modelo]
+    return (entrada * pin + saida * pout) / 1e6 * CAMBIO
 
 
 def revisa(texto: dict, ctx: dict) -> list[str]:
@@ -223,22 +255,16 @@ def revisa(texto: dict, ctx: dict) -> list[str]:
 
 def tem_chave() -> bool:
     _carrega_env()
-    return bool(os.environ.get("ANTHROPIC_API_KEY"))
-
-
-def _carrega_env():
-    try:
-        from dotenv import load_dotenv
-        load_dotenv(RAIZ / ".env", override=False)
-    except ImportError:
-        pass
+    return bool(os.environ.get("OPENROUTER_API_KEY") or os.environ.get("ANTHROPIC_API_KEY"))
 
 
 def gera_mensagem(ctx: dict, cliente=None) -> Mensagem:
-    """Chama o Claude com o briefing fixo (sistema) e o contexto do assinante; devolve o texto e o custo."""
+    """Chama o LLM com o briefing fixo (sistema) e o contexto do assinante; devolve o texto e o custo."""
+    _carrega_env()
+    if PROVEDOR == "openrouter" and cliente is None:
+        return _gera_openrouter(ctx)
     import anthropic
 
-    _carrega_env()
     cliente = cliente or anthropic.Anthropic()
     pedido = dict(model=MODELO_IA, max_tokens=4000, system=SISTEMA,
                   messages=[{"role": "user", "content": prompt(ctx)}],
@@ -255,6 +281,48 @@ def gera_mensagem(ctx: dict, cliente=None) -> Mensagem:
     u = r.usage
     entrada = u.input_tokens + (getattr(u, "cache_creation_input_tokens", 0) or 0) + (getattr(u, "cache_read_input_tokens", 0) or 0)
     return Mensagem(texto, entrada, u.output_tokens, r.model, revisa(texto, ctx))
+
+
+def _gera_openrouter(ctx: dict) -> Mensagem:
+    """OpenRouter (API no formato da OpenAI), com saída em JSON pelo mesmo esquema. Só biblioteca padrão."""
+    import urllib.error
+    import urllib.request
+
+    corpo = {"model": MODELO_IA, "max_tokens": 4000,
+             "messages": [{"role": "system", "content": SISTEMA}, {"role": "user", "content": prompt(ctx)}],
+             "response_format": {"type": "json_schema",
+                                 "json_schema": {"name": "mensagem_retencao", "strict": True, "schema": ESQUEMA}},
+             "reasoning": {"effort": "low", "exclude": True}}
+    pedido = urllib.request.Request(
+        "https://openrouter.ai/api/v1/chat/completions", data=json.dumps(corpo).encode(), method="POST",
+        headers={"Authorization": f"Bearer {os.environ['OPENROUTER_API_KEY']}", "Content-Type": "application/json",
+                 "X-Title": "Vitaliza retencao (prototipo MBA)"})
+    try:
+        with urllib.request.urlopen(pedido, timeout=120) as resp:
+            r = json.load(resp)
+    except urllib.error.HTTPError as e:
+        detalhe = e.read().decode(errors="replace")[:300]
+        motivo = {401: "chave recusada (confira OPENROUTER_API_KEY no .env)", 402: "sem crédito para este modelo",
+                  429: "limite de requisições do modelo grátis; tente de novo em instantes"}.get(e.code, detalhe)
+        raise RuntimeError(f"OpenRouter respondeu {e.code}: {motivo}") from None
+    if "error" in r:
+        raise RuntimeError(f"OpenRouter: {r['error'].get('message', r['error'])}")
+    escolha = r["choices"][0]
+    if escolha.get("finish_reason") == "length":
+        raise RuntimeError("a resposta foi cortada pelo limite de tokens")
+    conteudo = (escolha["message"].get("content") or "").strip()
+    if conteudo.startswith("```"):                                   # alguns modelos embrulham o JSON em ```json
+        conteudo = conteudo.strip("`").removeprefix("json").strip()
+    try:
+        texto = json.loads(conteudo)
+    except json.JSONDecodeError:
+        raise RuntimeError("a resposta veio fora do formato JSON; gere de novo") from None
+    faltam = [k for k in ESQUEMA["required"] if k not in texto]
+    if faltam:
+        raise RuntimeError(f"a resposta veio sem {', '.join(faltam)}; gere de novo")
+    u = r.get("usage", {})
+    return Mensagem(texto, int(u.get("prompt_tokens", 0)), int(u.get("completion_tokens", 0)),
+                    r.get("model") if r.get("model") in PRECOS else MODELO_IA, revisa(texto, ctx))
 
 
 def resumo_ciclo(d: Dados) -> pd.DataFrame:

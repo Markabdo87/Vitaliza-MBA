@@ -160,10 +160,10 @@ def _(d, escolhido, mo, r, vz):
         avisos.append(mo.callout(mo.md(f"**Sem mensagem para este assinante.** {r.motivo}"), kind="neutral"))
     elif not chave:
         avisos.append(mo.callout(mo.md("Para gerar a mensagem, crie o arquivo `.env` na raiz do repositório com "
-                                       "`ANTHROPIC_API_KEY=...` e recarregue o app (ver `app/README.md`)."),
+                                       "`OPENROUTER_API_KEY=...` (ou `ANTHROPIC_API_KEY=...`) e recarregue o app (ver `app/README.md`)."),
                                  kind="warn"))
     mo.vstack([
-        mo.md(f"## 3 · Mensagem de retenção\nModelo de IA: `{vz.MODELO_IA}`. O briefing é fixo; "
+        mo.md(f"## 3 · Mensagem de retenção\nModelo de IA: `{vz.MODELO_IA}` ({vz.PROVEDOR}). O briefing é fixo; "
               "o contexto do assinante muda a cada pedido."),
         mo.accordion({"Ver o prompt enviado (briefing + contexto)":
                       mo.md(f"**Briefing (sistema)**\n\n```\n{vz.SISTEMA}\n```\n\n**Contexto do assinante**\n\n"
@@ -184,6 +184,10 @@ def _(contexto, gerar, mo, vz):
             msg, falha = None, f"{type(_e).__name__}: {_e}"
     mo.stop(msg is None, mo.callout(mo.md(f"**A chamada à IA falhou.** {falha}"), kind="danger"))
     t = msg.texto
+
+    def _rs(x, casas=4):
+        return f"{x:.{casas}f}".replace(".", ",")
+
     partes = [
         mo.md(f"**Push**  \n**{t['push_titulo']}**  \n{t['push_texto']}"),
         mo.md(f"**E-mail**  \nAssunto: **{t['email_assunto']}**\n\n{t['email_corpo']}"),
@@ -197,7 +201,9 @@ def _(contexto, gerar, mo, vz):
         mo.md(f"Dados usados: {', '.join(t['dados_usados'])}"),
         revisao,
         mo.md(f"`{msg.modelo}` · {msg.tokens_entrada} tokens de entrada e {msg.tokens_saida} de saída · "
-              f"custo desta mensagem: **R$ {msg.custo_rs:.4f}** (câmbio R$ {vz.CAMBIO:.2f})".replace(".", ",")),
+              f"custo desta mensagem: **R$ {_rs(msg.custo_rs)}**"
+              + (f" (na versão paga do modelo: R$ {_rs(msg.custo_pago_rs)})" if msg.custo_pago_rs is not None else "")
+              + f" · câmbio R$ {_rs(vz.CAMBIO, 2)}"),
     ])
     return
 
