@@ -154,6 +154,7 @@ for n in notebooks/*_ouro.py; do
 done
 
 .venv/bin/python notebooks/conciliacao_segmentos.py                   # cruza os dois k-means (lê o ouro)
+.venv/bin/python notebooks/app_clientes.py                            # tabela do app: score + decisão de 30/09 (lê o ouro)
 .venv/bin/python notebooks/eda_historia.py                            # página-resumo 00 (lê o ouro)
 .venv/bin/python notebooks/relatorio_segmentacao.py                    # gera relatório a partir do ouro
 .venv/bin/python notebooks/artefato_1_corrigido.py                    # Artefato 1 corrigido (lê ouro e prata)
@@ -265,7 +266,7 @@ Ao descobrir uma armadilha nova, acrescente aqui.
 | `dados/3.ouro/segmentos_personas.csv` | `notebooks/segmentos_personas_ouro.py` | um assinante pagante ativo × `data_ref` (2026-07-31 ou 2026-09-30) | **segmentação em uso no Artefato 2** (Y1–Y7): `segmento` = Parados (regra), Irregulares, Regulares ao ar livre, Regulares em ambiente fechado, Veteranos (k-means) ou Já desligou; `segmento_artefato1` = grupo de L; `recusa_180d` = lista de cobrança; `treinos_semana` conta desde o cadastro (difere da coluna de mesmo nome em `segmentos.csv`); gera `artefatos/09_personas.html` |
 | `dados/3.ouro/scores_floresta.csv` | `notebooks/treino_floresta_ouro.py` | assinante × data de referência (31/07 e 30/09/26) | **modelo de churn em uso** (J1–J11), random forest única: `score` = chance de a assinatura encerrar em 60 dias (31/07 out-of-bag; 30/09 até 29/11/2026), inclui "Já desligou"; para lista de ação, ordene dentro da renovação ligada; AUC 0,925 no teste, 0,68 nos mensais de renovação ligada; gera `floresta.pkl` e `artefatos/10_floresta.html`; ~3 min |
 | `dados/3.ouro/uplift_personas.csv` | `notebooks/uplift_personas_ouro.py` | quadro × persona × plano × oferta | efeito da campanha de 10/08/2026 contra o controle, em p.p. (I1–I6): `efeito_pp` negativo = menos saídas; `leitura` firme, indício ou sem efeito claro; **Parados saem mais quando contatados**; gera também `uplift_faixas.csv` (efeito por faixa de risco nos Regulares mensais, I6, com os cortes do score) e `artefatos/11_campanha_personas.html` |
-| `dados/3.ouro/vitrine_app.csv` | `notebooks/vitrine_app_ouro.py` | um assinante pagante ativo em 30/09/2026 | **base do app** (`app/`, AP1–AP8): variáveis do modelo, `score` (confere com `scores_floresta.csv`), `segmento`, `acao`/`canal_contato`/`oferta`/`motivo` do plano do deck e `corte_cupom` (0,188, 479 pessoas); gera também `vitrine_app_medianas.csv`; rode depois de `treino_floresta_ouro.py` |
+| `dados/3.ouro/vitrine_app.csv` | `notebooks/vitrine_app_ouro.py` | um assinante pagante ativo em 30/09/2026 | **base do app** (`app/`, AP1–AP9): variáveis do modelo, `score` (confere com `scores_floresta.csv`), `segmento`, `acao`/`canal_contato`/`oferta`/`motivo` do plano do deck e `corte_cupom` (0,188, 479 pessoas); gera também `vitrine_app_medianas.csv`; rode depois de `treino_floresta_ouro.py` |
 | `dados/3.ouro/variaveis.csv` | `notebooks/variaveis_ouro.py` | variável × base × transformação | 15 variáveis candidatas à segmentação em 31/07/2026: assimetria, zeros e extremos sem transformação, em raiz, log e Yeo-Johnson, com a proposta por regra (V1–V4); gera `artefatos/03b_variaveis.html` |
 | `dados/3.ouro/pagamentos_mensal.csv` | `notebooks/pagamentos_mensal_ouro.py` | mês × meio de pagamento | jul/24–set/26; aprovadas, devoluções (no mês do lançamento) e recusadas; `valor_bruto` = aprovado − devolvido; soma set/26 = referência abaixo |
 | `dados/3.ouro/segmentos_kmeans.csv` | `notebooks/segmentos_kmeans_ouro.py` | assinante × data de referência (31/07 e 30/09/26) | k-means k = 4 em 9 variáveis de comportamento (N1–N7); `segmento`, variáveis, plano/canal/sistema e `saiu_60d` (só em 31/07); gera `artefatos/05_segmentos_kmeans.html` |
@@ -274,6 +275,7 @@ Ao descobrir uma armadilha nova, acrescente aqui.
 
 | `dados/3.ouro/recusas_cobranca.csv` | `notebooks/recusas_cobranca_ouro.py` | uma cobrança recusada | jul/24–set/26, 3.250 recusas com desfecho `recuperada`/`perdida`/`em_aberto` (R1–R5); gera também `recusas_cobranca.xlsx` e `artefatos/06_recusas_cobranca.html` |
 | `dados/3.ouro/validacao_arvore.csv` | `notebooks/validacao_arvore_ouro.py` | um corte de score | árvore de decisão na persona Ativos ao ar livre · mensal (31/07/26, H1–H7): precisão, recall, VP/FP/FN e valor líquido por oferta, com o retido valendo o CAC de R$ 118 (desafio, cupom com dois aceites); reversão medida na campanha de ago/26; gera `artefatos/08_validacao_arvore.html` |
+| `dados/3.ouro/app_clientes.csv` | `notebooks/app_clientes.py` | um assinante pagante ativo em 30/09/2026 | **tabela do app da semana 10** (AW1–AW8): variáveis do modelo, `score` refeito com o `floresta.pkl` (igual ao `scores_floresta.csv`), `segmento` (persona ou Já desligou), `lista_cobranca` e a decisão do plano (`acao`, `oferta`, `canal_contato`, `custo_mes`, `gera_mensagem`); regra em `notebooks/_plano.py`; roda fora do laço do ouro, depois dele; o app é `app/app_retencao.py` (Marimo) |
 
 Número de referência para conferir a prata: faturamento de set/2026 = R$ 489.873,50 bruto,
 R$ 434.056,93 líquido de taxas. `notebooks/conferencias.py` confere esse e os demais números
@@ -287,5 +289,5 @@ de referência e cruzamentos de uma vez; rode depois de mexer em qualquer notebo
   arquivo e a regra (o próprio enunciado avisa). Diga qual arquivo, filtro e corte usou.
 - Não use informação posterior ao corte (30/09/2026) em variáveis de modelo.
 - Textos de entrega descrevem o produto, não o processo ("corrigimos", "primeiro tentamos…").
-- Não commite credenciais nem chaves de API (extração com IA). Use `.env`, fora do git.
+- Não commite credenciais nem chaves de API (extração com IA e app). Use `.env`, fora do git; o app lê o `.env` da raiz ou o login do `ant auth login`.
 - Não faça push sem a pessoa confirmar: o repo é do grupo inteiro.

@@ -23,3 +23,6 @@ dados/2.prata/*
 dados/3.ouro/*
 !dados/2.prata/README.md
 !dados/3.ouro/README.md
+
+# Cache local do Marimo (app/)
+__marimo__/

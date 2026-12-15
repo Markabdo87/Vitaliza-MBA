@@ -52,7 +52,7 @@ reg_faixa = pd.cut(reg.score, [-1, *cortes, 2], labels=fx.index, right=False).va
 n = {
     "regulares": len(reg),
     "cupom": int((b.oferta == "desafio + cupom 30% por 3 meses").sum()),
-    "irregulares": int((b.acao == "testar").sum()),
+    "irregulares": int(((b.acao == "testar") & (b.oferta != "nenhuma")).sum()),   # só o braço de contato (AP9)
     "cs": int((b.oferta == "pausa de 60 dias").sum()),
 }
 assert reg_faixa.sum() == n["regulares"] and n["cupom"] == 479, (reg_faixa, n)
@@ -173,7 +173,7 @@ cab(p, 25, ["Bloco", "Pessoas", "Unidade", "Fonte"])
 pub = [
     (26, "Regulares mensais (desafio por push + e-mail)", n["regulares"], "B10; benefício medido"),
     (27, "… dos quais recebem o cupom (10% de maior score)", n["cupom"], "B10 e AP5: score ≥ 0,188"),
-    (28, "Irregulares em teste (plano de treino, push + e-mail)", n["irregulares"], "AP4; efeito ainda sem sinal claro"),
+    (28, "Irregulares em teste (plano de treino, push + e-mail)", n["irregulares"], "AP4 e AP9 (braço de contato; a outra metade é o controle); efeito ainda sem sinal claro"),
     (29, "Já desligou: CS com pausa de 60 dias", n["cs"], "AP4; teto do CS, enunciado §03"),
     (30, "WhatsApp em piloto com controle (teto)", 1500, "B11; canal sem efeito medido"),
 ]

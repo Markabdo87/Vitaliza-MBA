@@ -100,7 +100,8 @@ ESQUEMA = {
 
 PROIBIDAS = {  # palavras que o briefing proíbe; a revisão marca a mensagem para um humano olhar
     "risco": r"\brisco", "cancelamento": r"cancel", "score": r"\bscore", "saúde": r"sa[uú]de",
-    "peso": r"\bpeso\b|emagrec", "doença": r"doen[cç]a", "previsão": r"previs",
+    "peso": r"\bpeso\b|emagrec", "doença": r"doen[cç]a", "previsão": r"previs", "corpo": r"\bcorpo\b",
+    "sentimos sua falta": r"sentimos sua falta",
 }
 
 
@@ -136,7 +137,8 @@ def explica(d: Dados, uid: str, n: int = 5) -> pd.DataFrame:
     Positivo: o valor do assinante puxa o risco para cima em relação a quem é parecido com ele."""
     linha = d.base.loc[[uid]]
     med = d.medianas.loc[linha.segmento.iloc[0]]
-    trocas = pd.concat([linha[d.variaveis]] * len(d.variaveis), ignore_index=True)
+    # float: a mediana de uma coluna inteira pode ser x,5 (pandas 3 recusa gravar 300,5 numa coluna int64)
+    trocas = pd.concat([linha[d.variaveis]] * len(d.variaveis), ignore_index=True).astype(float)
     for i, v in enumerate(d.variaveis):
         trocas.loc[i, v] = med[v]
     s0 = score(d, linha)[0]
@@ -206,6 +208,16 @@ def revisa(texto: dict, ctx: dict) -> list[str]:
     palavras = len(texto.get("email_corpo", "").split())
     if not 40 <= palavras <= 140:
         alertas.append(f"e-mail com {palavras} palavras")
+    if "cupom" in ctx["oferta"] and "30" not in corpo:
+        alertas.append("a oferta tem cupom e o texto não cita os 30%")
+    roteiro = texto.get("roteiro_cs", "").strip()
+    if ctx["canal_de_contato"].startswith("CS"):
+        if not roteiro:
+            alertas.append("canal CS sem roteiro para o atendente")
+        elif len(roteiro.split()) > 90:
+            alertas.append(f"roteiro do CS com {len(roteiro.split())} palavras")
+    elif roteiro:
+        alertas.append("roteiro do CS em contato que não é por CS")
     return alertas
 
 
@@ -248,4 +260,4 @@ def gera_mensagem(ctx: dict, cliente=None) -> Mensagem:
 def resumo_ciclo(d: Dados) -> pd.DataFrame:
     """Quantos assinantes caem em cada ação e oferta neste ciclo."""
     return (d.base.groupby(["acao", "segmento", "canal_contato", "oferta"]).size().rename("assinantes")
-            .reset_index().sort_values(["acao", "assinantes"], ascending=[True, False]))
+            .reset_index().sort_values(["acao", "assinantes"], ascending=[True, False]).reset_index(drop=True))

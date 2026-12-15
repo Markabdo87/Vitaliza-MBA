@@ -13,7 +13,8 @@ Regras (AP1–AP6 no decisoes.md):
        - Regulares (ao ar livre ou ambiente fechado), mensal, renovação ligada: push + e-mail com o desafio; os 10% de
          maior score entre eles recebem também o cupom de 30% por 3 meses (B10: 0,188 e 479 pessoas em 30/09);
        - Parados: nenhum contato (B9, "não acordar");
-       - Irregulares: teste com sorteio, push + e-mail com o plano de treino personalizado (sem custo de oferta);
+       - Irregulares: teste com sorteio, push + e-mail com o plano de treino personalizado (sem custo de oferta) para
+         metade; a outra metade é o grupo de controle, sem contato (AP9: md5 do `user_id`, par = contato);
        - Já desligou: atendimento de CS com a pausa de 60 dias, para os 300 de maior score (teto do CS, enunciado §03);
        - Regulares no anual e Veteranos: sem contato neste ciclo (efeito sem clareza, I1–I4).
   AP5. O corte do cupom é calculado aqui (os 10% de maior score, por posição, nos 4.792 Regulares mensais de renovação ligada; os 21
@@ -24,6 +25,7 @@ Regras (AP1–AP6 no decisoes.md):
 
 Uso: .venv/bin/python notebooks/vitrine_app_ouro.py  (a partir da raiz, depois de treino_floresta_ouro.py; ~1 minuto)
 """
+import hashlib
 import pickle
 import sys
 
@@ -75,6 +77,9 @@ if int(cupom.sum()) != N_CUPOM_B10 or round(corte, 3) != CORTE_B10:
     sys.exit(f"o corte do cupom mudou: {corte:.3f} e {int(cupom.sum())} pessoas, contra {CORTE_B10} e {N_CUPOM_B10} da B10")
 desligou = b.segmento == "Já desligou"
 cs = desligou & (b.score.where(desligou).rank(ascending=False, method="first") <= TETO_CS)
+# AP9: sorteio fixo do teste dos Irregulares, refazível por qualquer pessoa (md5 do user_id; par = contato)
+irregular = b.segmento == "Irregulares"
+contato = b.user_id.map(lambda u: int(hashlib.md5(u.encode()).hexdigest(), 16) % 2 == 0)
 
 regras = [
     (cupom, "contatar", "push + e-mail", "desafio + cupom 30% por 3 meses",
@@ -85,8 +90,10 @@ regras = [
      "Regular mensal: o contato reduziu a saída na campanha de 10/08 (I1–I6)"),
     (b.segmento == "Parados", "não contatar", "—", "nenhuma",
      "Parados saíram mais quando contatados: +29,2 p.p. (B9)"),
-    (b.segmento == "Irregulares", "testar", "push + e-mail (sorteio)", "plano de treino personalizado",
-     "Efeito sem clareza na campanha: contato em teste com grupo de controle"),
+    (irregular & contato, "testar", "push + e-mail", "plano de treino personalizado",
+     "Teste dos Irregulares, braço de contato: o efeito na campanha de 10/08 não ficou claro (AP9)"),
+    (irregular & ~contato, "testar", "— (controle)", "nenhuma",
+     "Teste dos Irregulares, grupo de controle: sem contato, para medir o efeito do plano de treino (AP9)"),
     (cs, "contatar", "CS (ligação ou chat)", "pausa de 60 dias",
      f"Renovação desligada e entre os {TETO_CS} de maior score (teto do CS)"),
     (b.segmento == "Já desligou", "não contatar", "—", "nenhuma",

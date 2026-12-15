@@ -35,7 +35,9 @@ def _(d, mo):
                 caption="push + e-mail e CS"),
         mo.stat(f"{int((b.oferta == 'desafio + cupom 30% por 3 meses').sum())}", label="recebem cupom",
                 caption=f"score ≥ {b.corte_cupom.iloc[0]:.3f}"),
-        mo.stat(f"{int((b.acao == 'testar').sum()):,}".replace(",", "."), label="em teste", caption="Irregulares"),
+        mo.stat(f"{int((b.acao == 'testar').sum()):,}".replace(",", "."), label="em teste",
+                caption=f"Irregulares: {int(((b.acao == 'testar') & (b.oferta != 'nenhuma')).sum())} contato · "
+                        f"{int(((b.acao == 'testar') & (b.oferta == 'nenhuma')).sum())} controle"),
         mo.stat(f"{int((b.segmento == 'Parados').sum())}", label="não acordar", caption="Parados"),
     ], justify="space-between")
     mo.vstack([
@@ -48,32 +50,37 @@ def _(d, mo):
 
 
 @app.cell
-def _(d, mo, vz):
+def _(mo, vz):
+    # o assinante em foco é o do último controle mexido (exemplo, busca ou linha da tabela)
+    get_uid, set_uid = mo.state(next(iter(vz.EXEMPLOS)))
+    return get_uid, set_uid
+
+
+@app.cell
+def _(d, mo, set_uid, vz):
     segmentos = ["Todos", *sorted(d.base.segmento.unique())]
     filtro = mo.ui.dropdown(segmentos, value="Regulares ao ar livre", label="Segmento")
     exemplo = mo.ui.dropdown({v: k for k, v in vz.EXEMPLOS.items()}, value=list(vz.EXEMPLOS.values())[0],
-                             label="Exemplos do Board Deck")
-    busca = mo.ui.text(placeholder="u_4ebb135e", label="ou digite o user_id")
+                             label="Exemplos do Board Deck", on_change=set_uid)
+    busca = mo.ui.text(placeholder="u_4ebb135e", label="ou digite o user_id",
+                       on_change=lambda v: set_uid(v.strip()) if v.strip() else None)
     return busca, exemplo, filtro
 
 
 @app.cell
-def _(d, filtro, mo):
+def _(d, filtro, mo, set_uid):
     vista = d.base if filtro.value == "Todos" else d.base[d.base.segmento == filtro.value]
     tabela = mo.ui.table(
         vista[["user_id", "segmento", "plano", "renovacao", "score", "acao", "oferta"]].head(500)
         .assign(score=lambda t: t.score.round(3)).reset_index(drop=True),
-        selection="single", page_size=8, label="Maiores scores do segmento (clique para escolher)")
+        selection="single", page_size=8, label="Os 500 maiores scores do segmento (clique para escolher)",
+        on_change=lambda sel: set_uid(sel.iloc[0]["user_id"]) if len(sel) else None)
     return (tabela,)
 
 
 @app.cell
-def _(busca, d, exemplo, filtro, mo, tabela):
-    escolhido = exemplo.value
-    if busca.value.strip():
-        escolhido = busca.value.strip()
-    elif len(tabela.value):
-        escolhido = tabela.value.iloc[0]["user_id"]
+def _(busca, d, exemplo, filtro, get_uid, mo, tabela):
+    escolhido = get_uid()
     achou = escolhido in d.base.index
     mo.vstack([
         mo.md("## 1 · Escolha o assinante"),
@@ -122,9 +129,12 @@ def _(d, escolhido, mo, r, vz):
 
 @app.cell
 def _(mo, r):
-    treinos = mo.ui.slider(0, 40, value=int(r.treinos_30d), label="treinos nos últimos 30 dias", show_value=True)
-    sem_treino = mo.ui.slider(0, 300, value=int(min(r.dias_sem_treino, 300)), label="dias desde o último treino",
-                              show_value=True)
+    # o limite cresce com o assinante (há quem tenha 62 treinos em 30 dias): o valor inicial é sempre o dele,
+    # e a simulação sem mexer devolve o score original
+    treinos = mo.ui.slider(0, max(40, int(r.treinos_30d)), value=int(r.treinos_30d),
+                           label="treinos nos últimos 30 dias", show_value=True)
+    sem_treino = mo.ui.slider(0, max(300, int(r.dias_sem_treino)), value=int(r.dias_sem_treino),
+                              label="dias desde o último treino", show_value=True)
     return sem_treino, treinos
 
 
@@ -142,7 +152,7 @@ def _(d, escolhido, mo, s, sem_treino, treinos, vz):
 @app.cell
 def _(d, escolhido, mo, r, vz):
     contexto = vz.contexto(d, escolhido)
-    pode = r.acao != "não contatar"
+    pode = r.oferta != "nenhuma"   # "não contatar" e o grupo de controle do teste não recebem mensagem
     chave = vz.tem_chave()
     gerar = mo.ui.run_button(label="Gerar mensagem com IA", disabled=not (pode and chave))
     avisos = []

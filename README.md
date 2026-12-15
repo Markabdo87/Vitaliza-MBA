@@ -34,13 +34,14 @@ e completa no guia em `documentos/`.
 │   ├── 2.prata/    # bronze limpo — gerado pelos notebooks, fora do git
 │   └── 3.ouro/     # tabelas de análise — gerado pelos notebooks, fora do git
 ├── notebooks/        # um notebook por tabela: <arquivo>_<camada>.py
+├── app/              # app da semana 10 (Marimo): score, decisão e mensagem com IA
 ├── decisoes.md       # decisões e premissas que mudam números
 └── memorial.md       # memorial descritivo: conceitos e métodos de cada etapa
 ```
 
 ## Como rodar
 
-Requer Python 3.11 ou mais novo e as bibliotecas de `requirements.txt` (pyarrow, pandas, scikit-learn, plotly, scipy, openpyxl). A partir da raiz:
+Requer Python 3.11 ou mais novo e as bibliotecas de `requirements.txt` (pyarrow, pandas, scikit-learn, plotly, scipy, openpyxl; anthropic e marimo para o app). A partir da raiz:
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # uma vez
@@ -60,6 +61,7 @@ for n in notebooks/*_ouro.py; do
 done
 
 .venv/bin/python notebooks/conciliacao_segmentos.py                   # cruza os dois k-means (lê o ouro)
+.venv/bin/python notebooks/app_clientes.py                            # tabela do app: score + decisão de 30/09 (lê o ouro)
 .venv/bin/python notebooks/eda_historia.py                            # página-resumo da EDA (00)
 .venv/bin/python notebooks/relatorio_segmentacao.py                    # gera o relatório a partir do ouro
 
@@ -82,6 +84,26 @@ para gerar as tabelas. Para editar a redação do relatório, altere o modelo
 `estudos-analises/customer_segmentation_report.template.html`, não o HTML gerado; depois execute
 `notebooks/relatorio_segmentacao.py`. O resultado fica em `artefatos/customer_segmentation_report.html`;
 algumas afirmações exigem revisão humana quando os dados mudam; consulte `estudos-analises/README.md`.
+
+## App de retenção (semana 10)
+
+`app/app_retencao.py` é o protótipo preditivo-generativo: escolhe um assinante, roda a random forest
+(`dados/3.ouro/floresta.pkl`), mostra score, segmento, decisão do plano e o que pesa no score, simula
+mudanças de comportamento e pede à API da Anthropic o push e o e-mail de retenção. A regra de contato é
+a do Board Deck (`notebooks/_plano.py`, decisões AW1–AW8 no `decisoes.md`).
+
+```bash
+.venv/bin/python notebooks/app_clientes.py        # depois do pipeline acima: gera dados/3.ouro/app_clientes.csv
+ant auth login                                    # ou crie .env na raiz com ANTHROPIC_API_KEY=... (fora do git)
+.venv/bin/marimo run app/app_retencao.py          # abre o app no navegador
+```
+
+Versão HTML (publicada como página no claude.ai): `app/web/index.html` + `app/web/motor.js` rodam a mesma
+floresta no navegador, com os dados de `app/exporta_web.py` (em `dados/3.ouro/app_web/`, fora do git);
+`node app/web/confere.js` confere que score, persona, decisão e prompt saem iguais aos do Python.
+
+Sem credencial, o app funciona até o prompt e avisa que a mensagem não pode ser gerada. O modelo de IA
+é `claude-sonnet-5-5` (H5); para trocar, defina `VITALIZA_MODELO`. Para editar o app: `.venv/bin/marimo edit app/app_retencao.py`.
 
 ## Tabelas
 
