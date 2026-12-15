@@ -1,4 +1,9 @@
-"""Prata + ouro -> ouro: app_clientes.csv, um assinante pagante ativo em 30/09/2026 com as variáveis do modelo, o
+"""RASCUNHO DESCONTINUADO (15/12/2026). O app da entrega da semana 10 é `app/app.py` (Marimo, com `app/vitaliza.py` e
+`notebooks/vitrine_app_ouro.py`, AP1–AP10) e a versão de navegador em `app/web/`. Este arquivo fica no repositório
+como referência do PR #4 (decisões AW1–AW8, riscadas no decisoes.md): o corte do cupom (AW4, 482 pessoas), o câmbio
+e os tokens (AW8) divergem do Board Deck. Não use os números daqui.
+
+Prata + ouro -> ouro: app_clientes.csv, um assinante pagante ativo em 30/09/2026 com as variáveis do modelo, o
 score e a decisão do plano de retenção. É a tabela que o app da semana 10 (`app/app_retencao.py`) lê.
 
 Fica fora do laço do ouro (não termina em `_ouro.py`), como `conciliacao_segmentos.py`: precisa do

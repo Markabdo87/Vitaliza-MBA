@@ -1,3 +1,8 @@
+# RASCUNHO DESCONTINUADO (15/12/2026). O app da entrega da semana 10 é `app/app.py` (Marimo, com `app/vitaliza.py` e
+# `notebooks/vitrine_app_ouro.py`, AP1–AP10) e a versão de navegador em `app/web/`. Este arquivo fica no repositório
+# como referência do PR #4 (decisões AW1–AW8, riscadas no decisoes.md): o corte do cupom (AW4, 482 pessoas), o câmbio
+# e os tokens (AW8) divergem do Board Deck. Não use os números daqui.
+
 import marimo
 
 __generated_with = "0.26.1"
