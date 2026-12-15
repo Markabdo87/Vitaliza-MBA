@@ -120,6 +120,12 @@ Regras das camadas:
   mini deck); é gerada por `notebooks/eda_historia.py`, que lê o ouro e não cria tabela.
 - `artefatos/anexos/ROI_plano_retencao.xlsx` é a conta única do ROI do slide 5 (B17–B20), gerada por
   `notebooks/roi_retencao.py` a partir do ouro, com as fórmulas abertas; edite o notebook, não a planilha.
+- App da semana 10 (Tecnologia): **um só**, `app/app.py` (Marimo) com a lógica em `app/vitaliza.py` e a base
+  `vitrine_app.csv` (AP1–AP11). `app/web/` é a versão de navegador do mesmo app: `app/exporta_web.py` gera os dados em
+  `dados/3.ouro/app_web/` (fora do git) e `node app/web/confere.js` confere o JavaScript contra o Python; mudou regra,
+  prompt ou briefing em `vitaliza.py`/`vitrine_app_ouro.py`, mude `app/web/motor.js` e rode o confere. `app/app_retencao.py`,
+  `app/motor.py`, `notebooks/_plano.py`, `notebooks/app_clientes.py` e `artefatos/12_app_retencao.html` são rascunho
+  descontinuado do PR #4 (AW riscadas): não tire número deles.
 - `artefatos/artefato_1_corrigido.html` é a versão corrigida do Artefato 1 (D1–D4), gerada por
   `notebooks/artefato_1_corrigido.py` com as personas Y; o texto mora no próprio notebook.
 - `artefatos/customer_segmentation_report.html` (Artefato 1 original, mantido para comparação) é gerado por `notebooks/relatorio_segmentacao.py`
@@ -154,7 +160,6 @@ for n in notebooks/*_ouro.py; do
 done
 
 .venv/bin/python notebooks/conciliacao_segmentos.py                   # cruza os dois k-means (lê o ouro)
-.venv/bin/python notebooks/app_clientes.py                            # tabela do app: score + decisão de 30/09 (lê o ouro)
 .venv/bin/python notebooks/eda_historia.py                            # página-resumo 00 (lê o ouro)
 .venv/bin/python notebooks/relatorio_segmentacao.py                    # gera relatório a partir do ouro
 .venv/bin/python notebooks/artefato_1_corrigido.py                    # Artefato 1 corrigido (lê ouro e prata)
@@ -168,6 +173,7 @@ done
 .venv/bin/python notebooks/confere_relatorio.py                       # confere o relatório contra o ouro
 .venv/bin/python notebooks/memorial_tecnico.py                        # memorial técnico (estudos-analises/)
 .venv/bin/marimo run app/app.py                                       # app de retenção (semana 10); chave da IA no .env, ver app/README.md
+.venv/bin/python app/exporta_web.py && node app/web/confere.js         # versão de navegador do app (AP10): dados + conferência JS × Python
 ```
 Os dois laços pulam os notebooks de apoio: `visao_prata.py` lê a prata inteira e compara com o
 `churn_mensal` do ouro (roda fora do laço da prata, depois do ouro completo e antes das
@@ -275,7 +281,7 @@ Ao descobrir uma armadilha nova, acrescente aqui.
 
 | `dados/3.ouro/recusas_cobranca.csv` | `notebooks/recusas_cobranca_ouro.py` | uma cobrança recusada | jul/24–set/26, 3.250 recusas com desfecho `recuperada`/`perdida`/`em_aberto` (R1–R5); gera também `recusas_cobranca.xlsx` e `artefatos/06_recusas_cobranca.html` |
 | `dados/3.ouro/validacao_arvore.csv` | `notebooks/validacao_arvore_ouro.py` | um corte de score | árvore de decisão na persona Ativos ao ar livre · mensal (31/07/26, H1–H7): precisão, recall, VP/FP/FN e valor líquido por oferta, com o retido valendo o CAC de R$ 118 (desafio, cupom com dois aceites); reversão medida na campanha de ago/26; gera `artefatos/08_validacao_arvore.html` |
-| `dados/3.ouro/app_clientes.csv` | `notebooks/app_clientes.py` | um assinante pagante ativo em 30/09/2026 | **tabela do app da semana 10** (AW1–AW8): variáveis do modelo, `score` refeito com o `floresta.pkl` (igual ao `scores_floresta.csv`), `segmento` (persona ou Já desligou), `lista_cobranca` e a decisão do plano (`acao`, `oferta`, `canal_contato`, `custo_mes`, `gera_mensagem`); regra em `notebooks/_plano.py`; roda fora do laço do ouro, depois dele; o app é `app/app_retencao.py` (Marimo) |
+| ~~`dados/3.ouro/app_clientes.csv`~~ | `notebooks/app_clientes.py` | um assinante pagante ativo em 30/09/2026 | **Rascunho descontinuado (15/12/2026): use `vitrine_app.csv`.** Era a tabela do app paralelo do PR #4 (AW1–AW8, riscadas): variáveis do modelo, `score` refeito com o `floresta.pkl` (igual ao `scores_floresta.csv`), `segmento` (persona ou Já desligou), `lista_cobranca` e a decisão do plano (`acao`, `oferta`, `canal_contato`, `custo_mes`, `gera_mensagem`); regra em `notebooks/_plano.py`; roda fora do laço do ouro, depois dele; o app é `app/app_retencao.py` (Marimo) |
 
 Número de referência para conferir a prata: faturamento de set/2026 = R$ 489.873,50 bruto,
 R$ 434.056,93 líquido de taxas. `notebooks/conferencias.py` confere esse e os demais números
@@ -289,5 +295,5 @@ de referência e cruzamentos de uma vez; rode depois de mexer em qualquer notebo
   arquivo e a regra (o próprio enunciado avisa). Diga qual arquivo, filtro e corte usou.
 - Não use informação posterior ao corte (30/09/2026) em variáveis de modelo.
 - Textos de entrega descrevem o produto, não o processo ("corrigimos", "primeiro tentamos…").
-- Não commite credenciais nem chaves de API (extração com IA e app). Use `.env`, fora do git; o app lê o `.env` da raiz ou o login do `ant auth login`.
+- Não commite credenciais nem chaves de API (extração com IA e app). Use `.env`, fora do git; o app lê o `.env` da raiz.
 - Não faça push sem a pessoa confirmar: o repo é do grupo inteiro.

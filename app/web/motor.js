@@ -1,10 +1,8 @@
-/* Motor da versão HTML do app: a mesma conta de app/motor.py e notebooks/_plano.py, em JavaScript.
-   Roda no navegador e no node (conferência: app/web/confere.js compara com o Python nos 14.753 assinantes). */
+/* Motor da versão HTML do app de retenção (AP10): a mesma conta de app/vitaliza.py e da regra de contato de
+   notebooks/vitrine_app_ouro.py (AP4–AP9), em JavaScript. Roda no navegador e no node; app/web/confere.js compara
+   com o Python: score, persona e decisão nos 14.753 assinantes, prompt e explicação numa amostra. */
 (function (raiz) {
   const REGULARES = ["Regulares ao ar livre", "Regulares em ambiente fechado"];
-  const PERSONAS = ["Parados", "Irregulares", "Regulares ao ar livre", "Regulares em ambiente fechado", "Veteranos"];
-  const CUSTO = { email: 0.01, cs: 18.0, cupom_mensal: 35.91 };
-  const TETO_CS = 300;
 
   // Uma árvore: desce até a folha (variável -1) e devolve a fração que saiu nela (_floresta.preve_arvore)
   function arvore(t, x) {
@@ -13,7 +11,7 @@
     return t.p[no];
   }
 
-  // Score: média das 300 árvores (Floresta.preve)
+  // Score: média das 300 árvores (vitaliza.score)
   function pontua(modelo, c) {
     const x = modelo.variaveis.map(v => c[v]);
     let soma = 0;
@@ -21,7 +19,7 @@
     return soma / modelo.arvores.length;
   }
 
-  // Persona e distâncias aos centros (_base_modelo.Personas.aplica)
+  // Persona, distâncias e marcas p_* (_base_modelo.Personas.aplica), para a simulação
   function comPersona(modelo, c) {
     const p = modelo.personas;
     const x = [Math.log1p(c.treinos_semana), Math.log1p(c.dias_sem_treino), Math.sqrt(c.tempo_casa_dias), c.pct_ar_livre]
@@ -30,81 +28,107 @@
     const nome = c.treinos_semana > 0 ? p.nomes[dist.indexOf(Math.min(...dist))] : "Parados";
     const novo = { ...c, persona: nome };
     dist.forEach((d, i) => { novo["dist_" + (i + 1)] = d; });
-    PERSONAS.forEach((n, i) => { novo["p_" + i] = n === nome ? 1 : 0; });
+    p.ordem.forEach((n, i) => { novo["p_" + i] = n === nome ? 1 : 0; });
     return novo;
   }
 
-  // Regra de contato (notebooks/_plano.py, AW3)
-  function decide(seg, plano, score, corte, braco, fila) {
-    if (seg === "Parados") return ["não contatar", "", "", 0, 0];
-    if (REGULARES.includes(seg) && plano === "mensal") {
-      if (score >= corte) return ["desafio + cupom", "push + e-mail", "desafio de 6 semanas + 30% de desconto por 3 meses",
-        CUSTO.email + CUSTO.cupom_mensal, 1];
-      return ["desafio", "push + e-mail", "desafio de 6 semanas", CUSTO.email, 1];
-    }
-    if (REGULARES.includes(seg) || seg === "Veteranos") return ["monitorar", "", "", 0, 0];
-    if (seg === "Irregulares") return braco === "contato"
-      ? ["teste: plano personalizado", "push + e-mail", "plano de treino personalizado", CUSTO.email, 1]
-      : ["teste: controle", "", "", 0, 0];
-    if (fila > 0 && fila <= TETO_CS) return ["CS: pausa", "CS", "pausa da assinatura por até 60 dias", CUSTO.cs, 0];
-    return ["fila do CS", "", "", 0, 0];
+  // Regra de contato de vitrine_app_ouro.py (AP4, AP5, AP9), na mesma ordem: [ação, canal, oferta, motivo].
+  // O cupom vai a quem passa do corte (os 10% de maior score, B10); a vaga no CS e o sorteio vêm da base.
+  function decide(c, score, corte) {
+    const alvo = REGULARES.includes(c.segmento) && c.plano === "mensal";
+    const ligada = alvo && c.renovacao === "ligada";
+    if (ligada && score >= corte)
+      return ["contatar", "push + e-mail", "desafio + cupom 30% por 3 meses", "Regular mensal entre os 10% de maior score (B10)"];
+    if (alvo && !ligada)
+      return ["contatar", "push + e-mail", "desafio de 6 semanas",
+              "Regular mensal com cobrança recusada (em carência): recebe o desafio, mas fica fora da ordem do cupom"];
+    if (alvo)
+      return ["contatar", "push + e-mail", "desafio de 6 semanas", "Regular mensal: o contato reduziu a saída na campanha de 10/08 (I1–I6)"];
+    if (c.segmento === "Parados") return ["não contatar", "—", "nenhuma", "Parados saíram mais quando contatados: +29,2 p.p. (B9)"];
+    if (c.segmento === "Irregulares") return c.sorteio === 1
+      ? ["testar", "push + e-mail", "plano de treino personalizado",
+         "Teste dos Irregulares, braço de contato: o efeito na campanha de 10/08 não ficou claro (AP9)"]
+      : ["testar", "— (controle)", "nenhuma",
+         "Teste dos Irregulares, grupo de controle: sem contato, para medir o efeito do plano de treino (AP9)"];
+    if (c.segmento === "Já desligou") return c.vaga_cs === 1
+      ? ["contatar", "CS (ligação ou chat)", "pausa de 60 dias", "Renovação desligada e entre os 300 de maior score (teto do CS)"]
+      : ["não contatar", "—", "nenhuma", "Renovação desligada fora dos 300 do CS: o contato não religou na campanha"];
+    return ["não contatar", "—", "nenhuma", "Sem efeito claro do contato na campanha de 10/08 (anual ou Veteranos): monitorar"];
   }
 
-  // Quanto o score muda ao trocar cada variável pela mediana da persona (motor.explica)
-  function explica(modelo, c, medianas, nomes) {
+  // Quanto o score muda se cada variável voltar à mediana do segmento (vitaliza.explica): as n maiores
+  function explica(modelo, c, medianas, n = 5) {
     const base = pontua(modelo, c);
-    const out = [];
-    for (const [v, nome] of Object.entries(nomes)) {
-      if (v in medianas && c[v] !== medianas[v]) {
-        const s = pontua(modelo, { ...c, [v]: medianas[v] });
-        out.push({ v, nome, cliente: c[v], mediana: medianas[v], efeito: 100 * (base - s) });
-      }
+    const out = modelo.variaveis.map((v, i) => ({
+      v, nome: modelo.nomes[i], cliente: c[v], mediana: medianas[v],
+      efeito: c[v] === medianas[v] ? 0 : 100 * (base - pontua(modelo, { ...c, [v]: medianas[v] })),
+    }));
+    return out.map((e, i) => [e, i]).sort((a, b) => Math.abs(b[0].efeito) - Math.abs(a[0].efeito) || a[1] - b[1])
+      .slice(0, n).map(([e]) => e);
+  }
+
+  // round() do Python: o mais perto do valor exato do float; empate exato vai para o par (round(0.25, 1) = 0.2)
+  function pyRound(x, casas = 0) {
+    const f2 = 2 ** (casas + 1);
+    if (Number.isInteger(x * f2)) {                       // só um float diádico pode cair num empate exato
+      const y = x * 10 ** casas, b = Math.floor(y);
+      if (y - b === 0.5) return (b % 2 === 0 ? b : b + 1) / 10 ** casas;
     }
-    return out.sort((a, b) => Math.abs(b.efeito) - Math.abs(a.efeito));
+    return Number(x.toFixed(casas));
   }
 
-  // Arredondamento do Python (round): empate exato vai para o par (3,25 -> 3,2)
-  function arred(x, casas = 0) {
-    const f = 10 ** casas, y = x * f, b = Math.floor(y);
-    return (y - b === 0.5 ? (b % 2 === 0 ? b : b + 1) : Math.round(y)) / f;
+  // json.dumps(..., ensure_ascii=False, indent=2) do Python; floats sempre com ponto (3.0, não 3)
+  class Float { constructor(x) { this.x = x; } }
+  function pyDumps(o, nivel = 0) {
+    const pad = "  ".repeat(nivel + 1), fim = "  ".repeat(nivel);
+    if (o instanceof Float) { const s = String(o.x); return /[.e]/.test(s) || !isFinite(o.x) ? s : s + ".0"; }
+    if (typeof o === "string" || typeof o === "number" || typeof o === "boolean" || o === null) return JSON.stringify(o);
+    if (Array.isArray(o)) return o.length ? "[\n" + o.map(v => pad + pyDumps(v, nivel + 1)).join(",\n") + "\n" + fim + "]" : "[]";
+    const ks = Object.keys(o);
+    return ks.length ? "{\n" + ks.map(k => pad + JSON.stringify(k) + ": " + pyDumps(o[k], nivel + 1)).join(",\n") + "\n" + fim + "}" : "{}";
   }
 
-  const faixa = s => (s >= 0.25 ? "alto" : s >= 0.10 ? "médio" : "baixo");
+  const faixa = s => (s >= 0.20 ? "alto" : s >= 0.10 ? "médio" : "baixo");   // vitaliza.faixa
 
-  // Pedido à IA (motor.monta_prompt): só as variáveis do briefing, nada de saúde (B7)
-  function montaPrompt(c, apoio) {
-    const meses = c.tempo_casa_dias / 30.4;
-    const dados = [
-      ["segmento", c.segmento], ["perfil do segmento", apoio.angulo[c.segmento] || ""],
-      ["risco de sair em 60 dias (não citar)", `${faixa(c.score)} (score ${c.score.toFixed(2)})`],
-      ["plano", c.plano], ["treinos por semana nas últimas 12 semanas", arred(c.treinos_semana, 1).toFixed(1)],
-      ["dias desde o último treino", Math.trunc(c.dias_sem_treino)],
-      ["tempo de assinatura", meses >= 1 ? `${arred(meses)} meses` : `${Math.trunc(c.tempo_casa_dias)} dias`],
-      ["% dos treinos ao ar livre", arred(c.pct_ar_livre)],
-      ["dias até a próxima renovação", Math.trunc(c.dias_ate_renovar)],
-      ["oferta (use exatamente esta)", apoio.oferta_texto[c.oferta] || c.oferta], ["canal", c.canal_contato]];
-    return "Escreva o push e o e-mail para este assinante.\n\n" + dados.map(([k, v]) => `- ${k}: ${v}`).join("\n");
+  // vitaliza.contexto: segmento, score, variáveis do cliente e a decisão de contato
+  function contexto(c, apoio) {
+    const assinante = {};
+    for (const [v, rot] of Object.entries(apoio.rotulos))
+      assinante[rot] = v === "treinos_semana" || v === "km_treino" ? new Float(pyRound(c[v], 1)) : pyRound(c[v]);
+    return {
+      segmento: c.segmento, descricao_segmento: apoio.personas[c.segmento],
+      score_60d: new Float(pyRound(c.score, 3)), faixa_de_risco: faixa(c.score),
+      plano: c.plano, canal_de_contato: c.canal_contato, oferta: c.oferta,
+      condicoes_da_oferta: apoio.ofertas[c.oferta] || "",
+      motivo_da_acao: c.motivo.replace(/\s*\([A-Z]+\d+[^)]*\)/g, ""),     // sem os IDs do decisoes.md
+      assinante,
+    };
   }
 
-  // Conferência do texto contra o briefing (motor.confere_texto)
-  const PROIBIDO = {
-    "saúde ou corpo (B7)": /sa[úu]de|doen|\bpeso\b|emagre|\bcorpo\b|\bdor\b|\bdores\b|les[ãa]o|diabet|colesterol/,
-    "promessa de resultado": /garant|resultado certo|vai perder|vai ganhar|transforma/,
-    "cita risco, saída ou cancelamento": /cancel|risco|score|sair da vitaliza|desligou|renova[çc][ãa]o desligada/,
-  };
-  const LIMITES = { push_titulo: 40, push_texto: 120, email_assunto: 60, email_corpo: 600 };
-  function confereTexto(t, oferta) {
-    const al = [], tudo = Object.values(t).join(" ").toLowerCase();
-    for (const [regra, re] of Object.entries(PROIBIDO)) { const m = tudo.match(re); if (m) al.push(`${regra}: "${m[0]}"`); }
-    for (const [k, lim] of Object.entries(LIMITES)) if ((t[k] || "").length > lim) al.push(`${k} com ${t[k].length} caracteres (limite ${lim})`);
-    const cupom = oferta.includes("30%");
-    if (/\d+\s*%/.test(tudo) && !cupom) al.push("cita desconto, mas a oferta deste cliente não tem cupom");
-    if (cupom && !tudo.includes("30%")) al.push("a oferta tem 30% de desconto, mas o texto não cita");
+  // vitaliza.prompt
+  const montaPrompt = (c, apoio) =>
+    "Escreva a mensagem de retenção para este assinante. Dados do sistema de retenção:\n\n" + pyDumps(contexto(c, apoio));
+
+  // vitaliza.revisa: checagens do briefing antes do envio; um alerta pede revisão humana
+  function revisa(t, c, apoio) {
+    const corpo = Object.entries(t).filter(([k]) => k !== "dados_usados").map(([, v]) => String(v)).join(" ").toLowerCase();
+    const al = Object.entries(apoio.proibidas).filter(([, rx]) => new RegExp(rx).test(corpo)).map(([n]) => "menciona " + n);
+    if (!c.oferta.includes("cupom") && /\d+\s*%|desconto/.test(corpo)) al.push("fala de desconto sem cupom na oferta");
+    for (const [k, n] of [["push_titulo", 40], ["push_texto", 120], ["email_assunto", 60]])
+      if ((t[k] || "").length > n) al.push(`${k} passa de ${n} caracteres`);
+    const palavras = (t.email_corpo || "").split(/\s+/).filter(Boolean).length;
+    if (palavras < 40 || palavras > 140) al.push(`e-mail com ${palavras} palavras`);
+    if (c.oferta.includes("cupom") && !corpo.includes("30")) al.push("a oferta tem cupom e o texto não cita os 30%");
+    const roteiro = (t.roteiro_cs || "").trim(), nr = roteiro.split(/\s+/).filter(Boolean).length;
+    if (c.canal_contato.startsWith("CS")) {
+      if (!roteiro) al.push("canal CS sem roteiro para o atendente");
+      else if (nr > 90) al.push(`roteiro do CS com ${nr} palavras`);
+    } else if (roteiro) al.push("roteiro do CS em contato que não é por CS");
     return al;
   }
 
   const br = (x, casas = 0) => x.toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
 
-  const api = { pontua, comPersona, decide, explica, faixa, montaPrompt, confereTexto, br, PERSONAS, REGULARES };
+  const api = { pontua, comPersona, decide, explica, faixa, contexto, montaPrompt, revisa, pyRound, br, REGULARES };
   if (typeof module !== "undefined") module.exports = api; else raiz.Motor = api;
 })(typeof window !== "undefined" ? window : globalThis);

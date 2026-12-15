@@ -61,7 +61,6 @@ for n in notebooks/*_ouro.py; do
 done
 
 .venv/bin/python notebooks/conciliacao_segmentos.py                   # cruza os dois k-means (lê o ouro)
-.venv/bin/python notebooks/app_clientes.py                            # tabela do app: score + decisão de 30/09 (lê o ouro)
 .venv/bin/python notebooks/eda_historia.py                            # página-resumo da EDA (00)
 .venv/bin/python notebooks/relatorio_segmentacao.py                    # gera o relatório a partir do ouro
 
@@ -87,23 +86,22 @@ algumas afirmações exigem revisão humana quando os dados mudam; consulte `est
 
 ## App de retenção (semana 10)
 
-`app/app_retencao.py` é o protótipo preditivo-generativo: escolhe um assinante, roda a random forest
+`app/app.py` é o protótipo preditivo-generativo: escolhe um assinante, roda a random forest
 (`dados/3.ouro/floresta.pkl`), mostra score, segmento, decisão do plano e o que pesa no score, simula
-mudanças de comportamento e pede à API da Anthropic o push e o e-mail de retenção. A regra de contato é
-a do Board Deck (`notebooks/_plano.py`, decisões AW1–AW8 no `decisoes.md`).
+mudanças de comportamento e pede ao Claude Sonnet 5.5 a mensagem de retenção (push, e-mail ou roteiro de CS).
+A lógica fica em `app/vitaliza.py` e a regra de contato em `notebooks/vitrine_app_ouro.py` (AP1–AP11 no
+`decisoes.md`), a mesma do Board Deck. Detalhes em `app/README.md`.
 
 ```bash
-.venv/bin/python notebooks/app_clientes.py        # depois do pipeline acima: gera dados/3.ouro/app_clientes.csv
-ant auth login                                    # ou crie .env na raiz com ANTHROPIC_API_KEY=... (fora do git)
-.venv/bin/marimo run app/app_retencao.py          # abre o app no navegador
+.venv/bin/python notebooks/vitrine_app_ouro.py    # depois do pipeline acima: gera dados/3.ouro/vitrine_app.csv
+.venv/bin/marimo run app/app.py                   # abre o app; a chave fica no .env da raiz (ANTHROPIC_API_KEY=..., fora do git)
 ```
 
-Versão HTML (publicada como página no claude.ai): `app/web/index.html` + `app/web/motor.js` rodam a mesma
-floresta no navegador, com os dados de `app/exporta_web.py` (em `dados/3.ouro/app_web/`, fora do git);
-`node app/web/confere.js` confere que score, persona, decisão e prompt saem iguais aos do Python.
+Versão de navegador (AP10): `app/web/index.html` + `app/web/motor.js` rodam a mesma floresta, a mesma regra e o
+mesmo prompt no navegador, com os dados de `app/exporta_web.py` (em `dados/3.ouro/app_web/`, fora do git);
+`node app/web/confere.js` confere que score, persona, decisão, prompt e explicação saem iguais aos do Python.
 
-Sem credencial, o app funciona até o prompt e avisa que a mensagem não pode ser gerada. O modelo de IA
-é `claude-sonnet-5-5` (H5); para trocar, defina `VITALIZA_MODELO`. Para editar o app: `.venv/bin/marimo edit app/app_retencao.py`.
+`app/app_retencao.py` e `app/motor.py` são o rascunho descontinuado de um segundo app (PR #4, decisões AW riscadas).
 
 ## Tabelas
 

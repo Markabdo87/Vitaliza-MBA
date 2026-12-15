@@ -524,7 +524,7 @@ vê (recall) em cada corte, e quanto vale contatar conforme a oferta? Decisões 
 | D11.1 | Quem contatar | maior risco · quem responde | Regulares mensais; não contatar Parados | **proposto** |
 | D11.2 | Oferta | desafio · cupom | decidir pelo ROI: os intervalos se sobrepõem | **aberto** |
 
-## Etapa 12 · App de retenção: score, decisão e mensagem (`app/app_retencao.py`)
+## Etapa 12 · App de retenção: score, decisão e mensagem (`app/app.py` e `app/web/`)
 
 **Pergunta.** Dado um assinante, qual é o risco, o que o plano manda fazer e o que dizer a ele?
 
@@ -532,16 +532,17 @@ vê (recall) em cada corte, e quanto vale contatar conforme a oferta? Decisões 
 
 ### Conceitos
 
-- **Modelo servido, não nota copiada.** O app carrega as árvores do `floresta.pkl` e recalcula o score; a tabela `app_clientes.csv` só guarda as variáveis de 30/09 (AP1).
+- **Modelo servido, não nota copiada.** O app carrega as árvores do `floresta.pkl` e recalcula o score; a tabela `vitrine_app.csv` só guarda as variáveis de 30/09 e a decisão (AP1–AP2).
 - **Explicação local por substituição.** Troca uma variável pela mediana da persona e mede a mudança no score. Mostra o que o modelo lê naquele cliente, não a causa.
 - **Simulação ceteris paribus.** Mexer em treinos por semana não move treinos em 30 dias: o resultado é a resposta do modelo, não o efeito real de uma mudança.
 - **Prompt dinâmico com guarda-corpo.** Segmento, score e variáveis entram no pedido; o briefing proíbe saúde, promessa e menção a risco, e uma conferência automática revisa o texto antes do envio (AP7).
-- **Custo de IA por uso medido.** Tokens de entrada e saída de cada resposta × tabela do provedor (AW8).
+- **Custo de IA por uso medido.** Tokens de entrada e saída de cada resposta × tabela do provedor × câmbio (AP7, B20).
+- **Um modelo, duas interfaces.** A versão de navegador repete a conta em JavaScript; em vez de confiar na tradução, um script compara as duas em todos os assinantes (score, persona, decisão) e numa amostra (prompt, explicação). Duas implementações só ficam na mesma linha se uma conferência automática as amarrar (AP10).
 
 ### Pontos em debate
 
 | # | Ponto | Opções | Proposta | Status |
 |---|---|---|---|---|
-| D12.1 | Custo de IA no ROI | R$ 0,005 (B13) · R$ 0,02 (H5) · medido | medido pela tabela do Sonnet 5.5 (~R$ 0,019) | **aberto** (Negócios) |
-| D12.2 | Prioridade do CS no "Já desligou" | score · valor do plano · data de fim | score (AW3) | **aberto** |
+| D12.1 | Custo de IA no ROI | R$ 0,005 (B13) · R$ 0,02 (H5) · medido | medido pela tabela do Sonnet 5.5 | **fechado**: B20, R$ 0,0479 por mensagem |
+| D12.2 | Prioridade do CS no "Já desligou" | score · valor do plano · data de fim | score (AP4) | **aberto** |
 | D12.3 | Ação para a lista de cobrança recusada | só marcar · lembrete de pagamento | só marcar | **aberto** |

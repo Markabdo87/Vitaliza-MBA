@@ -20,7 +20,9 @@ O que confere:
      - recusados com valor e valor_liquido zero (P12);
      - assinatura_iniciada e assinatura_expirada batem com inicio/data_fim de assinaturas.
   4. Ouro, se já gerado: churn médio 5,6% (2025) e 6,6% (jan–set/26) do enunciado;
-     recusas_cobranca com 3.250 recusas e 1.321 perdidas = assinaturas com falha_pagamento.
+     recusas_cobranca com 3.250 recusas e 1.321 perdidas = assinaturas com falha_pagamento;
+     base do app (vitrine_app): score do modelo, 4.813 desafios, 479 cupons, Parados sem contato,
+     300 no CS, teste dos Irregulares 930/955 e os três clientes do slide 4.
 
 Sai com código 1 se qualquer conferência falhar.
 """
@@ -177,22 +179,27 @@ if arq.exists():
 else:
     print("-      scores_floresta.csv não gerado: rode notebooks/treino_floresta_ouro.py")
 
-arq = OURO / "app_clientes.csv"
+arq = OURO / "vitrine_app.csv"
 if arq.exists() and (OURO / "scores_floresta.csv").exists():
     ap = pd.read_csv(arq, keep_default_na=False)
     s30 = sf[sf.data_ref == "2026-09-30"].set_index("user_id").score
-    confere("app_clientes: pagantes ativos em 30/09", 14753, len(ap))
-    confere("app_clientes: score igual ao de scores_floresta (AW1)", True,
+    confere("vitrine_app: pagantes ativos em 30/09", 14753, len(ap))
+    confere("vitrine_app: score igual ao de scores_floresta (AP2)", True,
             bool(np.allclose(ap.set_index("user_id").score.reindex(s30.index), s30)))
-    confere("app_clientes: Regulares mensais com desafio (B10)", 4813, int(ap.acao.str.startswith("desafio").sum()))
-    confere("app_clientes: Parados sem contato (B9)", True,
+    confere("vitrine_app: Regulares mensais com desafio (B10)", 4813, int(ap.oferta.str.startswith("desafio").sum()))
+    confere("vitrine_app: cupom nos 10% de maior score (B10, AP5)", 479, int(ap.oferta.str.contains("cupom").sum()))
+    confere("vitrine_app: Parados sem contato (B9)", True,
             bool((ap[ap.segmento == "Parados"].acao == "não contatar").all()))
-    confere("app_clientes: atendimentos de CS no teto de 300", 300, int((ap.acao == "CS: pausa").sum()))
-    ex = ap.set_index("user_id").acao
-    confere("app_clientes: clientes do slide 4", ["desafio + cupom", "desafio", "não contatar"],
+    confere("vitrine_app: atendimentos de CS no teto de 300", 300, int((ap.oferta == "pausa de 60 dias").sum()))
+    irr = ap[ap.segmento == "Irregulares"]
+    confere("vitrine_app: teste dos Irregulares, contato e controle (AP9)", [930, 955],
+            [int((irr.oferta != "nenhuma").sum()), int((irr.oferta == "nenhuma").sum())])
+    ex = ap.set_index("user_id").oferta
+    confere("vitrine_app: clientes do slide 4",
+            ["desafio + cupom 30% por 3 meses", "desafio de 6 semanas", "nenhuma"],
             [ex["u_4ebb135e"], ex["u_d73da443"], ex["u_c29dc8c1"]])
 else:
-    print("-      app_clientes.csv não gerado: rode notebooks/app_clientes.py")
+    print("-      vitrine_app.csv não gerado: rode notebooks/vitrine_app_ouro.py")
 
 print(f"\n{'Tudo certo.' if not falhas else f'{len(falhas)} conferência(s) falharam: {falhas}'}")
 sys.exit(1 if falhas else 0)

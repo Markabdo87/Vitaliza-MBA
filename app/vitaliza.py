@@ -146,7 +146,7 @@ def explica(d: Dados, uid: str, n: int = 5) -> pd.DataFrame:
     t = pd.DataFrame({"variável": [d.modelo["nomes"][v] for v in d.variaveis],
                       "assinante": linha[d.variaveis].iloc[0].to_numpy(), "mediana da persona": med[d.variaveis].to_numpy(),
                       "efeito no score (p.p.)": 100 * delta})
-    return t.reindex(t["efeito no score (p.p.)"].abs().sort_values(ascending=False).index).head(n).reset_index(drop=True)
+    return t.reindex(t["efeito no score (p.p.)"].abs().sort_values(ascending=False, kind="stable").index).head(n).reset_index(drop=True)
 
 
 def simula(d: Dados, uid: str, **mudancas) -> float:

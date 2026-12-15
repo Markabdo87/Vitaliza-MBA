@@ -78,7 +78,7 @@ ul{padding-left:20px;max-width:75ch}li{margin-bottom:6px}
 
 <section class="band top"><div class="wrap">
   <h1>Vitaliza · retenção</h1>
-  <p>Entra um assinante, saem o risco, a decisão e a mensagem. O score é a random forest do grupo (300 árvores, decisões J1–J11) rodando aqui no navegador: a chance de a assinatura encerrar até 29/11/2026, para os pagantes ativos em 30/09/2026. A decisão segue o plano do Board Deck (B9–B12) e a mensagem é escrita por Claude só para quem o plano manda contatar por push + e-mail.</p>
+  <p>Entra um assinante, saem o risco, a decisão e a mensagem. O score é a random forest do grupo (300 árvores, decisões J1–J11) rodando aqui no navegador: a chance de a assinatura encerrar até 29/11/2026, para os pagantes ativos em 30/09/2026. A decisão segue o plano do Board Deck (B9–B11, AP4–AP9) e a mensagem é escrita por Claude para quem o plano manda contatar: push + e-mail, ou roteiro para o atendente no CS. É a versão de navegador do app oficial (<code>app/app.py</code>): mesma base, mesma regra e mesmo prompt, conferidos contra o Python.</p>
   <div class="pick">
     <select id="grupo" aria-label="Grupo"></select>
     <select id="cliente" aria-label="Assinante"></select>
@@ -102,7 +102,7 @@ ul{padding-left:20px;max-width:75ch}li{margin-bottom:6px}
   <div>
     <div class="why" id="porque">–</div>
     <h3>O que pesa no score deste assinante</h3>
-    <p class="note">Cada barra troca uma variável pelo valor típico (mediana) da persona e mede quanto o score muda, em p.p. Vermelho puxa o risco para cima. É leitura do modelo, não causa: variáveis parecidas se substituem (J10).</p>
+    <p class="note">Cada barra troca uma variável pelo valor típico (mediana) do segmento e mede quanto o score muda, em p.p. (AP6). Vermelho puxa o risco para cima. É leitura do modelo, não causa: variáveis parecidas se substituem (J10).</p>
     <div class="bars" id="barras"></div>
   </div>
 </div></section>
@@ -134,14 +134,15 @@ ul{padding-left:20px;max-width:75ch}li{margin-bottom:6px}
     <div class="phone"><div class="notif"><div class="app">VITALIZA · agora</div><strong id="m_pt"></strong><div id="m_px"></div></div></div>
     <div class="mail"><div class="h">Assunto: <strong id="m_ea"></strong></div><div class="b" id="m_eb"></div></div>
   </div>
+  <div class="mail" id="roteiro" hidden style="margin-top:16px"><div class="h">Roteiro para o atendente do CS</div><div class="b" id="m_cs"></div></div>
   <div id="conferencia" class="check" hidden></div>
 </div></section>
 
 <section class="band" style="background:var(--panel)"><div class="wrap">
   <h2>O plano do mês para a base inteira</h2>
-  <div class="scroll"><table class="stack" id="plano_tab"><thead><tr><th>segmento</th><th>decisão</th><th class="n">assinantes</th><th class="n">score médio</th><th class="n">saídas esperadas</th><th class="n">custo no mês</th><th class="n">mensagens da IA</th></tr></thead><tbody></tbody></table></div>
+  <div class="scroll"><table class="stack" id="plano_tab"><thead><tr><th>segmento</th><th>decisão</th><th>oferta</th><th class="n">assinantes</th><th class="n">score médio</th><th class="n">saídas esperadas</th><th class="n">custo no mês</th><th class="n">mensagens da IA</th></tr></thead><tbody></tbody></table></div>
   <div class="kpis" id="kpis"></div>
-  <p class="note" style="margin-top:12px">Saídas esperadas = soma dos scores. Custo de IA estimado com ~900 tokens de entrada e ~250 de saída por mensagem, na tabela do Claude Sonnet 5.5 (US$ 2 e US$ 10 por milhão) a R$ 5,50.</p>
+  <p class="note" style="margin-top:12px" id="nota_custo">Saídas esperadas = soma dos scores.</p>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -151,9 +152,10 @@ ul{padding-left:20px;max-width:75ch}li{margin-bottom:6px}
     <li><strong>Recall no desafio, precisão no cupom.</strong> O desafio custa R$ 0,01 e vai a todos os Regulares mensais; o cupom custa R$ 35,91 por falso positivo e fica nos 10% de maior score (B10).</li>
     <li><strong>Efeito medido só em push + e-mail</strong> (campanha de 10/08). WhatsApp fica fora até um piloto com controle (B11).</li>
     <li><strong>A mensagem não fala de saúde</strong> nem usa o objetivo do cadastro (B7); uma conferência automática marca qualquer desvio do briefing antes do envio.</li>
-    <li>Nesta página, Claude responde pela conta de quem está vendo. Em produção, o mesmo pedido vai pela API da Anthropic (<code>app/motor.py</code>), com custo medido por mensagem.</li>
+    <li><strong>A simulação refaz score, persona e decisão</strong>, mas a vaga no CS do "Já desligou" e o sorteio do teste dos Irregulares ficam os do assinante real.</li>
+    <li>Nesta página, Claude responde pela conta de quem está vendo. Em produção, o mesmo pedido vai pela API da Anthropic (<code>app/vitaliza.py</code>), com custo medido por mensagem.</li>
   </ul>
-  <p class="note">Dados fictícios do case Vitaliza (Inteli MBA, Grupo 07). Fonte: <code>dados/3.ouro/app_clientes.csv</code> e <code>floresta.pkl</code>, gerados pelos notebooks do repositório.</p>
+  <p class="note">Dados fictícios do case Vitaliza (Inteli MBA, Grupo 07). Fonte: <code>dados/3.ouro/vitrine_app.csv</code> e <code>floresta.pkl</code>, gerados pelos notebooks do repositório e exportados por <code>app/exporta_web.py</code>.</p>
 </div></section>
 
 <script src="motor.js"></script>
@@ -161,7 +163,7 @@ ul{padding-left:20px;max-width:75ch}li{margin-bottom:6px}
 {
 const $ = id => document.getElementById(id);
 const M = window.Motor, br = M.br;
-let modelo, apoio, clientes, porId, atual, simulado;
+let modelo, apoio, clientes, porId, atual;
 
 async function baixa(url, rotulo) {
   const r = await fetch(url);
@@ -178,10 +180,12 @@ async function baixa(url, rotulo) {
 }
 
 function opcao(sel, valor, texto) { const o = document.createElement("option"); o.value = valor; o.textContent = texto; sel.append(o); }
+const decisao = (acao, oferta) => oferta === "nenhuma" ? acao : `${acao} · ${oferta}`;
+const custo = oferta => apoio.custo_oferta[oferta] || 0;
 
 function encheGrupos() {
   const g = $("grupo");
-  ["Exemplos do Board Deck", ...M.PERSONAS, "Já desligou", "Lista de cobrança recusada"].forEach(n => opcao(g, n, n));
+  ["Exemplos do Board Deck", ...modelo.personas.ordem, "Já desligou", "Cobrança recusada"].forEach(n => opcao(g, n, n));
 }
 
 function encheClientes() {
@@ -189,9 +193,9 @@ function encheClientes() {
   sel.textContent = "";
   if (g === "Exemplos do Board Deck") {
     for (const [u, r] of Object.entries(apoio.exemplos)) opcao(sel, u, `${u} · ${r}`);
-  } else {
-    const lista = clientes.filter(c => g === "Lista de cobrança recusada" ? c.lista_cobranca === 1 : c.segmento === g).slice(0, 200);
-    for (const c of lista) opcao(sel, c.user_id, `${c.user_id} · ${c.plano} · score ${br(c.score, 3)} · ${c.acao}`);
+  } else {        // clientes.json vem do maior para o menor score
+    const lista = clientes.filter(c => g === "Cobrança recusada" ? c.cobranca_recusada === 1 : c.segmento === g).slice(0, 200);
+    for (const c of lista) opcao(sel, c.user_id, `${c.user_id} · ${c.plano} · score ${br(c.score, 3)} · ${decisao(c.acao, c.oferta)}`);
   }
   mostra(sel.value);
 }
@@ -204,12 +208,12 @@ function mostra(id) {
   const fx = M.faixa(c.score); $("faixa").textContent = "risco " + fx; $("faixa").className = "fx " + fx;
   $("seg").textContent = c.segmento;
   $("plano").textContent = `${c.plano} · ${c.canal}`;
-  $("acao").textContent = c.acao;
-  $("custo").textContent = c.custo_mes ? "R$ " + br(c.custo_mes, 2) : "R$ 0";
+  $("acao").textContent = decisao(c.acao, c.oferta);
+  $("custo").textContent = "R$ " + br(custo(c.oferta), 2);
   const pq = $("porque"); pq.textContent = "";
-  const b = document.createElement("strong"); b.textContent = "Por quê: "; pq.append(b, apoio.por_que[c.acao]);
-  if (c.oferta) pq.append(document.createElement("br"), `Oferta: ${c.oferta} · canal: ${c.canal_contato}`);
-  if (c.lista_cobranca) pq.append(document.createElement("br"), "Lista de cobrança recusada (Y5): teve recusa em 180 dias; o problema pode ser o meio de pagamento.");
+  const b = document.createElement("strong"); b.textContent = "Por quê: "; pq.append(b, c.motivo);
+  if (c.oferta !== "nenhuma") pq.append(document.createElement("br"), `Oferta: ${c.oferta} · canal: ${c.canal_contato}`);
+  if (c.cobranca_recusada) pq.append(document.createElement("br"), "Lista de cobrança: a última cobrança foi recusada e ainda não foi paga; o problema pode ser o meio de pagamento (B3).");
   pq.className = "why" + (c.acao === "não contatar" ? "" : " ok");
   desenhaBarras(c);
   iniciaSim(c);
@@ -217,8 +221,7 @@ function mostra(id) {
 }
 
 function desenhaBarras(c) {
-  const med = apoio.medianas[c.segmento === "Já desligou" ? "Já desligou" : c.persona];
-  const ex = M.explica(modelo, c, med, apoio.explica).slice(0, 8);
+  const ex = M.explica(modelo, c, apoio.medianas[c.segmento]).filter(e => e.efeito !== 0);
   const max = Math.max(1, ...ex.map(e => Math.abs(e.efeito)));
   const alvo = $("barras"); alvo.textContent = "";
   for (const e of ex) {
@@ -232,7 +235,7 @@ function desenhaBarras(c) {
     const v = document.createElement("div"); v.className = "v"; v.textContent = (e.efeito >= 0 ? "+" : "") + br(e.efeito, 1) + " p.p.";
     row.append(nome, t, v); alvo.append(row);
   }
-  if (!ex.length) alvo.textContent = "Este assinante está no valor típico da persona em todas as variáveis.";
+  if (!ex.length) alvo.textContent = "Este assinante está no valor típico do segmento em todas as variáveis.";
 }
 
 // --- simulação -------------------------------------------------------------------------------------------
@@ -252,26 +255,27 @@ function simula() {
   const novo = M.comPersona(modelo, { ...c, ...mexeu });
   const sc = M.pontua(modelo, novo);
   const seg = c.segmento === "Já desligou" ? "Já desligou" : novo.persona;
-  const ac = M.decide(seg, c.plano, sc, modelo.corte_cupom, c.sorteio, c.fila_cs)[0];
+  const [acao, , oferta] = M.decide({ ...c, segmento: seg }, sc, modelo.corte_cupom);
   const d = 100 * (sc - c.score);
   $("sim_score").textContent = `${br(sc, 3)} (${d >= 0 ? "+" : ""}${br(d, 1)} p.p.)`;
-  $("sim_seg").textContent = seg; $("sim_acao").textContent = ac;
+  $("sim_seg").textContent = seg; $("sim_acao").textContent = decisao(acao, oferta);
 }
 for (const [s] of SIM) $(s).addEventListener("input", simula);
 $("sim_volta").addEventListener("click", () => iniciaSim(atual));
 
 // --- mensagem -------------------------------------------------------------------------------------------
 let sample = null, ctl = null;
-const FORMATO = '\n\nResponda só com um objeto JSON: {"push_titulo": "...", "push_texto": "...", "email_assunto": "...", "email_corpo": "..."}';
+const pedidoCompleto = c => apoio.sistema + "\n\n" + M.montaPrompt(c, apoio) +
+  "\n\nResponda só com um objeto JSON neste esquema: " + JSON.stringify(apoio.esquema);
 function preparaMensagem(c) {
   $("sistema").textContent = apoio.sistema;
   $("prompt").textContent = M.montaPrompt(c, apoio);
-  const pode = c.gera_mensagem === 1;
+  const pode = c.oferta !== "nenhuma";        // "não contatar" e o controle do teste não recebem mensagem (AP8, AP9)
   $("msg_intro").textContent = pode
-    ? "O pedido leva segmento, score, treinos por semana, dias sem treino, tempo de casa, % ao ar livre, plano, dias até renovar e a oferta decidida (briefing do slide 5 do deck). O objetivo de saúde do cadastro não entra (B7)."
-    : `Sem mensagem da IA para este assinante (${c.acao}): o plano não o contata por push + e-mail (AW6).`;
+    ? "O pedido leva segmento e descrição, score e faixa de risco, plano, canal, oferta e condições, o motivo da ação e as variáveis do briefing do slide 4 do deck. O score só calibra a urgência; o objetivo de saúde do cadastro não entra (B7, AP8)."
+    : `Sem mensagem da IA para este assinante (${decisao(c.acao, c.oferta)}): o plano não o contata.`;
   $("gerar").disabled = !pode || !sample;
-  $("outra").hidden = true; $("saida").hidden = true; $("conferencia").hidden = true;
+  $("outra").hidden = true; $("saida").hidden = true; $("roteiro").hidden = true; $("conferencia").hidden = true;
   $("status").textContent = pode && !sample ? "A geração com Claude não está disponível nesta visualização; o pedido acima é exatamente o que seria enviado." : "";
 }
 
@@ -280,9 +284,9 @@ async function gera(nova) {
   ctl = new AbortController();
   $("gerar").disabled = true; $("outra").hidden = true; $("parar").hidden = false;
   $("status").textContent = "Claude está escrevendo…";
-  const pedido = apoio.sistema + "\n\n" + M.montaPrompt(c, apoio) + FORMATO;
+  const pedido = pedidoCompleto(c);
   try {
-    const r = await sample(pedido, { model: "claude-sonnet-5-5", modelTier: "default", effort: "low", signal: ctl.signal,
+    const r = await sample(pedido, { model: apoio.modelo_ia, modelTier: "default", effort: "low", signal: ctl.signal,
                                      cache: nova ? false : true, onText: () => { $("status").textContent = "Recebendo…"; } });
     if (atual !== c) return;
     const ini = r.text.indexOf("{"), fim = r.text.lastIndexOf("}");
@@ -290,12 +294,13 @@ async function gera(nova) {
     $("m_pt").textContent = t.push_titulo || ""; $("m_px").textContent = t.push_texto || "";
     $("m_ea").textContent = t.email_assunto || ""; $("m_eb").textContent = t.email_corpo || "";
     $("saida").hidden = false;
-    const al = M.confereTexto(t, c.oferta), cf = $("conferencia");
+    $("m_cs").textContent = t.roteiro_cs || ""; $("roteiro").hidden = !(t.roteiro_cs || "").trim();
+    const al = M.revisa(t, c, apoio), cf = $("conferencia");
     cf.hidden = false; cf.className = "check" + (al.length ? " bad" : "");
-    cf.textContent = al.length ? "Conferência do briefing: " + al.join(" · ") : "Conferência do briefing: tudo dentro.";
-    const tin = Math.round(pedido.length / 3.6), tout = Math.round(r.text.length / 3.6);
-    const custo = (tin * apoio.preco[0] + tout * apoio.preco[1]) / 1e6 * apoio.cambio;
-    $("status").textContent = `Modelo: ${r.modelApplied || "o do plano de quem está vendo"} · ~${br(tin)} tokens de entrada e ~${br(tout)} de saída · na API, cerca de R$ ${br(custo, 3)} por mensagem.`;
+    cf.textContent = al.length ? "Revisão humana: " + al.join(" · ") : "Conferência do briefing: tudo dentro.";
+    const tin = Math.round(pedido.length / 3.5), tout = Math.round(r.text.length / 3.5);
+    const rs = (tin * apoio.preco[0] + tout * apoio.preco[1]) / 1e6 * apoio.cambio;
+    $("status").textContent = `Modelo: ${r.modelApplied || "o do plano de quem está vendo"} · ~${br(tin)} tokens de entrada e ~${br(tout)} de saída · na API, cerca de R$ ${br(rs, 3)} por mensagem.`;
     $("outra").hidden = false;
   } catch (e) {
     const msg = { cancelled: "Geração interrompida.", not_granted: "Uso de Claude não autorizado nesta página.",
@@ -305,7 +310,7 @@ async function gera(nova) {
     if (e?.code === "not_granted" || e?.code === "sampling_disabled") sample = null;
     $("outra").hidden = !sample;
   } finally {
-    $("parar").hidden = true; $("gerar").disabled = !sample || c.gera_mensagem !== 1;
+    $("parar").hidden = true; $("gerar").disabled = !sample || c.oferta === "nenhuma";
   }
 }
 $("gerar").addEventListener("click", () => gera(false));
@@ -314,29 +319,33 @@ $("parar").addEventListener("click", () => ctl?.abort());
 
 // --- plano do mês -----------------------------------------------------------------------------------------
 function plano() {
-  const ordem = [...M.PERSONAS, "Já desligou"], g = new Map();
+  const ordem = [...modelo.personas.ordem, "Já desligou"], g = new Map();
   for (const c of clientes) {
-    const k = c.segmento + "|" + c.acao;
-    const a = g.get(k) || { seg: c.segmento, acao: c.acao, n: 0, s: 0, custo: 0, msg: 0 };
-    a.n++; a.s += c.score; a.custo += c.custo_mes; a.msg += c.gera_mensagem; g.set(k, a);
+    const k = [c.segmento, c.acao, c.oferta].join("|");
+    const a = g.get(k) || { seg: c.segmento, acao: c.acao, oferta: c.oferta, n: 0, s: 0, custo: 0, msg: 0 };
+    a.n++; a.s += c.score; a.custo += custo(c.oferta); a.msg += c.oferta !== "nenhuma"; g.set(k, a);
   }
-  const linhas = [...g.values()].sort((a, b) => ordem.indexOf(a.seg) - ordem.indexOf(b.seg) || a.acao.localeCompare(b.acao));
+  const linhas = [...g.values()].sort((a, b) => ordem.indexOf(a.seg) - ordem.indexOf(b.seg) || b.n - a.n);
   const tb = $("plano_tab").tBodies[0]; tb.textContent = "";
   for (const a of linhas) {
     const tr = tb.insertRow();
-    [[a.seg], [a.acao], [br(a.n), 1], [br(a.s / a.n, 3), 1], [br(a.s), 1], ["R$ " + br(a.custo, 2), 1], [br(a.msg), 1]]
+    [[a.seg], [a.acao], [a.oferta], [br(a.n), 1], [br(a.s / a.n, 3), 1], [br(a.s), 1], ["R$ " + br(a.custo, 2), 1], [br(a.msg), 1]]
       .forEach(([t, n]) => { const td = tr.insertCell(); td.textContent = t; if (n) td.className = "n"; });
   }
-  const msgs = clientes.reduce((s, c) => s + c.gera_mensagem, 0), canal = clientes.reduce((s, c) => s + c.custo_mes, 0);
-  const ia = msgs * (900 * apoio.preco[0] + 250 * apoio.preco[1]) / 1e6 * apoio.cambio;
-  const cupom = clientes.filter(c => c.acao === "desafio + cupom").length;
+  const msgs = clientes.filter(c => c.oferta !== "nenhuma").length;
+  const canal = clientes.reduce((s, c) => s + custo(c.oferta), 0);
+  const tk = apoio.tokens, ia = msgs * tk.custo_msg;
+  const cupom = clientes.filter(c => c.oferta.includes("cupom")).length;
   $("kpis").textContent = "";
-  for (const [b, s] of [["canal + ofertas no mês", "R$ " + br(canal)], [`IA para ${br(msgs)} mensagens`, "R$ " + br(ia, 2)],
+  for (const [b, s] of [["canal + ofertas no mês", "R$ " + br(canal, 2)], [`IA para ${br(msgs)} mensagens`, "R$ " + br(ia, 2)],
                         [`cupons (score ≥ ${br(modelo.corte_cupom, 3)})`, br(cupom)], ["orçamento de CRM", "R$ 40.000"]]) {
     const d = document.createElement("div"); d.className = "chip";
     const bb = document.createElement("b"); bb.textContent = b; const ss = document.createElement("span"); ss.textContent = s;
     d.append(bb, ss); $("kpis").append(d);
   }
+  $("nota_custo").textContent = `Saídas esperadas = soma dos scores. Custo por contato e oferta do enunciado (§03): e-mail R$ 0,01, CS R$ 18, cupom R$ 35,91. ` +
+    `IA: R$ ${br(tk.custo_msg, 4)} por mensagem (B20: ${br(tk.entrada)} tokens de entrada e ${br(tk.saida)} de saída, × ${br(tk.reprocesso, 2)}, ` +
+    `a US$ ${br(apoio.preco[0], 0)} e US$ ${br(apoio.preco[1], 0)} por milhão e R$ ${br(apoio.cambio, 2)} por dólar), sem a hospedagem nem o piloto de WhatsApp da planilha de ROI (B19).`;
 }
 
 // --- início ------------------------------------------------------------------------------------------------
