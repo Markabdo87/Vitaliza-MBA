@@ -344,7 +344,7 @@ function plano() {
     d.append(bb, ss); $("kpis").append(d);
   }
   $("nota_custo").textContent = `Saídas esperadas = soma dos scores. Custo por contato e oferta do enunciado (§03): e-mail R$ 0,01, CS R$ 18, cupom R$ 35,91. ` +
-    `IA: R$ ${br(tk.custo_msg, 4)} por mensagem (B20: ${br(tk.entrada)} tokens de entrada e ${br(tk.saida)} de saída, × ${br(tk.reprocesso, 2)}, ` +
+    `IA: R$ ${br(tk.custo_msg, 4)} por mensagem (B22: ${br(tk.entrada)} tokens de entrada e ${br(tk.saida)} de saída, × ${br(tk.reprocesso, 2)}, ` +
     `a US$ ${br(apoio.preco[0], 0)} e US$ ${br(apoio.preco[1], 0)} por milhão e R$ ${br(apoio.cambio, 2)} por dólar), sem a hospedagem nem o piloto de WhatsApp da planilha de ROI (B19).`;
 }
 

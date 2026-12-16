@@ -329,6 +329,45 @@ def _gera_openrouter(ctx: dict) -> Mensagem:
                     r.get("model") if r.get("model") in PRECOS else MODELO_IA, revisa(texto, ctx))
 
 
+# Conta de custo da IA da planilha de ROI (`notebooks/roi_retencao.py`): entrada = caracteres de briefing + esquema +
+# maior prompt dos exemplos ÷ 3,5, arredondado à dezena, + 100; saída = maior valor medido no app (B22); × 1,10 de
+# reprocessamento (B15). A versão web (`exporta_web.py`) usa a mesma função.
+SAIDA_TOKENS_ROI, REPROCESSO = 2232, 1.10
+SEGUNDOS_MSG = 6          # tempo medido por mensagem no GLM 5.3 (AP13)
+
+
+def tokens_entrada_roi(d: Dados) -> int:
+    exemplos = [prompt(contexto(d, u)) for u in list(EXEMPLOS)[:2]]
+    chars = len(SISTEMA) + len(json.dumps(ESQUEMA, ensure_ascii=False)) + max(map(len, exemplos))
+    return int(-(-chars / 3.5 // 10) * 10) + 100
+
+
+def custo_msg_roi(entrada: int) -> float:
+    return (entrada * PRECO_ENTRADA + SAIDA_TOKENS_ROI * PRECO_SAIDA) * REPROCESSO / 1e6 * CAMBIO
+
+
+def escala_ciclo(d: Dados, paralelas: int = 10) -> pd.DataFrame:
+    """Mensagens do ciclo, custo de IA e tempo para gerar todas: mostra se o app aguenta a base inteira."""
+    def br(x: float, casas: int = 2) -> str:
+        return f"{x:,.{casas}f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    n = int((d.base.oferta != "nenhuma").sum())
+    entrada = tokens_entrada_roi(d)
+    roi = custo_msg_roi(entrada)
+    linhas = [
+        ("Mensagens no ciclo (todo contato com oferta)", br(n, 0)),
+        ("Custo de IA na conta do ROI (Sonnet 5.5, B22)", f"R$ {br(n * roi)} · R$ {br(roi, 4)} por mensagem"),
+    ]
+    pago = PAGO.get(MODELO_IA)
+    if pago:   # 360 tokens de saída: o maior medido no GLM 5.3 (AP13)
+        linhas.append((f"Custo com {MODELO_IA}", "R$ 0,00 (plano grátis, limite diário)"))
+        linhas.append((f"Custo na versão paga ({pago})",
+                       f"R$ {br(n * custo_rs(pago, entrada, 360))} · R$ {br(custo_rs(pago, entrada, 360), 4)} por mensagem"))
+    horas = n * SEGUNDOS_MSG / paralelas / 3600
+    linhas.append((f"Tempo para gerar todas, {paralelas} chamadas em paralelo",
+                   f"{br(horas, 1)} h, a {SEGUNDOS_MSG} s por mensagem (medido no GLM 5.3)"))
+    return pd.DataFrame(linhas, columns=["item", "valor"])
+
+
 def resumo_ciclo(d: Dados) -> pd.DataFrame:
     """Quantos assinantes caem em cada ação e oferta neste ciclo."""
     return (d.base.groupby(["acao", "segmento", "canal_contato", "oferta"]).size().rename("assinantes")

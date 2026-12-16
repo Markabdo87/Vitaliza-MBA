@@ -26,3 +26,6 @@ dados/3.ouro/*
 
 # Cache local do Marimo (app/)
 __marimo__/
+
+# Pasta montada para subir no Google Drive (deck em PDF, planilha, código zipado); recriada à mão
+entrega/

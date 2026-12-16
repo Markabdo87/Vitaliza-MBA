@@ -675,7 +675,7 @@ Notebook: `notebooks/app_clientes.py`, com a regra de contato em `notebooks/_pla
 - **Integração do PR #4 (15/12/2026, Pedro).** As correções do Leo no app oficial entraram (AP9, B19 do plano completo em
   R$ 23.832,80); o app paralelo ficou como rascunho descontinuado (AW riscadas) e a página de navegador `app/web/` passou a
   ler a base e a regra do app oficial (AP10), conferida contra o Python. Falta: (1) a mensagem real com a chave (acima);
-  (2) **publicar a página nova**: a que o Leo publicou no claude.ai ainda roda a regra antiga (482 cupons, R$ 5,50) e
+  (2) ~~**publicar a página nova**~~ (feito em 16/12/2026: artefato privado do Marcos, https://claude.ai/artifact/3Gs5YbT9F8LjJKeomWJFSq, com a regra do deck, a IA a R$ 0,1507 por mensagem pela B22 em vez da B20 e o briefing da AP13; falta compartilhar): a que o Leo publicou no claude.ai ainda roda a regra antiga (482 cupons, R$ 5,50) e
   precisa ser republicada com `app/web/index.html`, `motor.js` e os JSON de `dados/3.ouro/app_web/` (rodar
   `app/exporta_web.py`); (3) se a página publicada for a hospedagem do app, rever a B16 (US$ 25/mês de servidor), porque nela
   a IA responde pela conta de quem abre.

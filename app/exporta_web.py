@@ -38,9 +38,8 @@ PERSONAS = ["Parados", "Irregulares", "Regulares ao ar livre", "Regulares em amb
 # atendimento de CS R$ 18, cupom de 30% por 3 meses no mensal R$ 35,91
 CUSTO_OFERTA = {"desafio de 6 semanas": 0.01, "desafio + cupom 30% por 3 meses": 0.01 + 35.91,
                 "plano de treino personalizado": 0.01, "pausa de 60 dias": 18.0, "nenhuma": 0.0}
-# Tokens por mensagem como na B20 (`roi_retencao.py`): caracteres de briefing + esquema + maior contexto dos exemplos
-# ÷ 3,5, arredondado à dezena, + 100; saída de 600 tokens; × 1,10 de reprocessamento (B15)
-SAIDA_TOKENS, REPROCESSO = 600, 1.10
+# Tokens e custo por mensagem: os da planilha de ROI (vitaliza.tokens_entrada_roi e custo_msg_roi; B15, B22)
+SAIDA_TOKENS, REPROCESSO = vz.SAIDA_TOKENS_ROI, vz.REPROCESSO
 
 d = vz.carrega()
 m = d.modelo
@@ -80,10 +79,8 @@ linhas = [[exato(v) for v in r] for r in b[cols].itertuples(index=False)]
                                                 ensure_ascii=False))
 
 # --- briefing, textos e custos -----------------------------------------------------------------------------------------
-exemplos = [vz.prompt(vz.contexto(d, u)) for u in list(vz.EXEMPLOS)[:2]]
-chars = len(vz.SISTEMA) + len(json.dumps(vz.ESQUEMA, ensure_ascii=False)) + max(map(len, exemplos))
-entrada = int(-(-chars / 3.5 // 10) * 10) + 100                                 # =ROUNDUP(chars/3,5; -1) + 100
-custo_msg = (entrada * vz.PRECO_ENTRADA + SAIDA_TOKENS * vz.PRECO_SAIDA) * REPROCESSO / 1e6 * vz.CAMBIO
+entrada = vz.tokens_entrada_roi(d)
+custo_msg = vz.custo_msg_roi(entrada)
 apoio = {
     "sistema": vz.SISTEMA, "esquema": vz.ESQUEMA, "personas": vz.PERSONAS, "ofertas": vz.OFERTAS,
     "rotulos": vz.ROTULOS, "exemplos": vz.EXEMPLOS, "proibidas": vz.PROIBIDAS, "modelo_ia": vz.MODELO_IA,

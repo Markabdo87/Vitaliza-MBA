@@ -211,10 +211,19 @@ def _(contexto, gerar, mo, vz):
 
 
 @app.cell
-def _(d, mo, vz):
+def _(mo):
+    paralelas = mo.ui.slider(1, 50, value=10, label="chamadas à IA em paralelo", show_value=True)
+    return (paralelas,)
+
+
+@app.cell
+def _(d, mo, paralelas, vz):
     mo.vstack([
         mo.md("## 4 · O ciclo inteiro\nQuantos assinantes caem em cada ação, pela mesma regra aplicada a todos."),
         mo.ui.table(vz.resumo_ciclo(d), selection=None, page_size=15),
+        mo.md("**Escala:** quanto custa e quanto demora escrever a mensagem de todos os contatados do ciclo."),
+        paralelas,
+        mo.ui.table(vz.escala_ciclo(d, paralelas.value), selection=None, show_column_summaries=False),
     ])
     return
 
