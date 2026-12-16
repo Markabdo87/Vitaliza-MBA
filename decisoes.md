@@ -935,6 +935,12 @@ Notebook: `notebooks/app_clientes.py`, com a regra de contato em `notebooks/_pla
   **Proposta de 16/12/2026 (branch `proposta/roi`, B21–B24):** responde aos itens (1) e (4) e corrige os cenários. Realista do
   plano recomendado R$ 54.841 → R$ 54.349 (só pelo custo de IA); pessimista R$ 7.362 → R$ 26.643; otimista R$ 102.281 → R$ 82.054.
   Falta o grupo aceitar; os itens (2), (3) e (5) continuam abertos.
+- **Coerência do deck com o ouro (16/12/2026, branch `proposta/roi`).** Textos alinhados aos dados, sem mudar decisão:
+  (1) cupom descrito como os 10% de maior score, a partir de 0,1882 (com "≥ 0,188" seriam 501, não 479; AP5);
+  (2) custo do cupom em R$ por ciclo de 60 dias, como no slide 5 (o slide 4 dizia "/mês"); (3) 1.495 Regulares mensais
+  com score ≥ 0,129 (o deck dizia 1.474), R$ 53,7 mil; (4) alcance do Caminho A = 33% das saídas (1.118 de 3.389) nos
+  slides 3 e 4; (5) slide 4 passa a mostrar precisão e recall no corte do plano (0,1882: 19,5% e 16,6% nos Regulares
+  mensais com renovação ligada do teste de 31/07, `scores_floresta.csv`), não só no corte 0,10.
 
 - **Slide 1, chamados do incidente de GPS (mai–jun/2026): contar ou tirar o número?** Em
   aberto (08/12/2026). O "por que agora" cita o incidente com uma lacuna `[n] tickets`. O número

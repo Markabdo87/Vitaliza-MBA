@@ -150,7 +150,7 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
       <thead><tr><th style="width:16%"></th><th style="width:42%">A · Agir no cancelamento</th><th>B · Agir antes, com o score de 60 dias</th></tr></thead>
       <tbody>
         <tr><td>Como</td><td>Oferta na tela do site ou entre os dois avisos da loja</td><td>Modelo pontua a base; regra de contato decide quem recebe o quê</td></tr>
-        <tr><td>Alcance</td><td>Só os 30% do site: 1.118 das 3.389 saídas de jun–set/26</td><td>Toda a base pagante (14.753), antes da decisão</td></tr>
+        <tr><td>Alcance</td><td>Só as saídas pelo site: 1.118 das 3.389 de jun–set/26 (33%)</td><td>Toda a base pagante (14.753), antes da decisão</td></tr>
         <tr><td>Impacto R$</td><td><span class="gap">[R$/mês · premissa de reversão]</span></td><td><span class="gap">[R$/mês · uplift × alcançados]</span></td></tr>
         <tr><td>Risco</td><td>Na loja chega tarde e sem motivo; cliente já decidiu</td><td>Depende do modelo; gasta teto do CRM (1.500 WhatsApp, 300 CS) com quem ficaria; pode acordar o grupo "não acordar"</td></tr>
         <tr><td>Strava</td><td>Reativo: não diferencia o produto</td><td>Personalização preditiva no mesmo terreno do Athlete Intelligence</td></tr>
@@ -176,9 +176,9 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
     <div class="card verde" style="font-size:.88em">
       <span class="rot">Threshold e preço do erro</span>
       <span>Frase de 24/11: <span class="gap">"Para [X], [precisão/recall] pesa mais porque…"</span></span>
-      <span>Antes do César: <span class="gap">[corte]</span> → no plano: <b>0,188</b>, os 10% de maior risco (479 pessoas)</span>
-      <span>Push + e-mail para os 4.813: <b>R$ 48/mês</b>. Cupom nos 479: <b>R$ 17,2 mil</b>; nos 1.474 acima de 0,129 seriam R$ 52,9 mil, acima do teto de R$ 40 mil</span>
-      <span>Precisão <b>16,9%</b> · recall <b>70,9%</b> (corte 0,10, renovação ligada, no teste). Recall no desafio (R$ 0,01 por contato), precisão no cupom (R$ 35,91 por falso positivo).</span>
+      <span>Antes do César: <span class="gap">[corte]</span> → no plano: <b>0,1882</b>, os 10% de maior risco (479 pessoas)</span>
+      <span>Push + e-mail para os 4.813: <b>R$ 48 por ciclo</b>. Cupom nos 479: <b>R$ 17,2 mil por ciclo</b>; nos 1.495 com score de 0,129 ou mais seriam R$ 53,7 mil, acima do teto de R$ 40 mil</span>
+      <span>No corte do plano (0,1882), nos Regulares mensais com renovação ligada do teste: precisão <b>19,5%</b> · recall <b>16,6%</b> (369 marcados, 72 saíram; saída média de 10,5%). No corte 0,10: precisão 14,6% · recall 64,4%. Recall no desafio (R$ 0,01 por contato), precisão no cupom (R$ 35,91 por falso positivo).</span>
       <span class="nota">Fica de fora: risco aceito pelo Conselho, não erro do modelo · <b>10_floresta.html</b> §6</span>
     </div>
     <div class="card borda" style="grid-column:1/2">
@@ -200,7 +200,7 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
       </div>
     </div>
   </div>
-  <div class="rodape"><span>Fontes: <b>treino_floresta_ouro.py</b> (J6–J9); <b>uplift_personas_ouro.py</b> (I1–I6); case v1 §03 · clientes de <code>3.ouro/scores_floresta.csv</code></span><span>Cupom: 479 pessoas, R$ 17,2 mil/mês</span></div>
+  <div class="rodape"><span>Fontes: <b>treino_floresta_ouro.py</b> (J6–J9); <b>uplift_personas_ouro.py</b> (I1–I6); case v1 §03 · clientes de <code>3.ouro/scores_floresta.csv</code></span><span>Cupom: 479 pessoas, R$ 17,2 mil por ciclo de 60 dias (R$ 35,91 cada)</span></div>
 </section>
 
 <!-- 5. PLANO E MÉTRICAS -->
@@ -211,7 +211,7 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
     <table style="grid-column:1/3;font-size:.82em">
       <thead><tr><th>Segmento</th><th>Gatilho</th><th>Degrau e canal</th><th>Oferta (case)</th><th>Custo/contato</th><th>Métrica</th></tr></thead>
       <tbody>
-        <tr><td>Regulares mensais (4.813)</td><td>todos · cupom ≥ 0,188</td><td>push + e-mail, com GenAI</td><td>desafio, sem custo · cupom (30% × 3 meses) nos 479</td><td>R$ 0,01 + oferta</td><td>saída 60 d × controle</td></tr>
+        <tr><td>Regulares mensais (4.813)</td><td>todos · cupom nos 10% de maior score (≥ 0,1882)</td><td>push + e-mail, com GenAI</td><td>desafio, sem custo · cupom (30% × 3 meses) nos 479</td><td>R$ 0,01 + oferta</td><td>saída 60 d × controle</td></tr>
         <tr><td>Irregulares (teste)</td><td>sorteio do contato</td><td>push / e-mail</td><td>plano personalizado</td><td>R$ 0,01</td><td>volta a treinar</td></tr>
         <tr><td>Já desligou (A)</td><td>renovação desligada</td><td>high · CS (≤ 300/mês)</td><td>pausa de 60 dias, sem custo</td><td>R$ 18,00</td><td>religação</td></tr>
         <tr><td>Parados (não acordar)</td><td>qualquer contato sobe a saída</td><td>nenhum contato</td><td>—</td><td>R$ 0</td><td>churn estável</td></tr>
@@ -270,7 +270,7 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
           <tr><td>Modelo (J1–J11)</td><td>Uma random forest para a base toda; o evento de carência fica fora</td><td>A carência só existe em quem já vai sair: revelaria o desfecho</td><td>AUC 0,925 no teste</td></tr>
           <tr><td>Campanha (I1–I6)</td><td>Efeito = contatados − controle sorteado, por persona e por faixa de risco</td><td>Só o sorteio separa o efeito do contato de quem ficaria de qualquer jeito</td><td>Regulares mensais −6,5 p.p.; Parados +29,2 p.p.</td></tr>
           <tr><td>Quem contatar (B9–B11)</td><td>Parados sem contato; push + e-mail; WhatsApp só em piloto</td><td>O canal medido foi push + e-mail; nos Parados o contato aumenta a saída</td><td>4.813 Regulares mensais contatados; 0 Parados</td></tr>
-          <tr><td>Cupom (B10, AP5)</td><td>Só nos 10% de maior score dos Regulares mensais</td><td>O cupom custa R$ 35,91 e cabe no teto do CRM só para poucos</td><td>479 pessoas, score ≥ 0,188</td></tr>
+          <tr><td>Cupom (B10, AP5)</td><td>Só nos 10% de maior score dos Regulares mensais</td><td>O cupom custa R$ 35,91 e cabe no teto do CRM só para poucos</td><td>479 pessoas, os 10% de maior score (≥ 0,1882)</td></tr>
           <tr><td>ROI (B17–B24)</td><td>Saídas evitadas = pessoas × efeito da faixa; quem fica vale a margem dos meses esperados</td><td>Nada de conversão de 100% nem de 12 meses cheios</td><td>314 saídas evitadas e R$ 54,3 mil de resultado por ciclo</td></tr>
           <tr><td>App (AP4, AP9, AP12)</td><td>A mesma regra do deck no app; teste dos Irregulares com controle sorteado</td><td>Segmento → risco → oferta → mensagem na mesma linha</td><td>930 contatados e 955 de controle, sem mensagem</td></tr>
         </tbody>
@@ -337,7 +337,7 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
     </div>
     <div class="card verde" style="font-size:.88em">
       <span class="rot">A · como está no slide 4</span>
-      <span>Cupom nos <b>479</b> de maior risco (≥ 0,188), sem sorteio: <b>R$ 17,2 mil</b> + R$ 48 de push e e-mail.</span>
+      <span>Cupom nos <b>479</b> de maior risco (≥ 0,1882), sem sorteio: <b>R$ 17,2 mil</b> + R$ 48 de push e e-mail.</span>
       <span><b>O que compra:</b> a oferta chega a quem mais sai, mas em 60 dias ninguém sabe se ela ajudou.</span>
     </div>
     <div class="card borda" style="font-size:.88em">
