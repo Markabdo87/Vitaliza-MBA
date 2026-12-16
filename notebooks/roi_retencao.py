@@ -442,10 +442,11 @@ wb.save(SAIDA)
 # --- 3. a mesma conta em Python, para conferir a planilha ---------------------------------------
 import numpy as np  # noqa: E402
 
-real = -(fx.efeito_pp / 100 * reg_faixa).sum()
-dp = np.sqrt((((fx.ic_sup - fx.ic_inf) / 100 / 3.92 * reg_faixa) ** 2).sum())
+fxr = fx[["efeito_pp", "ic_sup", "ic_inf", "taxa_controle"]].round(2)  # a planilha grava taxas e efeitos com duas casas em p.p.
+real = -(fxr.efeito_pp / 100 * reg_faixa).sum()
+dp = np.sqrt((((fxr.ic_sup - fxr.ic_inf) / 100 / 3.92 * reg_faixa) ** 2).sum())
 evit = [real - 1.96 * dp, real, real + 1.96 * dp]
-p60 = (fx.taxa_controle / 100 * reg_faixa).sum() / reg_faixa.sum()
+p60 = (fxr.taxa_controle / 100 * reg_faixa).sum() / reg_faixa.sum()
 cm = 1 - (1 - p60) ** 0.5
 valor = 29.72 * (1 - (1 - cm) ** 12) / cm
 tok_in = -(-chars_entrada // 35) * 10 + 100
