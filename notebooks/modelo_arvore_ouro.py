@@ -132,7 +132,8 @@ base["acima_corte"] = (base.score >= corte_f2).astype(int)
 base[["data_ref", "user_id", "segmento", "plano", "canal", "score", "acima_corte",
       "no_teste", "saiu_60d"]].to_csv(SAIDA, index=False)
 
-atual = base[base.data_ref == REF_ATUAL].sort_values("score", ascending=False)
+# a árvore dá o mesmo score a todos da folha: desempate pelo user_id, para os exemplos não mudarem a cada execução
+atual = base[base.data_ref == REF_ATUAL].sort_values(["score", "user_id"], ascending=[False, True], kind="stable")
 alvo_atual = atual.acima_corte.sum()
 
 # três clientes reais de 30/09: o de maior score, o logo abaixo do corte, o de menor score

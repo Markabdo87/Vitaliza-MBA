@@ -639,6 +639,7 @@ Notebook `notebooks/vitrine_app_ouro.py` (base que o app lê) e app em `app/` (M
 | AP10 | Versão de navegador do app | **Uma linha só**: `app/web/` (página do PR #4) passa a ler a base e a regra do app oficial. `app/exporta_web.py` exporta de `vitaliza.py` e `vitrine_app.csv` o modelo, os assinantes, o briefing e as medianas; `app/web/motor.js` repete score, persona, regra de contato (AP4, AP5, AP9), prompt (AP8) e revisão do texto; `node app/web/confere.js` compara com o Python. A simulação refaz score, persona e decisão, mas mantém a vaga no CS e o sorteio do assinante real | O PR #4 trazia um segundo app (AW1–AW8) com outro corte de cupom e outro custo de IA; a rubrica pune peças desconectadas, e a página roda sem servidor (a IA responde pela conta de quem abre no claude.ai) | Confere nos 14.753: score (diferença 0), persona e decisão iguais; prompt e explicação iguais em 403 assinantes. Custo de IA na página = B20 (R$ 0,0479 por mensagem, 6.043 mensagens) |
 | AP11 | Ordem da explicação do score | Empate de efeito fica na ordem das variáveis do modelo (ordenação estável em `vitaliza.explica`) | Sem isso a ordem dos empates mudava entre execuções e entre o Python e a página | Só a ordem de efeitos iguais; nenhum número muda |
 | AP12 | Provedor do LLM no protótipo | **OpenRouter com `meta/muse-ember-1.1:free`** (US$ 0 por token) quando há `OPENROUTER_API_KEY` no `.env`; senão, Claude Sonnet 5.5 pela API da Anthropic (AP7). Mesmo briefing, prompt e esquema JSON; `VITALIZA_MODELO_IA` troca o modelo. A tela mostra o custo da chamada e o dos mesmos tokens na versão paga (`meta/muse-ember`, US$ 0,10 / US$ 0,50 por milhão). Cada pessoa usa a própria chave no `.env`: o repo é público e a chave **não** vai para o git | Grupo sem chave da Anthropic; modelo grátis com saída estruturada. O ROI (B20) continua com o preço do Sonnet até o grupo decidir o modelo de produção | Testado em 15/12/2026 com o cliente 1 (cupom), um "Já desligou" (CS) e um Irregular: as três mensagens vieram no esquema, em ~8 s; 595–735 tokens de entrada e **1.852–2.232 de saída** (raciocínio incluído), contra 600 da B20; R$ 0,0056–0,0068 por mensagem na versão paga. O Irregular caiu na revisão humana: o modelo copiou "sem custo e sem desconto" do texto da oferta |
+| AP13 | Falso alarme de desconto na revisão da mensagem | A revisão **ignora "sem desconto" e "nenhum desconto"** e só conta porcentagem quando ela vem com "off", "de desconto", "mais barato" ou "a menos"; "desconto" sozinho continua marcado. Mesma regra em `vitaliza.revisa` e `app/web/motor.js` | O modelo copia "sem desconto" da descrição da oferta e "100% grátis" não é desconto: a revisão pedia revisão humana sem motivo. Mexer na checagem, e não no texto da oferta, deixa o prompt igual | Nenhum número muda: prompt, tokens (B20, B22) e ROI iguais. Sete frases de teste dão o mesmo resultado no Python e no navegador |
 
 ## ~~App de retenção paralelo (rascunho, PR #4)~~: descontinuado em 15/12/2026 (`3.ouro/floresta.pkl` + `scores_floresta.csv` + prata → `3.ouro/app_clientes.csv`)
 
@@ -660,17 +661,17 @@ Notebook: `notebooks/app_clientes.py`, com a regra de contato em `notebooks/_pla
 
 ## Em aberto
 
-- **App de retenção (14/12/2026).** Pronto e testado no navegador sem a chave de API (AP1–AP8). Falta: (1) gerar uma
-  mensagem real com a chave no `.env` e conferir tom e custo; (2) a captura da mensagem do cliente 1 para o slide 4 do deck;
+- **App de retenção (14/12/2026).** Pronto e testado no navegador sem a chave de API (AP1–AP8). Falta: ~~(1) gerar uma
+  mensagem real com a chave no `.env` e conferir tom e custo;~~ feito pelo OpenRouter (AP12, B22); (2) a captura da mensagem do cliente 1 para o slide 4 do deck;
   (3) decidir onde hospedar (B16).
 - **Revisão do app e do ROI (14/12/2026, Leonardo).** Corrigido em `app/`: a explicação do score quebrava para Veteranos e
   "Já desligou" (pandas 3 não grava mediana x,5 em coluna inteira); o slider de treinos em 30 dias dava erro para os 37
   assinantes com mais de 40; a busca, o exemplo e a tabela agora seguem o último controle mexido; o teste dos Irregulares
   ganhou grupo de controle sem mensagem (AP9); a checagem da mensagem cobre corpo, "sentimos sua falta", cupom sem os
   30% e roteiro de CS. Testado no navegador nos seis segmentos, no controle e com `user_id` inexistente; a chamada à IA
-  testada com cliente simulado (recusa, corte por tokens, beta recusado). **Continua aberto o item (1)**: a chave da
+  testada com cliente simulado (recusa, corte por tokens, beta recusado). ~~**Continua aberto o item (1)**: a chave da
   API não pode ser posta como segredo de rede na nuvem; rodar localmente com o `.env`, que também mede os 600 tokens de
-  saída da B20.
+  saída da B20.~~ Resolvido: mensagens reais pelo OpenRouter (AP12) e tokens de saída medidos (B22).
 - **Integração do PR #4 (15/12/2026, Pedro).** As correções do Leo no app oficial entraram (AP9, B19 do plano completo em
   R$ 23.832,80); o app paralelo ficou como rascunho descontinuado (AW riscadas) e a página de navegador `app/web/` passou a
   ler a base e a regra do app oficial (AP10), conferida contra o Python. Falta: (1) a mensagem real com a chave (acima);
@@ -680,8 +681,9 @@ Notebook: `notebooks/app_clientes.py`, com a regra de contato em `notebooks/_pla
   a IA responde pela conta de quem abre.
 - **LLM do app (15/12/2026).** O app gera mensagens reais pelo OpenRouter (AP12). Falta decidir: (1) o modelo de produção da
   conta de ROI: a B20 usa Sonnet 5.5 com 600 tokens de saída, e o Muse Ember mediu ~2.000 de saída, mas a R$ 0,006 por mensagem
-  na versão paga (contra R$ 0,0479); (2) tirar "sem desconto" de `vitaliza.OFERTAS`, que o modelo copia e a revisão marca
-  como desconto (mexe no tamanho do prompt e, por isso, na B20); (3) a captura do cliente 1 para o slide 4 já pode sair do app.
+  na versão paga (contra R$ 0,0479); ~~(2) tirar "sem desconto" de `vitaliza.OFERTAS`, que o modelo copia e a revisão marca
+  como desconto (mexe no tamanho do prompt e, por isso, na B20);~~ resolvido na revisão, sem mexer no prompt (AP13); (3) a captura do cliente 1 para o slide 4 já pode sair do app.
+- **Revisão para a entrega (16/12/2026, Leonardo).** Pipeline refeito do zero, da bronze ao app: nenhum notebook falha, `conferencias.py` dá "Tudo certo", 119 números do relatório conferidos, a página de navegador bate com o Python em 403 prompts e a planilha de ROI reproduz o deck (R$ 26.643, 54.349 e 82.054). Corrigido: falso alarme de desconto na revisão da mensagem (AP13); exemplos da página 08 (árvore) mudavam a cada execução por empate de score, agora desempatam pelo `user_id`; memorial técnico regenerado (citava linhas antigas do código). Variações que ficam: página 10 oscila ±0,001 entre execuções e o gráfico do k-means muda na 15ª casa decimal; nenhuma muda conclusão.
 
 ### Segmentação: registros de treino repetidos
 
