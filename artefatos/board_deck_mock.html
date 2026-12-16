@@ -206,7 +206,7 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
 <!-- 5. PLANO E MÉTRICAS -->
 <section class="slide">
   <div class="topo"><span class="pergunta">5 · Quanto custa, quanto volta e como acompanhamos?</span><span class="num">05</span></div>
-  <h1 style="font-size:2.05em">O desafio custa R$ 1.056 por ciclo e preserva R$ 72,6 mil; o cupom leva o custo a R$ 18,3 mil e o resultado a R$ 54,3 mil</h1>
+  <h1 style="font-size:2.05em">O desafio custa R$ 1.059 por ciclo e preserva R$ 72,6 mil; o cupom leva o custo a R$ 18,3 mil e o resultado a R$ 54,3 mil</h1>
   <div class="corpo" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:auto 1fr">
     <table style="grid-column:1/3;font-size:.82em">
       <thead><tr><th>Segmento</th><th>Gatilho</th><th>Degrau e canal</th><th>Oferta (case)</th><th>Custo/contato</th><th>Métrica</th></tr></thead>
@@ -224,16 +224,16 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
         <tr><td>Uplift medido (IC 95%)</td><td>4,0 p.p.</td><td>6,5 p.p.</td><td>9,0 p.p.</td></tr>
         <tr><td>Saídas evitadas em 60 d</td><td>194</td><td>314</td><td>434</td></tr>
         <tr><td>Margem preservada (12 m)</td><td>R$ 44.900</td><td>R$ 72.606</td><td>R$ 100.311</td></tr>
-        <tr><td>Custo do ciclo (canal + IA + app)</td><td colspan="3">R$ 1.056,18 · com cupom: R$ 18.257,07</td></tr>
-        <tr><td><b>Resultado, sem cupom</b></td><td>R$ 43.844</td><td><b>R$ 71.549</b></td><td>R$ 99.255</td></tr>
-        <tr><td>Resultado, com cupom</td><td>R$ 26.643</td><td>R$ 54.349</td><td>R$ 82.054</td></tr>
+        <tr><td>Custo do ciclo (canal + IA + app)</td><td colspan="3">R$ 1.058,60 · com cupom: R$ 18.259,49</td></tr>
+        <tr><td><b>Resultado, sem cupom</b></td><td>R$ 43.842</td><td><b>R$ 71.547</b></td><td>R$ 99.252</td></tr>
+        <tr><td>Resultado, com cupom</td><td>R$ 26.641</td><td>R$ 54.346</td><td>R$ 82.051</td></tr>
       </tbody></table>
       <span class="nota">Quem fica vale R$ 230,93 (margem de R$ 29,72 × 7,8 meses pagos esperados em 12) · IA a R$ 0,15 por mensagem (2.232 tokens de saída, o maior medido no app) + R$ 285 de hospedagem por ciclo · cenários = IC de 95% do total de saídas evitadas, com as três faixas como amostras independentes · <b>payback:</b> 3 dias sem cupom, 2,0 meses com (ROI 3,0x). Planilha com fórmulas no anexo.</span>
     </div>
     <div class="card verde">
       <span class="rot">Briefing GenAI · app do grupo</span>
-      <span>Entra no prompt: segmento, score, treinos por semana, dias sem treino, tempo de casa, % ao ar livre, plano e dias até renovar. Tom Vitaliza; nunca promete resultado nem fala de saúde; só ofertas do case.</span>
-      <span class="gap" style="white-space:normal">[captura da mensagem gerada para o cliente 1]</span>
+      <span style="font-size:.85em">Entra no prompt: segmento, score, treinos por semana, dias sem treino, tempo de casa, % ao ar livre, plano e dias até renovar. Tom Vitaliza; nunca promete resultado nem fala de saúde; só ofertas do case.</span>
+      <span style="background:#fff;border-radius:6px;padding:.4em .6em;font-size:.68em;line-height:1.3"><b>Cliente 1</b> (Regulares ao ar livre, mensal, score 44,9%, desafio + cupom) · <b>Push:</b> <i>Desafio de 6 semanas montado pra sua rotina + 30% off por 3 meses. Bora voltar?</i> · <b>E-mail:</b> <i>[…] seus treinos ao ar livre sempre rendem bem — quase 4 por semana nos últimos meses. […] Em vez de R$ 39,90, você paga R$ 27,93 por mês. […]</i><br><span style="color:#666">GLM 5.3 (OpenRouter), 16/12/2026 · 709 + 356 tokens · passou na revisão</span></span>
       <span class="nota">KPIs: churn por segmento, retenção da campanha, uplift × controle e payback · reavaliação na semana 6</span>
     </div>
   </div>
@@ -288,7 +288,7 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
   <div class="corpo c3">
     <div class="card verde" style="font-size:.86em">
       <span class="rot">No produto · a mensagem de retenção</span>
-      <span><b>Modelo:</b> <code>meta/muse-ember-1.1:free</code> pelo OpenRouter no protótipo (US$ 0); na conta do ROI, Claude Sonnet 5.5 a R$ 0,15 por mensagem (B20, B22, AP12).</span>
+      <span><b>Modelo:</b> <code>z-ai/glm-5.3:free</code> pelo OpenRouter no protótipo (US$ 0); na conta do ROI, Claude Sonnet 5.5 a R$ 0,15 por mensagem (B20, B22, AP12).</span>
       <span><b>Entra no prompt:</b> segmento, score e faixa de risco, plano, canal, oferta e sete variáveis de uso (treinos, dias sem treino, tempo de casa, % ao ar livre, km, dias até renovar).</span>
       <span><b>Não entra:</b> nome, e-mail, <code>user_id</code> nem o objetivo de saúde do cadastro (B7).</span>
       <span><b>Controle:</b> briefing fixo; revisão automática (palavras proibidas, desconto sem cupom, tamanho) e revisão humana quando falha. Sem mensagem para quem não é contatado (Parados, controle do teste).</span>
@@ -304,7 +304,7 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
       <span><b>Score de churn:</b> random forest treinada nos dados (J), sem IA generativa.</span>
       <span><b>Texto livre:</b> temas da pesquisa de saída e dos chamados e as variáveis do objetivo do cadastro saem de regra por palavra-chave (Q7, S9, W5, J), que qualquer um reproduz.</span>
       <span><b>Números do deck:</b> saem dos notebooks e da planilha de ROI, não de resposta de chat.</span>
-      <span class="nota" style="color:#d9d4e6">Limite conhecido: o modelo grátis às vezes erra o formato; a conta usa os 2.232 tokens de saída medidos nele (B22), e o modelo de produção pode gastar outra quantidade.</span>
+      <span class="nota" style="color:#d9d4e6">Limite conhecido: modelo grátis pode sair do ar (o Muse Ember saiu em dez/26; AP13). A conta usa os 2.232 tokens de saída medidos nele (B22); o GLM 5.3 gastou 300 para o cliente 1.</span>
     </div>
   </div>
   <div class="rodape"><span>Fontes: <b>app/vitaliza.py</b> (briefing, prompt, revisão); <b>decisoes.md</b> (AP7–AP12, B20); histórico do git</span><span>Anexo, não é slide do deck</span></div>

@@ -2,7 +2,7 @@
 
 Protótipo preditivo-generativo: escolhe-se um assinante, o app roda a random forest de churn treinada em Python,
 mostra a chance de a assinatura acabar em 60 dias, a ação do plano de retenção e escreve a mensagem com IA
-(pelo OpenRouter, `meta/muse-ember-1.1:free`, ou pelo Claude Sonnet 5.5; AP12), usando o segmento, o score e as variáveis do cliente.
+(pelo OpenRouter, `z-ai/glm-5.3:free`, ou pelo Claude Sonnet 5.5; AP12), usando o segmento, o score e as variáveis do cliente.
 
 | Arquivo | O que faz |
 |---|---|
@@ -43,7 +43,7 @@ Cada pessoa do grupo faz uma vez, na própria máquina.
 
 | Provedor | Custo | Modelo que o app usa | Onde criar a chave |
 |---|---|---|---|
-| **OpenRouter** (recomendado para o grupo) | grátis, sem cartão | `meta/muse-ember-1.1:free` | https://openrouter.ai/keys |
+| **OpenRouter** (recomendado para o grupo) | grátis, sem cartão | `z-ai/glm-5.3:free` | https://openrouter.ai/keys |
 | Anthropic | pago (precisa de crédito na conta) | `claude-sonnet-5-5` | https://console.anthropic.com/settings/keys |
 
 **2. Crie a chave.** No OpenRouter: entre com Google ou GitHub, vá em **Keys → Create Key**, dê um nome
@@ -71,7 +71,7 @@ Preencha só uma. Se as duas estiverem preenchidas, vale o OpenRouter. Salve o a
 .venv/bin/python -c "import sys; sys.path.insert(0, 'app'); import vitaliza as vz; print(vz.PROVEDOR, vz.MODELO_IA, 'chave ok' if vz.tem_chave() else 'SEM CHAVE')"
 ```
 
-O esperado é `openrouter meta/muse-ember-1.1:free chave ok`.
+O esperado é `openrouter z-ai/glm-5.3:free chave ok`.
 
 **5. Abra o app**, escolha um assinante que recebe contato (por exemplo o **Cliente 1** dos exemplos do Board
 Deck) e clique em **Gerar mensagem com IA**. Leva uns 10 segundos.
