@@ -8,8 +8,10 @@ Regras (B17–B20 no decisoes.md):
      risco do modelo com os cortes de 31/07 (uplift_faixas.csv, I6). Saídas evitadas = pessoas da faixa × efeito medido
      da faixa (p.p. contra o controle da campanha de 10/08). O efeito já é a diferença contra o controle: quem ficaria
      de qualquer jeito não entra. Não se multiplica pelo churn de novo.
-  2. Cenários (B17): realista = efeito medido; pessimista e otimista = limite do intervalo de 95% de cada faixa
-     (ic_sup e ic_inf). O cupom não soma efeito: o que ele acrescenta ao desafio não foi medido (teste da B12).
+  2. Cenários (B21, revê B17): realista = efeito medido; pessimista e otimista = intervalo de 95% do total de saídas
+     evitadas. As três faixas são amostras independentes: o erro padrão do total é a raiz da soma de (pessoas × erro
+     padrão da faixa)². Somar o limite de cada faixa supõe que as três errariam juntas no mesmo sentido. O cupom não
+     soma efeito: o que ele acrescenta ao desafio não foi medido (teste da B12).
   3. Valor de quem fica (B18): margem mensal conservadora (R$ 29,72, B13) × meses pagos esperados em 12 meses, com o
      churn mensal tirado da saída do controle dos Regulares mensais (15,8% em 60 dias). Doze meses cheios (B13) e o CAC
      (H7) ficam como sensibilidade.
@@ -131,7 +133,7 @@ linhas = [
     ("2. O efeito do contato é a diferença contra o controle sorteado da mesma faixa: quem ficaria de qualquer jeito não "
      "entra na receita preservada. Nada de conversão de 100%.", PRETO),
     ("3. Custo conservador: o cupom conta para todos os 479, e Irregulares, CS e WhatsApp entram como custo sem "
-     "benefício, porque o efeito deles não foi medido.", PRETO),
+     "benefício, porque o efeito deles não foi medido. Tokens de saída pelo maior valor medido no app (B22).", PRETO),
 ]
 for i, (t, f) in enumerate(linhas, start=1):
     texto(lm, f"A{i}", t, f)
@@ -192,7 +194,8 @@ texto(e, "A2", "Campanha de 10/08/2026 (push + e-mail), Regulares mensais, conta
                "as pessoas são os Regulares mensais de 30/09 classificados pelos mesmos cortes.", ITAL)
 e.row_dimensions[2].height = 42
 cab(e, 4, ["Faixa de risco", "Score de", "Score até", "Pessoas em 30/09", "Saída no controle", "Efeito medido",
-           "Limite pessimista (IC 95%)", "Limite otimista (IC 95%)", "Controle / contatados na campanha"])
+           "Limite pessimista (IC 95%)", "Limite otimista (IC 95%)", "Controle / contatados na campanha",
+           "Erro padrão do efeito"])
 for k, f_ in enumerate(fx.index):
     r = 5 + k
     put(e, f"A{r}", f_)
@@ -204,13 +207,21 @@ for k, f_ in enumerate(fx.index):
     put(e, f"G{r}", round(fx.ic_sup[f_] / 100, 4), PCT, AZUL)
     put(e, f"H{r}", round(fx.ic_inf[f_] / 100, 4), PCT, AZUL)
     put(e, f"I{r}", f"{int(fx.n_controle[f_])} / {int(fx.n_contatados[f_])}")
+    put(e, f"J{r}", f"=(G{r}-H{r})/3.92", PCT)
 put(e, "A8", "Total ou média ponderada", font=NEG)
 put(e, "D8", "=SUM(D5:D7)", INT, NEG)
-for col in "EFGH":
+for col in "EF":
     put(e, f"{col}8", f"=SUMPRODUCT($D$5:$D$7,{col}5:{col}7)/$D$8", PCT, NEG)
+# intervalo do efeito médio: faixas independentes (B21)
+put(e, "J8", "=SQRT(SUMPRODUCT($D$5:$D$7^2,J5:J7^2))/$D$8", PCT, NEG)
+put(e, "G8", "=F8+1.96*J8", PCT, NEG)
+put(e, "H8", "=F8-1.96*J8", PCT, NEG)
 texto(e, "A10", "Negativo = menos saídas. As três faixas excluem o zero; a diferença entre elas não é conclusiva (I6). "
                 "A campanha mediu 51 dias (10/08–30/09); a conta aplica o efeito ao ciclo de 60 dias.", ITAL)
-larguras(e, [26, 10, 10, 14, 14, 14, 16, 16, 20])
+texto(e, "A11", "Linha 8, colunas G e H: intervalo de 95% do efeito médio (B21). As faixas são amostras independentes, então "
+                "os erros se compensam em parte; somar o pior caso de cada faixa alargaria o intervalo.", ITAL)
+e.row_dimensions[11].height = 30
+larguras(e, [26, 10, 10, 14, 14, 14, 16, 16, 20, 14])
 
 # --- Valor de quem fica
 v = wb.create_sheet("Valor de quem fica")
@@ -239,14 +250,14 @@ c = wb.create_sheet("Custo de IA")
 texto(c, "A1", "Custo de IA por mensagem e da hospedagem", TIT)
 texto(c, "A2", "Uma mensagem por contato (Regulares, Irregulares, CS). Entrada medida no app (briefing + esquema + "
                "contexto do assinante, em caracteres ÷ 3,5); saída = o JSON (push, e-mail, roteiro) mais o raciocínio "
-               "do modelo, a medir com a chave de API.", ITAL)
+               "do modelo, pelo maior valor medido no app (B22).", ITAL)
 c.row_dimensions[2].height = 42
 cab(c, 4, ["Item", "Valor", "Unidade", "Fonte"])
 ia = [
     (5, "Caracteres de entrada por mensagem", chars_entrada, INT, "caracteres", "app/vitaliza.py: SISTEMA + ESQUEMA + maior prompt dos exemplos", AZUL),
     (6, "Caracteres por token (português)", 3.5, DEC1, "caracteres", "estimativa; trocar pela contagem do provedor", AZUL),
     (7, "Tokens de entrada por mensagem", "=ROUNDUP(B5/B6,-1)+100", INT, "tokens", "+100 de instrução do formato de saída", PRETO),
-    (8, "Tokens de saída por mensagem", 600, INT, "tokens", "premissa: ~400 do JSON + raciocínio curto (effort baixo); medir", AZUL),
+    (8, "Tokens de saída por mensagem", 2232, INT, "tokens", "B22: maior valor medido no app (AP12, 1.852–2.232 com o raciocínio); trocar pela medida do modelo de produção", AZUL),
 ]
 for lin, rot, val_, fmt, uni, fonte, font in ia:
     put(c, f"A{lin}", rot)
@@ -312,8 +323,8 @@ larguras(k, [56, 12, 16, 16, 30])
 # --- ROI
 r = wb.create_sheet("ROI")
 texto(r, "A1", "ROI do plano em três cenários (por ciclo de 60 dias)", TIT)
-texto(r, "A2", "Os cenários mudam só o efeito do contato (limites do IC de 95% de cada faixa). Saídas evitadas = "
-               "pessoas da faixa × efeito da faixa. Receita preservada = evitadas × valor de quem fica.", ITAL)
+texto(r, "A2", "Os cenários mudam só o efeito do contato (intervalo de 95% do total, B21). Saídas evitadas = "
+               "pessoas da faixa × efeito da faixa. Margem preservada = evitadas × valor de quem fica.", ITAL)
 r.row_dimensions[2].height = 30
 cab(r, 4, ["Indicador", "Pessimista", "Realista", "Otimista", "Como se calcula"])
 col_ef = {"B": "G", "C": "F", "D": "H"}
@@ -328,10 +339,10 @@ def lin3(row, rot, f, fmt, como, font=PRETO, fill=None):
 
 lin3(5, "Regulares mensais contatados", "='Efeito por faixa'!$D$8", INT, "Premissas (vitrine_app.csv)")
 lin3(6, "Efeito médio do contato (p.p.)", "='Efeito por faixa'!{ef}8", PCT, "média ponderada das faixas")
-lin3(7, "Saídas evitadas no ciclo", "=-SUMPRODUCT('Efeito por faixa'!$D$5:$D$7,'Efeito por faixa'!{ef}5:{ef}7)", DEC1,
-     "Σ pessoas × efeito da faixa", NEG)
+lin3(7, "Saídas evitadas no ciclo", "=-'Efeito por faixa'!$D$8*'Efeito por faixa'!{ef}8", DEC1,
+     "pessoas × efeito médio (= Σ pessoas × efeito da faixa); limites do total (B21)", NEG)
 lin3(8, "Valor de quem fica (R$)", "='Valor de quem fica'!$B$9", BRL2, "B18 (LTV de 12 meses)")
-lin3(9, "Receita preservada no horizonte", "={c}7*{c}8", BRL, "evitadas × valor", NEG)
+lin3(9, "Margem preservada no horizonte", "={c}7*{c}8", BRL, "evitadas × valor de quem fica (B23)", NEG)
 lin3(10, "Custo · plano mínimo", "='Custo do ciclo'!$D$12", BRL2, "desafio + IA + hospedagem")
 lin3(11, "Custo · plano recomendado (com cupom)", "='Custo do ciclo'!$D$13", BRL2, "mínimo + cupom")
 lin3(12, "Custo · plano completo", "='Custo do ciclo'!$D$14", BRL2, "todos os blocos")
@@ -400,8 +411,8 @@ for lin, rot, f, fmt, uni, como in te:
     put(t, f"B{lin}", f, fmt)
     put(t, f"C{lin}", uni)
     put(t, f"D{lin}", como)
-texto(t, "A13", "Regra de decisão: se o cupom tirar da saída, sobre o desafio, pelo menos o ganho da linha 11, ele "
-                "fica; abaixo disso, sai do plano e fica só o desafio.", ITAL)
+texto(t, "A13", "Regra de decisão (B24): se o cupom tirar da saída, sobre o desafio, pelo menos o ganho da linha 11 "
+                "(cerca de 15,6 p.p.), ele fica; abaixo disso, sai do plano e fica só o desafio.", ITAL)
 larguras(t, [44, 14, 10, 56])
 
 # --- Limites
@@ -414,7 +425,8 @@ itens = [
     "Quem fica continua sujeito ao churn normal (B18). Doze meses cheios de margem (B13) superestimam o valor; o CAC (H7) é piso.",
     "O cupom conta para todos os 479 (aceite de 100%) e não soma efeito: é a hipótese mais dura contra ele.",
     "Irregulares, CS e WhatsApp entram só como custo: o efeito deles não foi medido. Se funcionarem, o ROI sobe.",
-    "Tokens de saída e caracteres por token são estimativa; medir com a chave de API no app.",
+    "Tokens de saída vêm de três chamadas a um modelo gratuito (AP12); o modelo de produção pode gastar outra quantidade. "
+    "Caracteres por token são estimativa.",
     "Preços do Google e da OpenAI vêm de agregadores; conferir nas tabelas oficiais.",
     "Parados não são contatados: o contato aumentou a saída deles em 29,2 p.p. (B9).",
 ]
@@ -428,13 +440,16 @@ SAIDA.parent.mkdir(parents=True, exist_ok=True)
 wb.save(SAIDA)
 
 # --- 3. a mesma conta em Python, para conferir a planilha ---------------------------------------
-ef = fx[["ic_sup", "efeito_pp", "ic_inf"]] / 100
-evit = -(ef.mul(reg_faixa.astype(float), axis=0)).sum()
+import numpy as np  # noqa: E402
+
+real = -(fx.efeito_pp / 100 * reg_faixa).sum()
+dp = np.sqrt((((fx.ic_sup - fx.ic_inf) / 100 / 3.92 * reg_faixa) ** 2).sum())
+evit = [real - 1.96 * dp, real, real + 1.96 * dp]
 p60 = (fx.taxa_controle / 100 * reg_faixa).sum() / reg_faixa.sum()
 cm = 1 - (1 - p60) ** 0.5
 valor = 29.72 * (1 - (1 - cm) ** 12) / cm
 tok_in = -(-chars_entrada // 35) * 10 + 100
-msg = (tok_in * 2 + 600 * 10) / 1e6 * 1.10 * 5.70
+msg = (tok_in * 2 + 2232 * 10) / 1e6 * 1.10 * 5.70
 hosp = 25 * 2 * 5.70
 minimo = n["regulares"] * (0.01 + msg) + hosp
 recomendado = minimo + n["cupom"] * 35.91
@@ -444,6 +459,6 @@ print(f"Regulares mensais por faixa: {reg_faixa.to_dict()} · tokens de entrada 
 print(f"saída sem contato {p60:.2%} · churn mensal {cm:.2%} · valor de quem fica R$ {valor:.2f}")
 for nome, ev in zip(["pessimista", "realista", "otimista"], evit):
     rec = ev * valor
-    print(f"{nome:10s} evitadas {ev:6.1f} · receita R$ {rec:9,.0f} · resultado recomendado R$ {rec - recomendado:9,.0f} "
+    print(f"{nome:10s} evitadas {ev:6.1f} · margem R$ {rec:9,.0f} · resultado recomendado R$ {rec - recomendado:9,.0f} "
           f"(ROI {(rec - recomendado) / recomendado:.1f}x) · completo R$ {rec - completo:9,.0f}")
 print(f"custo mínimo R$ {minimo:,.2f} · recomendado R$ {recomendado:,.2f} · completo R$ {completo:,.2f}")

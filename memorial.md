@@ -546,3 +546,17 @@ vê (recall) em cada corte, e quanto vale contatar conforme a oferta? Decisões 
 | D12.1 | Custo de IA no ROI | R$ 0,005 (B13) · R$ 0,02 (H5) · medido | medido pela tabela do Sonnet 5.5 | **fechado**: B20, R$ 0,0479 por mensagem |
 | D12.2 | Prioridade do CS no "Já desligou" | score · valor do plano · data de fim | score (AP4) | **aberto** |
 | D12.3 | Ação para a lista de cobrança recusada | só marcar · lembrete de pagamento | só marcar | **aberto** |
+
+## Etapa 13 · Revisão da conta do ROI (`notebooks/roi_retencao.py`, proposta B21–B24)
+
+**O que muda.** A conta do realista continua a mesma: 314 saídas evitadas por ciclo. Mudam os extremos, o custo de IA e a
+regra do cupom.
+
+**Conceitos.**
+- *Erro de uma soma de amostras independentes*: o erro padrão do total é a raiz da soma dos quadrados dos erros de cada parte.
+  Somar o pior caso de cada faixa supõe que todas erram juntas no mesmo sentido e exagera a incerteza.
+- *Premissa conservadora com medida*: quando a única medida de tokens é maior que a premissa, a conta usa a medida.
+
+**Em debate.** A medida de tokens veio de um modelo gratuito com raciocínio, não do modelo de produção; com o Sonnet, o custo
+pode ser menor. O resultado do plano quase não muda: a IA passa de 3% para 5% do custo do plano completo.
+

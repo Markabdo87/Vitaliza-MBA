@@ -206,7 +206,7 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
 <!-- 5. PLANO E MÉTRICAS -->
 <section class="slide">
   <div class="topo"><span class="pergunta">5 · Quanto custa, quanto volta e como acompanhamos?</span><span class="num">05</span></div>
-  <h1 style="font-size:2.05em">O desafio custa R$ 564 por ciclo e preserva R$ 72,6 mil; o cupom leva o custo a R$ 17,8 mil e o resultado a R$ 54,8 mil</h1>
+  <h1 style="font-size:2.05em">O desafio custa R$ 1.056 por ciclo e preserva R$ 72,6 mil; o cupom leva o custo a R$ 18,3 mil e o resultado a R$ 54,3 mil</h1>
   <div class="corpo" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:auto 1fr">
     <table style="grid-column:1/3;font-size:.82em">
       <thead><tr><th>Segmento</th><th>Gatilho</th><th>Degrau e canal</th><th>Oferta (case)</th><th>Custo/contato</th><th>Métrica</th></tr></thead>
@@ -221,14 +221,14 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
       <span class="rot">ROI · premissas escritas</span>
       <table style="font-size:.8em"><thead><tr><th></th><th>Pessimista</th><th>Realista</th><th>Otimista</th></tr></thead>
       <tbody>
-        <tr><td>Uplift medido (IC 95%)</td><td>2,3 p.p.</td><td>6,5 p.p.</td><td>10,8 p.p.</td></tr>
-        <tr><td>Saídas evitadas em 60 d</td><td>109</td><td>314</td><td>520</td></tr>
-        <tr><td>Receita preservada (12 m)</td><td>R$ 25.127</td><td>R$ 72.606</td><td>R$ 120.046</td></tr>
-        <tr><td>Custo do ciclo (canal + IA + app)</td><td colspan="3">R$ 563,69 · com cupom: R$ 17.764,58</td></tr>
-        <tr><td><b>Resultado, sem cupom</b></td><td>R$ 24.563</td><td><b>R$ 72.042</b></td><td>R$ 119.482</td></tr>
-        <tr><td>Resultado, com cupom</td><td>R$ 7.362</td><td>R$ 54.841</td><td>R$ 102.281</td></tr>
+        <tr><td>Uplift medido (IC 95%)</td><td>4,0 p.p.</td><td>6,5 p.p.</td><td>9,0 p.p.</td></tr>
+        <tr><td>Saídas evitadas em 60 d</td><td>194</td><td>314</td><td>434</td></tr>
+        <tr><td>Margem preservada (12 m)</td><td>R$ 44.900</td><td>R$ 72.606</td><td>R$ 100.311</td></tr>
+        <tr><td>Custo do ciclo (canal + IA + app)</td><td colspan="3">R$ 1.056,18 · com cupom: R$ 18.257,07</td></tr>
+        <tr><td><b>Resultado, sem cupom</b></td><td>R$ 43.844</td><td><b>R$ 71.549</b></td><td>R$ 99.255</td></tr>
+        <tr><td>Resultado, com cupom</td><td>R$ 26.643</td><td>R$ 54.349</td><td>R$ 82.054</td></tr>
       </tbody></table>
-      <span class="nota">Quem fica vale R$ 230,93 (margem de R$ 29,72 × 7,8 meses pagos esperados em 12) · IA a R$ 0,048 por mensagem + R$ 285 de hospedagem por ciclo · cenários = IC de 95% do efeito de cada faixa de risco · <b>payback:</b> 2 dias sem cupom, 1,9 mês com (ROI 3,1x). Planilha com fórmulas no anexo.</span>
+      <span class="nota">Quem fica vale R$ 230,93 (margem de R$ 29,72 × 7,8 meses pagos esperados em 12) · IA a R$ 0,15 por mensagem (2.232 tokens de saída, o maior medido no app) + R$ 285 de hospedagem por ciclo · cenários = IC de 95% do total de saídas evitadas, com as três faixas como amostras independentes · <b>payback:</b> 3 dias sem cupom, 2,0 meses com (ROI 3,0x). Planilha com fórmulas no anexo.</span>
     </div>
     <div class="card verde">
       <span class="rot">Briefing GenAI · app do grupo</span>
@@ -271,7 +271,7 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
           <tr><td>Campanha (I1–I6)</td><td>Efeito = contatados − controle sorteado, por persona e por faixa de risco</td><td>Só o sorteio separa o efeito do contato de quem ficaria de qualquer jeito</td><td>Regulares mensais −6,5 p.p.; Parados +29,2 p.p.</td></tr>
           <tr><td>Quem contatar (B9–B11)</td><td>Parados sem contato; push + e-mail; WhatsApp só em piloto</td><td>O canal medido foi push + e-mail; nos Parados o contato aumenta a saída</td><td>4.813 Regulares mensais contatados; 0 Parados</td></tr>
           <tr><td>Cupom (B10, AP5)</td><td>Só nos 10% de maior score dos Regulares mensais</td><td>O cupom custa R$ 35,91 e cabe no teto do CRM só para poucos</td><td>479 pessoas, score ≥ 0,188</td></tr>
-          <tr><td>ROI (B17–B20)</td><td>Saídas evitadas = pessoas × efeito da faixa; quem fica vale a margem dos meses esperados</td><td>Nada de conversão de 100% nem de 12 meses cheios</td><td>314 saídas evitadas e R$ 54,8 mil de resultado por ciclo</td></tr>
+          <tr><td>ROI (B17–B24)</td><td>Saídas evitadas = pessoas × efeito da faixa; quem fica vale a margem dos meses esperados</td><td>Nada de conversão de 100% nem de 12 meses cheios</td><td>314 saídas evitadas e R$ 54,3 mil de resultado por ciclo</td></tr>
           <tr><td>App (AP4, AP9, AP12)</td><td>A mesma regra do deck no app; teste dos Irregulares com controle sorteado</td><td>Segmento → risco → oferta → mensagem na mesma linha</td><td>930 contatados e 955 de controle, sem mensagem</td></tr>
         </tbody>
       </table>
@@ -288,7 +288,7 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
   <div class="corpo c3">
     <div class="card verde" style="font-size:.86em">
       <span class="rot">No produto · a mensagem de retenção</span>
-      <span><b>Modelo:</b> <code>meta/muse-ember-1.1:free</code> pelo OpenRouter no protótipo (US$ 0); na conta do ROI, Claude Sonnet 5.5 a R$ 0,048 por mensagem (B20, AP12).</span>
+      <span><b>Modelo:</b> <code>meta/muse-ember-1.1:free</code> pelo OpenRouter no protótipo (US$ 0); na conta do ROI, Claude Sonnet 5.5 a R$ 0,15 por mensagem (B20, B22, AP12).</span>
       <span><b>Entra no prompt:</b> segmento, score e faixa de risco, plano, canal, oferta e sete variáveis de uso (treinos, dias sem treino, tempo de casa, % ao ar livre, km, dias até renovar).</span>
       <span><b>Não entra:</b> nome, e-mail, <code>user_id</code> nem o objetivo de saúde do cadastro (B7).</span>
       <span><b>Controle:</b> briefing fixo; revisão automática (palavras proibidas, desconto sem cupom, tamanho) e revisão humana quando falha. Sem mensagem para quem não é contatado (Parados, controle do teste).</span>
@@ -343,8 +343,8 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
     <div class="card borda" style="font-size:.88em">
       <span class="rot">B · com teste embutido</span>
       <span>Sorteio da faixa alta em duas metades: <b>864</b> recebem desafio + cupom (<b>R$ 31,0 mil</b>), <b>865</b> recebem só o desafio.</span>
-      <span><b>O que compra:</b> cabe nos R$ 40 mil mesmo com todos os blocos do ciclo (sobram R$ 2,3 mil) e distingue diferenças de <b>3,2 p.p. ou mais</b>.</span>
-      <span><b>Regra:</b> somando 5 p.p. ou mais sobre o desafio, o cupom escala; abaixo disso, sai e fica só o desafio.</span>
+      <span><b>O que compra:</b> cabe nos R$ 40 mil mesmo com todos os blocos do ciclo (sobram R$ 1,7 mil) e distingue diferenças de <b>3,2 p.p. ou mais</b>.</span>
+      <span><b>Regra:</b> somando 15,6 p.p. ou mais sobre o desafio, o cupom escala; abaixo disso, sai e fica só o desafio.</span>
     </div>
   </div>
   <div class="rodape"><span>Fontes: <b>uplift_personas_ouro.py</b> (I4–I6), <b>scores_floresta.csv</b> (J9), case v1 §03 · 30/09/26</span><span>Anexo, não é slide do deck</span></div>
