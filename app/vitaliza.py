@@ -116,7 +116,7 @@ ESQUEMA = {
     "additionalProperties": False,
 }
 
-DESCONTO = r"desconto|\d+\s*%\s*(off|de\s+desc|mais\s+barat|a\s+menos)"   # oferta de preço menor (AP13)
+DESCONTO = r"desconto|\d+\s*%\s*(off|de\s+desc|mais\s+barat|a\s+menos)"   # oferta de preço menor (AP14)
 
 PROIBIDAS = {  # palavras que o briefing proíbe; a revisão marca a mensagem para um humano olhar
     "risco": r"\brisco", "cancelamento": r"cancel", "score": r"\bscore", "saúde": r"sa[uú]de",
@@ -235,7 +235,7 @@ def revisa(texto: dict, ctx: dict) -> list[str]:
     """Checagens do briefing antes do envio; um alerta pede revisão humana."""
     corpo = " ".join(str(v) for k, v in texto.items() if k != "dados_usados").lower()
     alertas = [f"menciona {nome}" for nome, rx in PROIBIDAS.items() if re.search(rx, corpo)]
-    # AP13: "sem desconto" (que o modelo copia da oferta) e "100% grátis" não são desconto
+    # AP14: "sem desconto" (que o modelo copia da oferta) e "100% grátis" não são desconto
     sem_negacao = re.sub(r"\b(sem|nenhum)\s+desconto", "", corpo)
     if "cupom" not in ctx["oferta"] and re.search(DESCONTO, sem_negacao):
         alertas.append("fala de desconto sem cupom na oferta")

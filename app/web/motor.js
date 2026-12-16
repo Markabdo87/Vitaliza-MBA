@@ -113,7 +113,7 @@
   function revisa(t, c, apoio) {
     const corpo = Object.entries(t).filter(([k]) => k !== "dados_usados").map(([, v]) => String(v)).join(" ").toLowerCase();
     const al = Object.entries(apoio.proibidas).filter(([, rx]) => new RegExp(rx).test(corpo)).map(([n]) => "menciona " + n);
-    // AP13: "sem desconto" (que o modelo copia da oferta) e "100% grátis" não são desconto
+    // AP14: "sem desconto" (que o modelo copia da oferta) e "100% grátis" não são desconto
     const semNegacao = corpo.replace(/(^|[^\p{L}\p{N}_])(sem|nenhum)\s+desconto/gu, "$1");
     if (!c.oferta.includes("cupom") && /desconto|\d+\s*%\s*(off|de\s+desc|mais\s+barat|a\s+menos)/.test(semNegacao))
       al.push("fala de desconto sem cupom na oferta");
