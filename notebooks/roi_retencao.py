@@ -160,8 +160,8 @@ prem = [
     (16, "Custo por atendimento de CS", 18, BRL2, "R$/atendimento", "enunciado §03", False),
     (17, "Oferta do mensal (30% por 3 meses)", 35.91, BRL2, "R$/pessoa", "enunciado §03; conta para todos que recebem (B19)", False),
     (18, "Câmbio", 5.70, BRL2, "R$ por US$", "B14 (PTAX de 04/12/2026 = R$ 5,6934)", True),
-    (19, "Fator de reprocessamento de IA", 1.10, '0.00"x"', "× tokens", "B15 (testes, regeração, erro de formato)", True),
-    (20, "Hospedagem do app", 25, USD2, "US$/mês", "B16 (servidor pequeno + armazenamento)", True),
+    (19, "Fator de reprocessamento de IA", 1.10, '0.00"x"', "× tokens", "B15 (testes, regeração, erro de formato)", False),
+    (20, "Hospedagem do app", 25, USD2, "US$/mês", "B16 (servidor pequeno + armazenamento)", False),
     (21, "Meses de hospedagem por ciclo", 2, INT, "meses", "ciclo de 60 dias", False),
     (22, "Provedor de IA na conta (1 = A, 2 = B, 3 = C)", 1, INT, "opção", "AP7: Claude Sonnet 5.5", True),
 ]
