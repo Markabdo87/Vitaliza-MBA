@@ -174,6 +174,7 @@ done
 .venv/bin/python notebooks/memorial_tecnico.py                        # memorial técnico (estudos-analises/)
 .venv/bin/marimo run app/app.py                                       # app de retenção (semana 10); OPENROUTER_API_KEY (grátis) ou ANTHROPIC_API_KEY no .env, ver app/README.md
 .venv/bin/python app/exporta_web.py && node app/web/confere.js         # versão de navegador do app (AP10): dados + conferência JS × Python
+.venv/bin/python notebooks/exporta_deck_pdf.py                         # opcional: Board Deck em PDF (pede playwright à parte; ou tecla "p" no Chrome)
 ```
 Os dois laços pulam os notebooks de apoio: `visao_prata.py` lê a prata inteira e compara com o
 `churn_mensal` do ouro (roda fora do laço da prata, depois do ouro completo e antes das

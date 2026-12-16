@@ -64,6 +64,12 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
 .capa .rodape{border-color:#4a4160;color:#b9b2cc}
 .capa .rodape b{color:#fff}
 .faixa-mock{position:fixed;top:.6em;right:.8em;z-index:9;background:var(--coral);color:#fff;font:700 12px var(--texto);padding:.35em .8em;border-radius:99px;letter-spacing:.06em}
+/* slide denso (4 · proposta): título e cartões menores para caber em 16:9 */
+.slide.denso h1{font-size:1.9em;max-width:94%;margin-bottom:.55em}
+.slide.denso .corpo{gap:.8em}
+.slide.denso .card{padding:.75em 1em;gap:.3em}
+.slide.denso .card.borda{font-size:.86em}
+.slide.denso .marco .s{font-size:1.15em}
 .nav{position:fixed;bottom:.6em;left:50%;transform:translateX(-50%);color:#b9b2cc;font:12px var(--texto)}
 @media print{
   @page{size:16in 9in;margin:0}
@@ -161,7 +167,7 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
 </section>
 
 <!-- 4. A RECOMENDAÇÃO -->
-<section class="slide">
+<section class="slide denso">
   <div class="topo"><span class="pergunta">4 · O que vocês propõem?</span><span class="num">04</span></div>
   <h1>B nos Regulares mensais (4.813): push + e-mail para todos, cupom nos 10% de maior risco e nenhum contato nos Parados</h1>
   <div class="corpo" style="grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto 1fr">
