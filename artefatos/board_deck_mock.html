@@ -254,6 +254,62 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
   <div class="rodape"><span>Fontes: Aula 9 (LGPD, Lei 13.709/2018); <b>validacao_arvore_ouro.py</b></span><span>Anexos: planilha de ROI · A. Diário de decisões · B. Registro de uso de IA · C. Teste do cupom</span></div>
 </section>
 
+<!-- ANEXO A · DIÁRIO DE DECISÕES -->
+<section class="slide">
+  <div class="topo"><span class="pergunta">Anexo A · de onde vem cada número do deck?</span><span class="num">A</span></div>
+  <h1>Cada número do deck sai de uma decisão registrada, com motivo, efeito e o notebook que a executa</h1>
+  <div class="corpo" style="grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto">
+    <div class="card borda" style="font-size:.8em">
+      <span class="rot">As decisões que mais mudam os números (registro completo: <code>decisoes.md</code>, 236 decisões)</span>
+      <table style="font-size:.86em">
+        <thead><tr><th>Etapa</th><th>Decisão</th><th>Por quê</th><th>Efeito no número</th></tr></thead>
+        <tbody>
+          <tr><td>Limpeza (P, U, T)</td><td>Remover só duplicata comprovada; o resto fica marcado (<code>flag_*</code>)</td><td>Não apagar dado que pode ser verdadeiro</td><td>1.941 cobranças e 959 contas duplicadas fora; faturamento de set/26 = R$ 489.873,50</td></tr>
+          <tr><td>Métrica (G1)</td><td>Churn = perdas no mês ÷ ativos no dia 1</td><td>É a métrica que a empresa acompanha</td><td>5,6% em 2025 e 6,6% em jan–set/26, iguais ao enunciado</td></tr>
+          <tr><td>Personas (Y1–Y7)</td><td>Cinco personas; Parados por regra, as outras por k-means</td><td>Um só jogo de nomes no deck, no modelo e no app</td><td>14.753 pagantes em 30/09; 515 Parados</td></tr>
+          <tr><td>Modelo (J1–J11)</td><td>Uma random forest para a base toda; o evento de carência fica fora</td><td>A carência só existe em quem já vai sair: revelaria o desfecho</td><td>AUC 0,925 no teste</td></tr>
+          <tr><td>Campanha (I1–I6)</td><td>Efeito = contatados − controle sorteado, por persona e por faixa de risco</td><td>Só o sorteio separa o efeito do contato de quem ficaria de qualquer jeito</td><td>Regulares mensais −6,5 p.p.; Parados +29,2 p.p.</td></tr>
+          <tr><td>Quem contatar (B9–B11)</td><td>Parados sem contato; push + e-mail; WhatsApp só em piloto</td><td>O canal medido foi push + e-mail; nos Parados o contato aumenta a saída</td><td>4.813 Regulares mensais contatados; 0 Parados</td></tr>
+          <tr><td>Cupom (B10, AP5)</td><td>Só nos 10% de maior score dos Regulares mensais</td><td>O cupom custa R$ 35,91 e cabe no teto do CRM só para poucos</td><td>479 pessoas, score ≥ 0,188</td></tr>
+          <tr><td>ROI (B17–B20)</td><td>Saídas evitadas = pessoas × efeito da faixa; quem fica vale a margem dos meses esperados</td><td>Nada de conversão de 100% nem de 12 meses cheios</td><td>314 saídas evitadas e R$ 54,8 mil de resultado por ciclo</td></tr>
+          <tr><td>App (AP4, AP9, AP12)</td><td>A mesma regra do deck no app; teste dos Irregulares com controle sorteado</td><td>Segmento → risco → oferta → mensagem na mesma linha</td><td>930 contatados e 955 de controle, sem mensagem</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <span class="nota">Decisão revista não se apaga: a antiga fica riscada e aponta para a nova (ex.: B13 → B17–B18). <b>conferencias.py</b> refaz os números de referência da bronze ao app e para se algum não bater.</span>
+  </div>
+  <div class="rodape"><span>Fontes: <b>decisoes.md</b>; notebooks em <code>notebooks/</code>; <b>conferencias.py</b></span><span>Anexo, não é slide do deck</span></div>
+</section>
+
+<!-- ANEXO B · REGISTRO DE USO DE IA -->
+<section class="slide">
+  <div class="topo"><span class="pergunta">Anexo B · onde a IA entra, e onde não entra?</span><span class="num">B</span></div>
+  <h1>A IA escreve a mensagem e ajudou a escrever o código; os números vêm do modelo e dos dados, conferidos</h1>
+  <div class="corpo c3">
+    <div class="card verde" style="font-size:.86em">
+      <span class="rot">No produto · a mensagem de retenção</span>
+      <span><b>Modelo:</b> <code>meta/muse-ember-1.1:free</code> pelo OpenRouter no protótipo (US$ 0); na conta do ROI, Claude Sonnet 5.5 a R$ 0,048 por mensagem (B20, AP12).</span>
+      <span><b>Entra no prompt:</b> segmento, score e faixa de risco, plano, canal, oferta e sete variáveis de uso (treinos, dias sem treino, tempo de casa, % ao ar livre, km, dias até renovar).</span>
+      <span><b>Não entra:</b> nome, e-mail, <code>user_id</code> nem o objetivo de saúde do cadastro (B7).</span>
+      <span><b>Controle:</b> briefing fixo; revisão automática (palavras proibidas, desconto sem cupom, tamanho) e revisão humana quando falha. Sem mensagem para quem não é contatado (Parados, controle do teste).</span>
+    </div>
+    <div class="card borda" style="font-size:.86em">
+      <span class="rot">No trabalho do grupo · código e texto</span>
+      <span>Agentes de IA de código (Claude Code) escreveram notebooks, páginas e rascunhos de texto: <b>65 dos 84 commits</b> do repositório têm coautoria de IA.</span>
+      <span><b>Regras</b> (<code>AGENTS.md</code>): número só do ouro, nunca do modelo de linguagem; toda decisão no <code>decisoes.md</code>; nada de premissa inventada; <b>conferencias.py</b> antes de subir; push só com confirmação de uma pessoa.</span>
+      <span>Chaves de API ficam no <code>.env</code> de cada um, fora do git: o repositório é público.</span>
+    </div>
+    <div class="card escuro" style="font-size:.86em">
+      <span class="rot">Onde não usamos IA</span>
+      <span><b>Score de churn:</b> random forest treinada nos dados (J), sem IA generativa.</span>
+      <span><b>Texto livre:</b> temas da pesquisa de saída e dos chamados e as variáveis do objetivo do cadastro saem de regra por palavra-chave (Q7, S9, W5, J), que qualquer um reproduz.</span>
+      <span><b>Números do deck:</b> saem dos notebooks e da planilha de ROI, não de resposta de chat.</span>
+      <span class="nota" style="color:#d9d4e6">Limite conhecido: o modelo grátis às vezes erra o formato e usa ~2.000 tokens de saída, contra 600 da conta (AP12).</span>
+    </div>
+  </div>
+  <div class="rodape"><span>Fontes: <b>app/vitaliza.py</b> (briefing, prompt, revisão); <b>decisoes.md</b> (AP7–AP12, B20); histórico do git</span><span>Anexo, não é slide do deck</span></div>
+</section>
+
 <!-- ANEXO C · O TESTE DO CUPOM -->
 <section class="slide">
   <div class="topo"><span class="pergunta">Anexo C · dá para testar o cupom dentro do orçamento?</span><span class="num">C</span></div>

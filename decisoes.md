@@ -301,7 +301,7 @@ plano × canal, método) × segmento; ago/2024–set/2026, 338 linhas. Artefato:
 
 | # | Problema | Decisão | Motivo | Efeito na contagem |
 |---|---|---|---|---|
-| G1 | Definição de churn mensal | **Definir**: perdas no mês ÷ ativos no dia 1 do mês. Ativo no dia 1 = `inicio` antes do dia 1 e `data_fim` vazia ou no dia 1 ou depois. Perda = `data_fim` no mês **e** ativo no dia 1 | É a métrica que a empresa acompanha (enunciado, seção 01). Quem assina e sai no mesmo mês fica fora da base e das perdas: só assim os números do enunciado batem (abr/26: 1.154 perdas; contando todos os fins seriam 1.158) | 8.540 ativos em jan/25 · abr/26 8,1% (1.154 ÷ 14.237) · 14.319 ativos em set/26 · média 5,68% em 2025 e 6,67% em jan–set/26, iguais ao enunciado. O notebook para se algum desses números não bater |
+| G1 | Definição de churn mensal | **Definir**: perdas no mês ÷ ativos no dia 1 do mês. Ativo no dia 1 = `inicio` antes do dia 1 e `data_fim` vazia ou no dia 1 ou depois. Perda = `data_fim` no mês **e** ativo no dia 1 | É a métrica que a empresa acompanha (enunciado, seção 01). Quem assina e sai no mesmo mês fica fora da base e das perdas: só assim os números do enunciado batem (abr/26: 1.154 perdas; contando todos os fins seriam 1.158) | 8.540 ativos em jan/25 · abr/26 8,1% (1.154 ÷ 14.237) · 14.319 ativos em set/26 · ~~média 5,68% em 2025 e 6,67% em jan–set/26~~ → média **5,62%** em 2025 e **6,62%** em jan–set/26 (média simples de `churn_pct`, recorte total; corrigido em 15/12/2026: 5,68/6,67 não se reproduz com a prata atual), que arredondam para os 5,6% e 6,6% do enunciado. O notebook para se algum desses números não bater |
 | G2 | Cortesias internas | **Remover** da base paga (`flag_cortesia = 1`) | Não pagam; são as 60 contas de teste (A3, U13) | −60 assinaturas, todas ativas no período |
 | G3 | Jul/2024 incompleto | **Remover** o mês da série; começa em ago/2024 | O log de fins começa em 07/07/2024: jul/24 sai com 2,0%, artefato do corte do histórico. Ago–dez/24 seguem com viés de sobrevivência (A5) e não servem de referência de "normal" | −1 mês |
 | G4 | Plano e canal por mês | **Usar** `plano_atual` e `canal` da prata como fixos | Ninguém troca de plano nem de canal no log (E4) | nenhuma linha alterada |
@@ -818,10 +818,10 @@ Notebook: `notebooks/app_clientes.py`, com a regra de contato em `notebooks/_pla
 - Anual: medir a taxa de não renovação (venceu no mês e não renovou). A taxa mensal sobre
   toda a base anual dilui o efeito.
 - Janeiro alto nos dois anos (6,4% e 7,4%): conferir se é vencimento de anuais.
-- A G1 registra média de 5,68% (2025) e 6,67% (jan–set/26), mas a tabela `churn_mensal.csv` atual dá
+- ~~A G1 registra média de 5,68% (2025) e 6,67% (jan–set/26), mas a tabela `churn_mensal.csv` atual dá
   5,62% e 6,62% (média dos 12 e dos 9 meses de `churn_pct`, recorte total), que arredondam para os
   5,6% e 6,6% do enunciado. Conferir de onde veio o 5,68/6,67 e corrigir a G1 (riscando a antiga).
-  Conferido em 07/11/2026 ao montar a `00_historia_da_eda.html`.
+  Conferido em 07/11/2026 ao montar a `00_historia_da_eda.html`.~~ **Feito em 15/12/2026**: G1 corrigida para 5,62%/6,62%.
 
 ### Quem saiu em jul–set/2026 (ouro)
 
@@ -918,6 +918,10 @@ Notebook: `notebooks/app_clientes.py`, com a regra de contato em `notebooks/_pla
 
 ### Board Deck (Artefato 2)
 
+- **Anexos A e B do deck (15/12/2026).** Feitos em `artefatos/board_deck_mock.html`: A = diário com as decisões que mais
+  mudam os números (as 236 seguem no `decisoes.md`); B = registro de uso de IA (mensagem do app, agentes de código com 65 dos
+  84 commits até 15/12, e onde não se usa IA). Ao mudar uma decisão citada ali, atualizar o anexo A junto.
+
 - **ROI unificado (14/12/2026).** Uma planilha só (B17–B20), gerada do ouro por `notebooks/roi_retencao.py`. Slide 5 e anexo C do deck
   atualizados com a planilha em 14/12. Falta: (1) a regra do anexo C ("somando 5 p.p. ou mais, o cupom escala") ficou abaixo dos
   15,6 p.p. que o cupom precisa para se pagar em 12 meses com o valor da B18: o grupo rever a regra da B12; (2) a Camila
@@ -962,7 +966,7 @@ Notebook: `notebooks/app_clientes.py`, com a regra de contato em `notebooks/_pla
   "Parados" hoje são 560 numa segmentação e 2.766 na outra; (b) personas descritas pelo que
   ficou fora do modelo (aquisição, relógio, idade, nível do cadastro), não só pelas quatro
   variáveis do k-means; (c) recomendação assumida pelo grupo no fim do deck, sem "proposto,
-  falta o grupo"; (d) corrigir a G1, que registra 5,68%/6,67% e a tabela dá 5,62%/6,62%.
+  falta o grupo"; (d) ~~corrigir a G1, que registra 5,68%/6,67% e a tabela dá 5,62%/6,62%~~ (feito em 15/12/2026).
 - **Handoff da sessão de 14/12/2026 (app da semana 10, Leonardo).** Feito: `notebooks/app_clientes.py`
   (AW1–AW8), regra em `notebooks/_plano.py`, app Marimo em `app/` com score, explicação, simulação,
   decisão, prompt, mensagem e modo em lote; `conferencias.py` confere o app. Não testado com a API
