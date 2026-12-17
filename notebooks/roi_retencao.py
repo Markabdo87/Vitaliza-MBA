@@ -19,8 +19,9 @@ Regras (B17–B20 no decisoes.md):
      aceite de 100%, conservador), teste dos
      Irregulares, CS dos 300 que já desligaram, piloto de WhatsApp (B11) e IA: uma mensagem por contato (Regulares,
      Irregulares e CS) com os tokens medidos no app (AP8), o fator 1,10 (B15) e o câmbio de R$ 5,70 (B14), mais dois
-     meses de hospedagem do app (B16). Só os Regulares mensais têm benefício na conta; os outros blocos entram só
-     como custo.
+     meses de hospedagem do app (B16). Os Regulares ao ar livre anuais recebem o desafio (AP16): entram no plano
+     mínimo como custo, sem benefício na conta, porque o anual só deixa de pagar na renovação. Só os Regulares
+     mensais têm benefício na conta; os outros blocos entram só como custo.
   5. IA (B20): Claude Sonnet 5.5 (AP7) na conta; Gemini 3.8 Flash e GPT-5.4 mini como comparação na mesma aba.
 
 Uso: .venv/bin/python notebooks/roi_retencao.py  (a partir da raiz, depois de uplift_personas_ouro.py e vitrine_app_ouro.py)
@@ -58,6 +59,7 @@ n = {
     "elegiveis": int(b.motivo.str.contains("B25").sum()),                          # os 10% de maior score (B10)
     "irregulares": int(((b.acao == "testar") & (b.oferta != "nenhuma")).sum()),   # só o braço de contato (AP9)
     "cs": int((b.oferta == "pausa de 60 dias").sum()),
+    "anual_ar": int(((b.segmento == "Regulares ao ar livre") & (b.plano == "anual") & (b.acao == "contatar")).sum()),  # AP16
 }
 assert reg_faixa.sum() == n["regulares"] and n["elegiveis"] == 479 and 0 < n["cupom"] < 479, (reg_faixa, n)
 
@@ -181,6 +183,7 @@ pub = [
     (29, "Já desligou: CS com pausa de 60 dias", n["cs"], "AP4; teto do CS, enunciado §03"),
     (30, "WhatsApp em piloto com controle (teto)", 1500, "B11; canal sem efeito medido"),
     (31, "Elegíveis ao cupom (10% de maior score)", n["elegiveis"], "B10 e AP5: score ≥ 0,188; a outra parte é o controle do cupom"),
+    (32, "Regulares ao ar livre anuais (desafio por push + e-mail)", n["anual_ar"], "AP16: −6,1 p.p. firme na campanha; benefício fora da conta"),
 ]
 for lin, rot, val, fonte in pub:
     put(p, f"A{lin}", rot)
@@ -301,18 +304,20 @@ blocos = [
     (8, "CS para quem já desligou (atendimento + roteiro de IA)", "=Premissas!B29", "=Premissas!B16+'Custo de IA'!B15", "não: sem efeito medido"),
     (9, "WhatsApp em piloto", "=Premissas!B30", "=Premissas!B15", "não: sem efeito medido (B11)"),
     (10, "Hospedagem do app", 1, "='Custo de IA'!B16", "infraestrutura"),
+    (11, "Desafio para os Regulares ao ar livre anuais (e-mail + IA)", "=Premissas!B32", "=Premissas!B14+'Custo de IA'!B15",
+     "não: o anual paga na renovação (AP16)"),
 ]
 for lin, rot, pes, unit, ben in blocos:
     put(k, f"A{lin}", rot)
     put(k, f"B{lin}", pes, INT, VERDE if isinstance(pes, str) else PRETO)
-    put(k, f"C{lin}", unit, BRL4 if lin in (6, 7, 8) else BRL2, VERDE)
+    put(k, f"C{lin}", unit, BRL4 if lin in (6, 7, 8, 11) else BRL2, VERDE)
     put(k, f"D{lin}", f"=B{lin}*C{lin}", BRL2)
     put(k, f"E{lin}", ben)
 tot = [
-    (12, "Plano mínimo: desafio + IA dos Regulares + hospedagem", "=D4+D6+D10"),
+    (12, "Plano mínimo: desafio (mensais e anuais ao ar livre) + IA + hospedagem", "=D4+D6+D10+D11"),
     (13, "Plano recomendado: mínimo + teste do cupom (B25)", "=D12+D5"),
-    (14, "Plano completo do ciclo: todos os blocos", "=SUM(D4:D10)"),
-    (15, "Custo de IA no plano completo (mensagens + hospedagem)", "=D6+B7*'Custo de IA'!B15+B8*'Custo de IA'!B15+D10"),
+    (14, "Plano completo do ciclo: todos os blocos", "=SUM(D4:D11)"),
+    (15, "Custo de IA no plano completo (mensagens + hospedagem)", "=D6+B7*'Custo de IA'!B15+B8*'Custo de IA'!B15+B11*'Custo de IA'!B15+D10"),
     (16, "Sobra do teto do CRM no plano completo", "=Premissas!B13-D14"),
 ]
 for lin, rot, f in tot:
@@ -385,7 +390,7 @@ for lin, rot, f in sens:
     put(r, f"C{lin}", f"=$C$7*B{lin}-$C$11", BRL)
     put(r, f"D{lin}", f"=($C$7*B{lin}-$C$11)/$C$11", MULT)
 cab(r, 37, ["Sensibilidade · provedor de IA (plano completo, realista)", "R$ por mensagem", "Custo do plano", "ROI", ""])
-mensagens = "(Premissas!$B$26+Premissas!$B$28+Premissas!$B$29)"
+mensagens = "(Premissas!$B$26+Premissas!$B$28+Premissas!$B$29+Premissas!$B$32)"
 for j, lin in enumerate((38, 39, 40)):
     put(r, f"A{lin}", f"='Custo de IA'!A{11 + j}", font=VERDE)
     put(r, f"B{lin}", f"='Custo de IA'!F{11 + j}", BRL4, VERDE)
@@ -458,7 +463,7 @@ valor = 29.72 * (1 - (1 - cm) ** 12) / cm
 tok_in = -(-chars_entrada // 35) * 10 + 100
 msg = (tok_in * 2 + 2232 * 10) / 1e6 * 1.10 * 5.70
 hosp = 25 * 2 * 5.70
-minimo = n["regulares"] * (0.01 + msg) + hosp
+minimo = (n["regulares"] + n["anual_ar"]) * (0.01 + msg) + hosp
 recomendado = minimo + n["cupom"] * 35.91
 completo = recomendado + n["irregulares"] * (0.01 + msg) + n["cs"] * (18 + msg) + 1500 * 0.40
 print(f"{SAIDA.relative_to(RAIZ)}")

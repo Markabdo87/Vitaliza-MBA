@@ -18,7 +18,9 @@ Regras (AP1–AP6 no decisoes.md):
        - Irregulares: teste com sorteio, push + e-mail com o plano de treino personalizado (sem custo de oferta) para
          metade; a outra metade é o grupo de controle, sem contato (AP9: md5 do `user_id`, par = contato);
        - Já desligou: atendimento de CS com a pausa de 60 dias, para os 300 de maior score (teto do CS, enunciado §03);
-       - Regulares no anual e Veteranos: sem contato neste ciclo (efeito sem clareza, I1–I4).
+       - Regulares ao ar livre no anual: push + e-mail com o desafio (AP16: −6,1 p.p., firme na campanha de 10/08);
+         o benefício fica fora do ROI, porque o anual só deixa de pagar na renovação;
+       - Regulares em ambiente fechado no anual e Veteranos: sem contato neste ciclo (efeito sem clareza, I1–I4).
   AP5. O corte do cupom é calculado aqui (os 10% de maior score, por posição, nos 4.792 Regulares mensais de renovação ligada; os 21
        em carência recebem o desafio, mas não entram na ordem) e conferido com B10; o notebook para se deixar de dar
        479 pessoas.
@@ -92,6 +94,8 @@ regras = [
      "Regular mensal com cobrança recusada (em carência): recebe o desafio, mas fica fora da ordem do cupom"),
     (alvo & ~cupom, "contatar", "push + e-mail", "desafio de 6 semanas",
      "Regular mensal: o contato reduziu a saída na campanha de 10/08 (I1–I6)"),
+    ((b.segmento == "Regulares ao ar livre") & (b.plano == "anual"), "contatar", "push + e-mail", "desafio de 6 semanas",
+     "Regular ao ar livre no anual: o desafio reduziu a saída em 6,1 p.p. na campanha de 10/08 (AP16)"),
     (b.segmento == "Parados", "não contatar", "—", "nenhuma",
      "Parados saíram mais quando contatados: +29,2 p.p. (B9)"),
     (irregular & contato, "testar", "push + e-mail", "plano de treino personalizado",
@@ -104,7 +108,7 @@ regras = [
      f"Renovação desligada fora dos {TETO_CS} do CS: o contato não religou na campanha"),
 ]
 b["acao"], b["canal_contato"], b["oferta"], b["motivo"] = "não contatar", "—", "nenhuma", \
-    "Sem efeito claro do contato na campanha de 10/08 (anual ou Veteranos): monitorar"
+    "Sem efeito claro do contato na campanha de 10/08 (Regulares em ambiente fechado no anual ou Veteranos): monitorar"
 feito = pd.Series(False, index=b.index)
 for m, acao, canal, oferta, motivo in regras:
     m = m & ~feito
