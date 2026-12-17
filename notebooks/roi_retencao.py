@@ -15,7 +15,8 @@ Regras (B17–B20 no decisoes.md):
   3. Valor de quem fica (B18): margem mensal conservadora (R$ 29,72, B13) × meses pagos esperados em 12 meses, com o
      churn mensal tirado da saída do controle dos Regulares mensais (15,8% em 60 dias). Doze meses cheios (B13) e o CAC
      (H7) ficam como sensibilidade.
-  4. Custo do ciclo (B19): envios do enunciado, cupom para os 479 (B10, aceite de 100%, conservador), teste dos
+  4. Custo do ciclo (B19, B25): envios do enunciado, cupom para os sorteados entre os 479 de maior score (B25: 243;
+     aceite de 100%, conservador), teste dos
      Irregulares, CS dos 300 que já desligaram, piloto de WhatsApp (B11) e IA: uma mensagem por contato (Regulares,
      Irregulares e CS) com os tokens medidos no app (AP8), o fator 1,10 (B15) e o câmbio de R$ 5,70 (B14), mais dois
      meses de hospedagem do app (B16). Só os Regulares mensais têm benefício na conta; os outros blocos entram só
@@ -53,11 +54,12 @@ cortes = [fx.score_de["médio"], fx.score_de["alto"]]
 reg_faixa = pd.cut(reg.score, [-1, *cortes, 2], labels=fx.index, right=False).value_counts().reindex(fx.index)
 n = {
     "regulares": len(reg),
-    "cupom": int((b.oferta == "desafio + cupom 30% por 3 meses").sum()),
+    "cupom": int((b.oferta == "desafio + cupom 30% por 3 meses").sum()),          # sorteados para o cupom (B25)
+    "elegiveis": int(b.motivo.str.contains("B25").sum()),                          # os 10% de maior score (B10)
     "irregulares": int(((b.acao == "testar") & (b.oferta != "nenhuma")).sum()),   # só o braço de contato (AP9)
     "cs": int((b.oferta == "pausa de 60 dias").sum()),
 }
-assert reg_faixa.sum() == n["regulares"] and n["cupom"] == 479, (reg_faixa, n)
+assert reg_faixa.sum() == n["regulares"] and n["elegiveis"] == 479 and 0 < n["cupom"] < 479, (reg_faixa, n)
 
 # tokens por mensagem: briefing + esquema + contexto medidos no app, em caracteres / 3,5
 exemplos = [vz.prompt(vz.contexto(vz.carrega(), u)) for u in list(vz.EXEMPLOS)[:2]]
@@ -126,13 +128,13 @@ linhas = [
     ("Custo de IA: tokens por mensagem, preço de três provedores e hospedagem do app.", PRETO),
     ("Custo do ciclo: quem recebe o quê no ciclo de 60 dias e quanto custa, contra o teto de R$ 40 mil do CRM.", PRETO),
     ("ROI: três cenários (só o efeito muda), KPIs e a sensibilidade ao valor de quem fica e ao provedor de IA.", PRETO),
-    ("Teste do cupom: o desenho do anexo C (B12). Limites: o que a conta assume.", PRETO),
+    ("Teste do cupom: o sorteio do cupom entre os 10% de maior score (B25, anexo C). Limites: o que a conta assume.", PRETO),
     ("", PRETO),
     ("As três convenções", NEG),
     ("1. Todo número de negócio vem do enunciado, seção 03; todo número de comportamento vem do ouro.", PRETO),
     ("2. O efeito do contato é a diferença contra o controle sorteado da mesma faixa: quem ficaria de qualquer jeito não "
      "entra na receita preservada. Nada de conversão de 100%.", PRETO),
-    ("3. Custo conservador: o cupom conta para todos os 479, e Irregulares, CS e WhatsApp entram como custo sem "
+    ("3. Custo conservador: o cupom conta para todos os sorteados (aceite de 100%), e Irregulares, CS e WhatsApp entram como custo sem "
      "benefício, porque o efeito deles não foi medido. Tokens de saída pelo maior valor medido no app (B22).", PRETO),
 ]
 for i, (t, f) in enumerate(linhas, start=1):
@@ -174,10 +176,11 @@ texto(p, "A24", "Público do ciclo (dados/3.ouro/vitrine_app.csv, 30/09/2026, re
 cab(p, 25, ["Bloco", "Pessoas", "Unidade", "Fonte"])
 pub = [
     (26, "Regulares mensais (desafio por push + e-mail)", n["regulares"], "B10; benefício medido"),
-    (27, "… dos quais recebem o cupom (10% de maior score)", n["cupom"], "B10 e AP5: score ≥ 0,188"),
+    (27, "… dos quais recebem o cupom (sorteio)", n["cupom"], "B25: md5 do user_id ímpar, entre os elegíveis da linha 31"),
     (28, "Irregulares em teste (plano de treino, push + e-mail)", n["irregulares"], "AP4 e AP9 (braço de contato; a outra metade é o controle); efeito ainda sem sinal claro"),
     (29, "Já desligou: CS com pausa de 60 dias", n["cs"], "AP4; teto do CS, enunciado §03"),
     (30, "WhatsApp em piloto com controle (teto)", 1500, "B11; canal sem efeito medido"),
+    (31, "Elegíveis ao cupom (10% de maior score)", n["elegiveis"], "B10 e AP5: score ≥ 0,188; a outra parte é o controle do cupom"),
 ]
 for lin, rot, val, fonte in pub:
     put(p, f"A{lin}", rot)
@@ -292,7 +295,7 @@ texto(k, "A1", "Quem recebe o quê no ciclo de 60 dias e quanto custa", TIT)
 cab(k, 3, ["Bloco", "Pessoas", "Custo unitário", "Custo no ciclo", "Benefício na conta?"])
 blocos = [
     (4, "Desafio para os Regulares mensais (push + e-mail)", "=Premissas!B26", "=Premissas!B14", "sim (efeito medido)"),
-    (5, "Cupom nos 10% de maior risco", "=Premissas!B27", "=Premissas!B17", "não: efeito a medir (B12)"),
+    (5, "Cupom sorteado entre os 10% de maior risco", "=Premissas!B27", "=Premissas!B17", "não: efeito a medir (B25)"),
     (6, "Mensagens de IA dos Regulares", "=Premissas!B26", "='Custo de IA'!B15", "parte do desafio"),
     (7, "Irregulares em teste (e-mail + IA)", "=Premissas!B28", "=Premissas!B14+'Custo de IA'!B15", "não: teste com sorteio"),
     (8, "CS para quem já desligou (atendimento + roteiro de IA)", "=Premissas!B29", "=Premissas!B16+'Custo de IA'!B15", "não: sem efeito medido"),
@@ -307,7 +310,7 @@ for lin, rot, pes, unit, ben in blocos:
     put(k, f"E{lin}", ben)
 tot = [
     (12, "Plano mínimo: desafio + IA dos Regulares + hospedagem", "=D4+D6+D10"),
-    (13, "Plano recomendado: mínimo + cupom (B10)", "=D12+D5"),
+    (13, "Plano recomendado: mínimo + teste do cupom (B25)", "=D12+D5"),
     (14, "Plano completo do ciclo: todos os blocos", "=SUM(D4:D10)"),
     (15, "Custo de IA no plano completo (mensagens + hospedagem)", "=D6+B7*'Custo de IA'!B15+B8*'Custo de IA'!B15+D10"),
     (16, "Sobra do teto do CRM no plano completo", "=Premissas!B13-D14"),
@@ -344,7 +347,7 @@ lin3(7, "Saídas evitadas no ciclo", "=-'Efeito por faixa'!$D$8*'Efeito por faix
 lin3(8, "Valor de quem fica (R$)", "='Valor de quem fica'!$B$9", BRL2, "B18 (LTV de 12 meses)")
 lin3(9, "Margem preservada no horizonte", "={c}7*{c}8", BRL, "evitadas × valor de quem fica (B23)", NEG)
 lin3(10, "Custo · plano mínimo", "='Custo do ciclo'!$D$12", BRL2, "desafio + IA + hospedagem")
-lin3(11, "Custo · plano recomendado (com cupom)", "='Custo do ciclo'!$D$13", BRL2, "mínimo + cupom")
+lin3(11, "Custo · plano recomendado (com o teste do cupom)", "='Custo do ciclo'!$D$13", BRL2, "mínimo + cupom sorteado")
 lin3(12, "Custo · plano completo", "='Custo do ciclo'!$D$14", BRL2, "todos os blocos")
 lin3(14, "Resultado · plano mínimo", "={c}9-{c}10", BRL, "receita − custo", NEG)
 lin3(15, "Resultado · plano recomendado", "={c}9-{c}11", BRL, "receita − custo", NEG, AMARELO)
@@ -394,16 +397,18 @@ larguras(r, [56, 16, 16, 16, 44])
 
 # --- Teste do cupom (anexo C, B12)
 t = wb.create_sheet("Teste do cupom")
-texto(t, "A1", "Teste embutido do cupom (anexo C do deck, B12)", TIT)
-texto(t, "A2", "Desafio para todos e cupom sorteado em metade da faixa de maior risco; a outra metade é o controle.", ITAL)
+texto(t, "A1", "Teste embutido do cupom (anexo C do deck, B25)", TIT)
+texto(t, "A2", "Desafio para todos os Regulares mensais; entre os 10% de maior score, o cupom é sorteado (md5 do user_id "
+               "ímpar recebe) e quem não foi sorteado é o controle.", ITAL)
 cab(t, 4, ["Item", "Valor", "Unidade", "Como se calcula"])
 te = [
-    (5, "Faixa de maior risco em 30/09", "='Efeito por faixa'!D7", INT, "pessoas", "Regulares mensais com score ≥ corte alto de 31/07"),
-    (6, "Com cupom (sorteada)", "=ROUNDDOWN(B5/2,0)", INT, "pessoas", "metade da faixa"),
-    (7, "Controle (só desafio)", "=B5-B6", INT, "pessoas", "a outra metade"),
+    (5, "Elegíveis ao cupom em 30/09", "=Premissas!B31", INT, "pessoas", "10% de maior score (B10)"),
+    (6, "Com cupom (sorteados)", "=Premissas!B27", INT, "pessoas", "md5 do user_id ímpar (B25)"),
+    (7, "Controle (só desafio)", "=B5-B6", INT, "pessoas", "os demais elegíveis"),
     (8, "Custo do cupom no teste", "=B6*Premissas!B17", BRL, "R$", "pessoas × oferta"),
-    (9, "Saída esperada com o desafio", "='Efeito por faixa'!E7+'Efeito por faixa'!F7", PCT, "%", "controle da faixa alta + efeito"),
-    (10, "Diferença detectável em 60 dias", "=2*SQRT(2*B9*(1-B9)/B6)", PCT, "p.p.", "2 erros padrão da diferença entre as metades"),
+    (9, "Saída esperada com o desafio", "='Efeito por faixa'!E7+'Efeito por faixa'!F7", PCT, "%",
+     "controle da faixa alta + efeito (os elegíveis estão todos na faixa alta)"),
+    (10, "Diferença detectável em 60 dias", "=2*SQRT(B9*(1-B9)*(1/B6+1/B7))", PCT, "p.p.", "2 erros padrão da diferença entre os dois braços"),
     (11, "Ganho que paga o cupom no horizonte", "=Premissas!B17/'Valor de quem fica'!B9", PCT, "p.p.", "oferta ÷ valor de quem fica"),
 ]
 for lin, rot, f, fmt, uni, como in te:
@@ -423,7 +428,8 @@ itens = [
     "a regra da semana 6 (B10) mede de novo.",
     "O efeito por faixa é de qualquer oferta da campanha (desafio, cupom ou conteúdo). O desafio sozinho pode render menos.",
     "Quem fica continua sujeito ao churn normal (B18). Doze meses cheios de margem (B13) superestimam o valor; o CAC (H7) é piso.",
-    "O cupom conta para todos os 479 (aceite de 100%) e não soma efeito: é a hipótese mais dura contra ele.",
+    "O cupom conta para todos os sorteados (aceite de 100%) e não soma efeito: é a hipótese mais dura contra ele.",
+    "O teste do cupom tem cerca de 240 pessoas por braço: distingue o ganho que paga o cupom, não diferenças pequenas.",
     "Irregulares, CS e WhatsApp entram só como custo: o efeito deles não foi medido. Se funcionarem, o ROI sobe.",
     "Tokens de saída vêm de três chamadas a um modelo gratuito (AP12); o modelo de produção pode gastar outra quantidade. "
     "Caracteres por token são estimativa.",

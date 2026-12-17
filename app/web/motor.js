@@ -33,12 +33,16 @@
   }
 
   // Regra de contato de vitrine_app_ouro.py (AP4, AP5, AP9), na mesma ordem: [ação, canal, oferta, motivo].
-  // O cupom vai a quem passa do corte (os 10% de maior score, B10); a vaga no CS e o sorteio vêm da base.
+  // Quem passa do corte (os 10% de maior score, B10) entra no sorteio do cupom (B25: md5 ímpar = sorteio 0 recebe);
+  // a vaga no CS e o sorteio vêm da base.
   function decide(c, score, corte) {
     const alvo = REGULARES.includes(c.segmento) && c.plano === "mensal";
     const ligada = alvo && c.renovacao === "ligada";
-    if (ligada && score >= corte)
-      return ["contatar", "push + e-mail", "desafio + cupom 30% por 3 meses", "Regular mensal entre os 10% de maior score (B10)"];
+    if (ligada && score >= corte) return c.sorteio === 0
+      ? ["contatar", "push + e-mail", "desafio + cupom 30% por 3 meses",
+         "Regular mensal entre os 10% de maior score, sorteado para o cupom (B10, B25)"]
+      : ["contatar", "push + e-mail", "desafio de 6 semanas",
+         "Regular mensal entre os 10% de maior score, sorteado para o controle do cupom: só o desafio (B25)"];
     if (alvo && !ligada)
       return ["contatar", "push + e-mail", "desafio de 6 semanas",
               "Regular mensal com cobrança recusada (em carência): recebe o desafio, mas fica fora da ordem do cupom"];

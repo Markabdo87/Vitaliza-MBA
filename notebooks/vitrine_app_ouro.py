@@ -11,7 +11,9 @@ Regras (AP1–AP6 no decisoes.md):
        marca a lista de cobrança (última cobrança recusada e ainda não paga, B3), que tem regra própria.
   AP4. Regra de contato, a do plano do Board Deck (B9–B11):
        - Regulares (ao ar livre ou ambiente fechado), mensal, renovação ligada: push + e-mail com o desafio; os 10% de
-         maior score entre eles recebem também o cupom de 30% por 3 meses (B10: 0,188 e 479 pessoas em 30/09);
+         maior score entre eles são elegíveis ao cupom de 30% por 3 meses (B10: 0,188 e 479 pessoas em 30/09); entre
+         os elegíveis, o cupom é sorteado (B25: md5 do `user_id` ímpar recebe; os pares ficam só com o desafio, como
+         controle do cupom), o mesmo sorteio da AP9 com o lado trocado;
        - Parados: nenhum contato (B9, "não acordar");
        - Irregulares: teste com sorteio, push + e-mail com o plano de treino personalizado (sem custo de oferta) para
          metade; a outra metade é o grupo de controle, sem contato (AP9: md5 do `user_id`, par = contato);
@@ -82,8 +84,10 @@ irregular = b.segmento == "Irregulares"
 contato = b.user_id.map(lambda u: int(hashlib.md5(u.encode()).hexdigest(), 16) % 2 == 0)
 
 regras = [
-    (cupom, "contatar", "push + e-mail", "desafio + cupom 30% por 3 meses",
-     "Regular mensal entre os 10% de maior score (B10)"),
+    (cupom & ~contato, "contatar", "push + e-mail", "desafio + cupom 30% por 3 meses",
+     "Regular mensal entre os 10% de maior score, sorteado para o cupom (B10, B25)"),
+    (cupom & contato, "contatar", "push + e-mail", "desafio de 6 semanas",
+     "Regular mensal entre os 10% de maior score, sorteado para o controle do cupom: só o desafio (B25)"),
     (alvo & ~ligada, "contatar", "push + e-mail", "desafio de 6 semanas",
      "Regular mensal com cobrança recusada (em carência): recebe o desafio, mas fica fora da ordem do cupom"),
     (alvo & ~cupom, "contatar", "push + e-mail", "desafio de 6 semanas",
@@ -117,5 +121,6 @@ b[cols].sort_values("score", ascending=False).to_csv(SAIDA, index=False)
 b.groupby("segmento")[V].median().to_csv(MEDIANAS)
 
 r = b.groupby(["segmento", "acao", "oferta"]).size().rename("assinantes")
-print(f"{SAIDA.name}: {len(b)} assinantes · corte do cupom {corte:.3f} ({int(cupom.sum())} pessoas)")
+print(f"{SAIDA.name}: {len(b)} assinantes · corte do cupom {corte:.3f} ({int(cupom.sum())} elegíveis, "
+      f"{int((cupom & ~contato).sum())} sorteados para o cupom)")
 print(r.to_string())

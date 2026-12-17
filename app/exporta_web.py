@@ -5,7 +5,7 @@ A página roda no navegador a mesma conta do app oficial (`app/app.py` + `app/vi
   - `modelo.json`: as 300 árvores do `floresta.pkl` como vetores (variável, corte, ramo sim, ramo não, fração que
     saiu na folha), os nomes das variáveis, a padronização e os centros das personas e o corte do cupom;
   - `clientes.json`: uma linha por pagante ativo em 30/09/2026, com as variáveis do modelo e a decisão de
-    `vitrine_app_ouro.py` (ação, canal, oferta, motivo), mais o sorteio do teste dos Irregulares (AP9) e a vaga no
+    `vitrine_app_ouro.py` (ação, canal, oferta, motivo), mais o sorteio do teste dos Irregulares (AP9) e do cupom (B25, lado trocado) e a vaga no
     CS, para a simulação refazer a decisão;
   - `apoio.json`: briefing (`vitaliza.SISTEMA`), descrição das personas, condições das ofertas, rótulos, medianas
     por segmento (AP6), preço e câmbio (AP7, B14), custo das ofertas (enunciado §03) e tokens por mensagem (B20);
@@ -69,7 +69,7 @@ modelo_js = {
 
 # --- assinantes --------------------------------------------------------------------------------------------------------
 b["persona"] = [PERSONAS[i] for i in b[[f"p_{i}" for i in range(5)]].to_numpy().argmax(axis=1)]
-b["sorteio"] = b.user_id.map(lambda u: int(int(hashlib.md5(u.encode()).hexdigest(), 16) % 2 == 0))   # AP9: 1 = contato
+b["sorteio"] = b.user_id.map(lambda u: int(int(hashlib.md5(u.encode()).hexdigest(), 16) % 2 == 0))   # AP9: 1 = contato; B25: 0 = cupom
 b["vaga_cs"] = (b.oferta == "pausa de 60 dias").astype(int)
 cols = ["user_id", "segmento", "persona", "plano", "canal", "renovacao", "cobranca_recusada", "score", "acao",
         "canal_contato", "oferta", "motivo", "sorteio", "vaga_cs", *dict.fromkeys(vz.ROTULOS), *V]
