@@ -34,7 +34,8 @@ def _(d, mo):
         mo.stat(f"{int(contatar.sum()):,}".replace(",", "."), label="contatar neste ciclo",
                 caption="push + e-mail e CS"),
         mo.stat(f"{int((b.oferta == 'desafio + cupom 30% por 3 meses').sum())}", label="recebem cupom",
-                caption=f"score ≥ {b.corte_cupom.iloc[0]:.3f}"),
+                caption=f"sorteio entre os {int(b.motivo.str.contains('B25').sum())} "
+                        f"com score ≥ {b.corte_cupom.iloc[0]:.3f} (B25)"),
         mo.stat(f"{int((b.acao == 'testar').sum()):,}".replace(",", "."), label="em teste",
                 caption=f"Irregulares: {int(((b.acao == 'testar') & (b.oferta != 'nenhuma')).sum())} contato · "
                         f"{int(((b.acao == 'testar') & (b.oferta == 'nenhuma')).sum())} controle"),

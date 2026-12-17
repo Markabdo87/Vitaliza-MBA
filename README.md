@@ -12,6 +12,37 @@ rende em reais.
 O enunciado, o dicionário de dados e o guia de entregas estão em `documentos/`, em PDF.
 Corte dos dados: 30/09/2026.
 
+## Como avaliar (semana 10)
+
+Para abrir sem rodar nada, tudo em `artefatos/` (páginas HTML só com agregados):
+
+| Critério da rubrica | Onde está |
+|---|---|
+| Segmentação e estratégia de intervenção | Board Deck `artefatos/board_deck_mock.html` (perguntas 2 a 4); personas em `artefatos/09_personas.html`; efeito da campanha de ago/26 por persona e oferta em `artefatos/11_campanha_personas.html` |
+| Racional financeiro (ROI) | pergunta 5 do deck e `artefatos/anexos/ROI_plano_retencao.xlsx` (fórmulas abertas: LTV, custo da oferta, conversão pelo uplift medido, custo de tokens da IA, payback), gerada por `notebooks/roi_retencao.py` |
+| Alinhamento ambidestro | a mesma regra persona → score → oferta em `notebooks/vitrine_app_ouro.py`, no deck e no prompt do app (`app/vitaliza.py`, `contexto` e `prompt`) |
+| Modelo preditivo de churn | `artefatos/10_floresta.html`: AUC, importância das variáveis (§8), quem o modelo erra (§7) e a escolha entre precisão e recall (§6) |
+| Integração preditivo-generativa | `app/vitaliza.py`: o prompt leva persona, score, oferta e variáveis do cliente; `revisa` confere a mensagem; custo por mensagem e por ciclo em `custo_rs` e `resumo_ciclo` |
+| Adequação ao problema | `app/app.py` (Marimo) e a versão de navegador `app/web/`, conferida contra o Python por `node app/web/confere.js` |
+
+Rodar o app (depois do pipeline de "Como rodar", ou só dos três notebooks do `app/README.md`):
+
+```bash
+.venv/bin/pip install -r requirements.txt
+```
+
+```bash
+.venv/bin/python notebooks/vitrine_app_ouro.py
+```
+
+```bash
+.venv/bin/marimo run app/app.py
+```
+
+O deck em PDF (um slide por página) sai de `.venv/bin/python notebooks/exporta_deck_pdf.py`, que pede o
+`playwright` à parte; sem ele, abra o deck no Chrome e tecle "p". Cada decisão e premissa que muda um número está em
+[`decisoes.md`](decisoes.md), com ID, motivo e efeito.
+
 ## Entregas
 
 | Semana | Prazo | Negócios | Tecnologia |

@@ -149,10 +149,10 @@ ul{padding-left:20px;max-width:75ch}li{margin-bottom:6px}
   <h2>Limites que o app não esconde</h2>
   <ul>
     <li><strong>O score ordena melhor do que acerta.</strong> AUC 0,925 na base toda, mas 0,68 nos mensais com renovação ligada (0,64 no teste separado no tempo): boa parte do acerto vem de quem já desligou a renovação (J6–J7).</li>
-    <li><strong>Recall no desafio, precisão no cupom.</strong> O desafio custa R$ 0,01 e vai a todos os Regulares mensais; o cupom custa R$ 35,91 por falso positivo e fica nos 10% de maior score (B10).</li>
+    <li><strong>Recall no desafio, precisão no cupom.</strong> O desafio custa R$ 0,01 e vai a todos os Regulares mensais; o cupom custa R$ 35,91 por falso positivo e é sorteado entre os 10% de maior score, metade recebe e metade é o controle (B10, B25).</li>
     <li><strong>Efeito medido só em push + e-mail</strong> (campanha de 10/08). WhatsApp fica fora até um piloto com controle (B11).</li>
     <li><strong>A mensagem não fala de saúde</strong> nem usa o objetivo do cadastro (B7); uma conferência automática marca qualquer desvio do briefing antes do envio.</li>
-    <li><strong>A simulação refaz score, persona e decisão</strong>, mas a vaga no CS do "Já desligou" e o sorteio do teste dos Irregulares ficam os do assinante real.</li>
+    <li><strong>A simulação refaz score, persona e decisão</strong>, mas a vaga no CS do "Já desligou" e os sorteios (teste dos Irregulares e do cupom) ficam os do assinante real.</li>
     <li>Nesta página, Claude responde pela conta de quem está vendo. Em produção, o mesmo pedido vai pela API da Anthropic (<code>app/vitaliza.py</code>), com custo medido por mensagem.</li>
   </ul>
   <p class="note">Dados fictícios do case Vitaliza (Inteli MBA, Grupo 07). Fonte: <code>dados/3.ouro/vitrine_app.csv</code> e <code>floresta.pkl</code>, gerados pelos notebooks do repositório e exportados por <code>app/exporta_web.py</code>.</p>
@@ -338,7 +338,7 @@ function plano() {
   const cupom = clientes.filter(c => c.oferta.includes("cupom")).length;
   $("kpis").textContent = "";
   for (const [b, s] of [["canal + ofertas no mês", "R$ " + br(canal, 2)], [`IA para ${br(msgs)} mensagens`, "R$ " + br(ia, 2)],
-                        [`cupons (score ≥ ${br(modelo.corte_cupom, 3)})`, br(cupom)], ["orçamento de CRM", "R$ 40.000"]]) {
+                        [`cupons (sorteio no score ≥ ${br(modelo.corte_cupom, 3)})`, br(cupom)], ["orçamento de CRM", "R$ 40.000"]]) {
     const d = document.createElement("div"); d.className = "chip";
     const bb = document.createElement("b"); bb.textContent = b; const ss = document.createElement("span"); ss.textContent = s;
     d.append(bb, ss); $("kpis").append(d);

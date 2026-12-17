@@ -115,6 +115,8 @@ revisão humana se algo falhar. Também mostra os tokens usados e o custo da men
   `vitrine_app_ouro.py` para se o resultado não bater com `scores_floresta.csv`.
 - Regra de contato: `vitrine_app_ouro.py` (AP1–AP6 e AP9), que segue o plano do Board Deck (B9–B11). O teste dos
   Irregulares sorteia metade para o grupo de controle (AP9): eles aparecem como "testar", sem oferta e sem mensagem.
+  O cupom também é sorteado entre os 10% de maior score (B25): metade recebe desafio + cupom, a outra metade só o
+  desafio, para medir o que o cupom soma.
 - Custo: pelo preço do modelo que respondeu (`vitaliza.PRECOS`; zero no modelo grátis, com o custo da versão paga ao lado) e câmbio de R$ 5,70 da planilha de ROI. A conta do ROI (B20) usa o Claude Sonnet 5.5 (AP12).
 
 ## Versão de navegador (`web/`)
