@@ -74,7 +74,7 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
 @media print{
   @page{size:16in 9in;margin:0}
   html,body{background:#fff}.faixa-mock,.nav{display:none}
-  .deck{display:block}.slide{display:flex!important;width:16in;height:9in;font-size:20px;page-break-after:always}
+  .deck{display:block}.slide{display:flex!important;width:16in;height:9in;font-size:18.5px;page-break-after:always}
 }
 </style>
 </head>
@@ -117,13 +117,13 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
   <div class="corpo" style="grid-template-columns:minmax(0,3.2fr) minmax(0,1.2fr)">
     <div style="display:flex;flex-direction:column;gap:.5em">
       <table>
-        <thead><tr><th>Persona (rotina)</th><th>30/09 · % base</th><th>Churn 60 d</th><th>Saídas 60 d</th><th>Valor</th><th>Contato</th><th>Decisão</th></tr></thead>
+        <thead><tr><th>Persona (rotina) · driver (hipótese)</th><th>30/09 · % base</th><th>Churn 60 d</th><th>Saídas 60 d</th><th>Valor</th><th>Contato</th><th>Decisão</th></tr></thead>
         <tbody>
-          <tr><td>Parados</td><td>515 · 4%</td><td>29,7%</td><td>153</td><td>99% anual · 18 meses</td><td><b style="color:var(--coral)">+29,2 p.p.</b></td><td><span class="tag coral">Não acordar</span></td></tr>
-          <tr><td>Irregulares</td><td>1.885 · 15%</td><td>17,2%</td><td>324</td><td>57% anual · 9 meses</td><td>+1,0 p.p.</td><td><span class="tag cinza">Testar</span></td></tr>
-          <tr><td>Regulares ao ar livre</td><td>4.781 · 38%</td><td>12,7%</td><td>607</td><td>47% anual · 6 meses</td><td><b style="color:var(--verde)">−4,6 p.p.</b></td><td><span class="tag verde">Agir já</span></td></tr>
-          <tr><td>Regulares em ambiente fechado</td><td>4.124 · 33%</td><td>10,3%</td><td>425</td><td>46% anual · 7 meses</td><td><b style="color:var(--verde)">−3,2 p.p.</b></td><td><span class="tag verde">Agir já</span></td></tr>
-          <tr><td>Veteranos</td><td>1.198 · 10%</td><td>5,5%</td><td>66</td><td>63% anual · 55 meses</td><td>−2,9 p.p.</td><td><span class="tag">Monitorar</span></td></tr>
+          <tr><td>Parados <span class="nota">· o evento passou; o contato lembra de cancelar</span></td><td>515 · 4%</td><td>29,7%</td><td>153</td><td>99% anual · 18 meses</td><td><b style="color:var(--coral)">+29,2 p.p.</b></td><td><span class="tag coral">Não acordar</span></td></tr>
+          <tr><td>Irregulares <span class="nota">· o hábito não se firmou</span></td><td>1.885 · 15%</td><td>17,2%</td><td>324</td><td>57% anual · 9 meses</td><td>+1,0 p.p.</td><td><span class="tag cinza">Testar</span></td></tr>
+          <tr><td>Regulares ao ar livre <span class="nota">· a prova passou e falta a próxima</span></td><td>4.781 · 38%</td><td>12,7%</td><td>607</td><td>47% anual · 6 meses</td><td><b style="color:var(--verde)">−4,6 p.p.</b></td><td><span class="tag verde">Agir já</span></td></tr>
+          <tr><td>Regulares em ambiente fechado <span class="nota">· rotina recente; reajuste no mensal</span></td><td>4.124 · 33%</td><td>10,3%</td><td>425</td><td>46% anual · 7 meses</td><td><b style="color:var(--verde)">−3,2 p.p.</b></td><td><span class="tag verde">Agir já</span></td></tr>
+          <tr><td>Veteranos <span class="nota">· hábito formado</span></td><td>1.198 · 10%</td><td>5,5%</td><td>66</td><td>63% anual · 55 meses</td><td>−2,9 p.p.</td><td><span class="tag">Monitorar</span></td></tr>
           <tr><td style="color:#6b6f78">Já desligou a renovação</td><td>2.250</td><td>—</td><td>—</td><td colspan="3" class="nota">fora do agrupamento (Y1): já decidiu; vai para o Caminho A</td></tr>
         </tbody>
       </table>
@@ -229,7 +229,7 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
         <tr><td>Uplift medido (IC 95%)</td><td>4,0 p.p.</td><td>6,5 p.p.</td><td>9,0 p.p.</td></tr>
         <tr><td>Saídas evitadas em 60 d</td><td>194</td><td>314</td><td>434</td></tr>
         <tr><td>Margem preservada (12 m)</td><td>R$ 44.900</td><td>R$ 72.606</td><td>R$ 100.311</td></tr>
-        <tr><td>Custo do ciclo (canal + IA + app)</td><td colspan="3">R$ 1.059,20 · com teste do cupom: R$ 9.785,33</td></tr>
+        <tr><td>Custo do ciclo (canal + IA + app)</td><td colspan="3">R$ 1.059,20 · com teste do cupom: R$ 9.785,33 · com Irregulares, CS e WhatsApp: R$ 15.980</td></tr>
         <tr><td><b>Resultado, sem cupom</b></td><td>R$ 43.841</td><td><b>R$ 71.546</b></td><td>R$ 99.252</td></tr>
         <tr><td>Resultado, com teste do cupom</td><td>R$ 35.115</td><td>R$ 62.820</td><td>R$ 90.525</td></tr>
       </tbody></table>
