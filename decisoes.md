@@ -980,7 +980,8 @@ Notebook: `notebooks/app_clientes.py`, com a regra de contato em `notebooks/_pla
   `../material-do-curso/devolutivas/`, com os slides das Aulas 2, 4, 7 e 8: o item 1.1 da
   correção pede tirar do repositório público a base bruta e os PDFs do curso, então nada
   disso é versionado. Decidido em 09/12 manter o que já está em `documentos/` e em
-  `dados/1.bronze/` por enquanto; se o grupo fechar a remoção, tirar do git e ignorar.
+  `dados/1.bronze/` por enquanto; se o grupo fechar a remoção, tirar do git e ignorar. **Decidido em 17/12/2026: o repositório segue público como está** (base bruta e PDFs do curso
+  incluídos); a pasta da entrega no Drive leva o código sem eles (`3_codigo_Vitaliza_Grupo07.zip`).
   O comentário do professor na devolutiva do Artefato 2 confirma a base: "usem somente o case
   v1", e o ROI é requisito da entrega final, não da parcial — as duas coisas batem com B1.
   Ajustes da correção que atingem o deck: (a) um só jogo de nomes para os segmentos, porque
