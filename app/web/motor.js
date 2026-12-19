@@ -48,6 +48,8 @@
               "Regular mensal com cobrança recusada (em carência): recebe o desafio, mas fica fora da ordem do cupom"];
     if (alvo)
       return ["contatar", "push + e-mail", "desafio de 6 semanas", "Regular mensal: o contato reduziu a saída na campanha de 10/08 (I1–I6)"];
+    if (c.segmento === "Regulares ao ar livre" && c.plano === "anual")
+      return ["contatar", "push + e-mail", "desafio de 6 semanas", "Regular ao ar livre no anual: o desafio reduziu a saída em 6,1 p.p. na campanha de 10/08 (AP16)"];
     if (c.segmento === "Parados") return ["não contatar", "—", "nenhuma", "Parados saíram mais quando contatados: +29,2 p.p. (B9)"];
     if (c.segmento === "Irregulares") return c.sorteio === 1
       ? ["testar", "push + e-mail", "plano de treino personalizado",
@@ -57,7 +59,7 @@
     if (c.segmento === "Já desligou") return c.vaga_cs === 1
       ? ["contatar", "CS (ligação ou chat)", "pausa de 60 dias", "Renovação desligada e entre os 300 de maior score (teto do CS)"]
       : ["não contatar", "—", "nenhuma", "Renovação desligada fora dos 300 do CS: o contato não religou na campanha"];
-    return ["não contatar", "—", "nenhuma", "Sem efeito claro do contato na campanha de 10/08 (anual ou Veteranos): monitorar"];
+    return ["não contatar", "—", "nenhuma", "Sem efeito claro do contato na campanha de 10/08 (Regulares em ambiente fechado no anual ou Veteranos): monitorar"];
   }
 
   // Quanto o score muda se cada variável voltar à mediana do segmento (vitaliza.explica): as n maiores

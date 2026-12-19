@@ -74,7 +74,7 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
 @media print{
   @page{size:16in 9in;margin:0}
   html,body{background:#fff}.faixa-mock,.nav{display:none}
-  .deck{display:block}.slide{display:flex!important;width:16in;height:9in;font-size:20px;page-break-after:always}
+  .deck{display:block}.slide{display:flex!important;width:16in;height:9in;font-size:18.5px;page-break-after:always}
 }
 </style>
 </head>
@@ -100,7 +100,7 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
     <div class="card borda" style="grid-column:1/3">
       <span class="rot">Por que agora</span>
       <ul class="l">
-        <li>O churn subiu sem causa conhecida; o incidente de GPS de mai–jun/26 é candidato (<b>1.200 chamados</b> de GPS até 30/06, o pico de mai–jun; <code>tickets_suporte_prata.py</code>, K5).</li>
+        <li>O churn subiu dentro dos dois planos (mensal 9,0% → 10,8%, anual 2,6% → 3,3%), não pela troca de mix; o incidente de GPS de mai–jun/26 é candidato (<b>1.200 chamados</b> de GPS até 30/06, o pico de mai–jun; <code>tickets_suporte_prata.py</code>, K5).</li>
         <li>2.271 das 3.389 saídas de jun–set/26 foram pela loja: dois avisos, sem tela de cancelamento nem motivo (<code>saidas_ouro.py</code>).</li>
         <li>O Strava disputa o mesmo corredor com personalização (Athlete Intelligence, compra do Runna).</li>
       </ul>
@@ -113,21 +113,21 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
 <!-- 2. QUEM CANCELA -->
 <section class="slide">
   <div class="topo"><span class="pergunta">2 · O que os dados dizem sobre quem cancela?</span><span class="num">02</span></div>
-  <h1>O risco está nos Parados (29,7%), mas 66% das saídas esperadas estão nos dois Regulares — os únicos em que o contato funciona</h1>
+  <h1>Sem contato, Irregulares e Regulares ao ar livre saem mais; nos Parados, o contato leva a saída de 7% a 36%</h1>
   <div class="corpo" style="grid-template-columns:minmax(0,3.2fr) minmax(0,1.2fr)">
     <div style="display:flex;flex-direction:column;gap:.5em">
       <table>
-        <thead><tr><th>Persona (rotina)</th><th>30/09 · % base</th><th>Churn 60 d</th><th>Saídas 60 d</th><th>Valor</th><th>Contato</th><th>Decisão</th></tr></thead>
+        <thead><tr><th>Persona (rotina) · driver (hipótese)</th><th>30/09 · % base</th><th>Saída 60 d<br>sem contato · obs.</th><th>Saídas 60 d</th><th>Valor</th><th>Contato</th><th>Decisão</th></tr></thead>
         <tbody>
-          <tr><td>Parados</td><td>515 · 4%</td><td>29,7%</td><td>153</td><td>99% anual · 18 meses</td><td><b style="color:var(--coral)">+29,2 p.p.</b></td><td><span class="tag coral">Não acordar</span></td></tr>
-          <tr><td>Irregulares</td><td>1.885 · 15%</td><td>17,2%</td><td>324</td><td>57% anual · 9 meses</td><td>+1,0 p.p.</td><td><span class="tag cinza">Testar</span></td></tr>
-          <tr><td>Regulares ao ar livre</td><td>4.781 · 38%</td><td>12,7%</td><td>607</td><td>47% anual · 6 meses</td><td><b style="color:var(--verde)">−4,6 p.p.</b></td><td><span class="tag verde">Agir já</span></td></tr>
-          <tr><td>Regulares em ambiente fechado</td><td>4.124 · 33%</td><td>10,3%</td><td>425</td><td>46% anual · 7 meses</td><td><b style="color:var(--verde)">−3,2 p.p.</b></td><td><span class="tag verde">Agir já</span></td></tr>
-          <tr><td>Veteranos</td><td>1.198 · 10%</td><td>5,5%</td><td>66</td><td>63% anual · 55 meses</td><td>−2,9 p.p.</td><td><span class="tag">Monitorar</span></td></tr>
+          <tr><td>Parados <span class="nota">· o evento passou; o contato lembra de cancelar</span></td><td>515 · 4%</td><td>7,1% · 29,7%</td><td>153</td><td>99% anual · 18 meses</td><td><b style="color:var(--coral)">+29,2 p.p.</b></td><td><span class="tag coral">Não acordar</span></td></tr>
+          <tr><td>Irregulares <span class="nota">· o hábito não se firmou</span></td><td>1.885 · 15%</td><td>13,1% · 17,2%</td><td>324</td><td>57% anual · 9 meses</td><td>+1,0 p.p.</td><td><span class="tag cinza">Testar</span></td></tr>
+          <tr><td>Regulares ao ar livre <span class="nota">· a prova passou e falta a próxima</span></td><td>4.781 · 38%</td><td>13,9% · 12,7%</td><td>607</td><td>47% anual · 6 meses</td><td><b style="color:var(--verde)">−4,6 p.p.</b></td><td><span class="tag verde">Agir já</span></td></tr>
+          <tr><td>Regulares em ambiente fechado <span class="nota">· rotina recente; reajuste no mensal</span></td><td>4.124 · 33%</td><td>10,7% · 10,3%</td><td>425</td><td>46% anual · 7 meses</td><td><b style="color:var(--verde)">−3,2 p.p.</b></td><td><span class="tag verde">Agir já</span></td></tr>
+          <tr><td>Veteranos <span class="nota">· hábito formado</span></td><td>1.198 · 10%</td><td>6,9% · 5,5%</td><td>66</td><td>63% anual · 55 meses</td><td>−2,9 p.p.</td><td><span class="tag">Monitorar</span></td></tr>
           <tr><td style="color:#6b6f78">Já desligou a renovação</td><td>2.250</td><td>—</td><td>—</td><td colspan="3" class="nota">fora do agrupamento (Y1): já decidiu; vai para o Caminho A</td></tr>
         </tbody>
       </table>
-      <p class="nota">12.503 pagantes em 30/09 · 1.575 saídas esperadas em 60 dias · R$ 46,8 mil de margem por mês a esse ritmo (1.575 × R$ 29,72 do case). <b>Contato</b> = efeito da campanha de 10/08 contra o controle da mesma persona, em p.p.; negativo reduz a saída.</p>
+      <p class="nota">12.503 pagantes em 30/09 · 1.575 saídas esperadas em 60 dias · R$ 46,8 mil de margem por mês a esse ritmo (1.575 × R$ 29,72 do case). <b>Sem contato</b> = controle sorteado da campanha de 10/08; a <b>observada</b> (e as saídas esperadas) inclui a campanha, que contatou 3 em cada 4. <b>Contato</b> = contatados − controle, em p.p.; negativo reduz a saída. 66% das saídas esperadas estão nos dois Regulares.</p>
       <p class="nota">Idade e gênero descrevem, não disparam ação: a mediana de idade varia 1 ano e a fatia de mulheres, 1,7 p.p. entre as cinco personas. Tamanho e churn de <b>segmentos_personas_ouro.py</b>; contato de <b>uplift_personas_ouro.py</b> (I1–I6).</p>
     </div>
     <div style="display:flex;flex-direction:column;gap:1em">
@@ -135,7 +135,7 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
         <span class="rot">O que mudou desde o Artefato 1</span>
         <ul class="l" style="font-size:.88em">
           <li><b>Parados por regra</b>: nenhum treino em 12 semanas; 553 dos 560 já eram quem não treinou.</li>
-          <li><b>Irregulares aparecem</b>: 2.127 saíram de dentro dos dois grupos de ativos e saem 17,2%, contra 12,7% e 10,3% dos Regulares.</li>
+          <li><b>Irregulares aparecem</b>: 2.127 saíram de dentro dos dois grupos de ativos; sem contato saem 13,1%, como os Regulares ao ar livre (13,9%), mas o contato não mudou a saída deles.</li>
           <li><b>Um só jogo de nomes</b>: a 2ª segmentação sai do plano; &quot;cobrança recusada&quot; vira lista por regra (462).</li>
         </ul>
         <span class="nota">Devolutiva de 08/12 e autoavaliação de 24/11. Custo: silhueta 0,43 → 0,29.</span>
@@ -156,7 +156,7 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
       <tbody>
         <tr><td>Como</td><td>Oferta na tela do site ou entre os dois avisos da loja</td><td>Modelo pontua a base; regra de contato decide quem recebe o quê</td></tr>
         <tr><td>Alcance</td><td>Só as saídas pelo site: 1.118 das 3.389 de jun–set/26 (33%)</td><td>Toda a base pagante (14.753), antes da decisão</td></tr>
-        <tr><td>Impacto R$</td><td><b>≈ R$ 6,5 mil/mês a cada 10% de reversão</b> (premissa, não medida: ~280 saídas/mês pelo site × R$ 230,93)</td><td><b>R$ 62,8 mil por ciclo de 60 dias</b> (≈ R$ 31 mil/mês): 314 saídas evitadas × R$ 230,93, menos R$ 9,8 mil de custo (slide 5)</td></tr>
+        <tr><td>Impacto R$</td><td><b>≈ R$ 6,5 mil/mês a cada 10% de reversão</b> (premissa, não medida: ~280 saídas/mês pelo site × R$ 230,93)</td><td><b>R$ 62,5 mil por ciclo de 60 dias</b>: 314 saídas evitadas × R$ 230,93 (valor em 12 meses), menos R$ 10,1 mil de custo (slide 5)</td></tr>
         <tr><td>Risco</td><td>Na loja chega tarde e sem motivo; cliente já decidiu</td><td>Depende do modelo; gasta teto do CRM (1.500 WhatsApp, 300 CS) com quem ficaria; pode acordar o grupo "não acordar"</td></tr>
         <tr><td>Strava</td><td>Reativo: não diferencia o produto</td><td>Personalização preditiva no mesmo terreno do Athlete Intelligence</td></tr>
       </tbody>
@@ -168,13 +168,13 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
 <!-- 4. A RECOMENDAÇÃO -->
 <section class="slide denso">
   <div class="topo"><span class="pergunta">4 · O que vocês propõem?</span><span class="num">04</span></div>
-  <h1>B nos Regulares mensais (4.813): push + e-mail para todos, cupom sorteado nos 10% de maior risco e nenhum contato nos Parados</h1>
+  <h1>B nos Regulares: desafio por push + e-mail para os mensais e os anuais ao ar livre, cupom sorteado nos 10% de maior risco e nenhum contato nos Parados</h1>
   <div class="corpo" style="grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto 1fr">
     <div class="card escuro" style="font-size:.92em">
       <span class="rot">Por quê, em três argumentos</span>
       <ul class="l">
-        <li>Mensais dos Regulares, por push + e-mail (os canais que a campanha mediu): <b>−7,3 p.p.</b> de saída ao ar livre e <b>−5,7 p.p.</b> em ambiente fechado. No anual, sem efeito claro.</li>
-        <li>Parados: <b>+29,2 p.p.</b> com contato. Ficam fora, apesar do churn de 29,7%.</li>
+        <li>Mensais dos Regulares, por push + e-mail (os canais que a campanha mediu): <b>−7,3 p.p.</b> de saída ao ar livre e <b>−5,7 p.p.</b> em ambiente fechado. No anual, o desafio reduziu a saída ao ar livre (<b>−6,1 p.p.</b>, 2.237 pessoas); o benefício fica fora do ROI.</li>
+        <li>Parados: saem 7,1% sem contato e 36,3% com contato (<b>+29,2 p.p.</b>). Se o contato só antecipa a saída da renovação, a decisão é a mesma: ficam fora.</li>
         <li>Objeção ao Caminho A: a oferta na tela alcança <b>1.118 das 3.389 saídas</b> de jun–set/26 (33%).</li>
       </ul>
     </div>
@@ -182,8 +182,8 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
       <span class="rot">Threshold e preço do erro</span>
       <span>Precisão × recall: <b>no desafio, recall</b> (o falso positivo custa R$ 0,01 e a saída perdida, R$ 230,93); <b>no cupom, precisão</b> (R$ 35,91 por falso positivo).</span>
       <span>Corte: <b>0,1882</b>, os 10% de maior risco (479 pessoas), elegíveis ao sorteio do cupom</span>
-      <span>Push + e-mail para os 4.813: <b>R$ 48 por ciclo</b>. Cupom sorteado para 243 dos 479: <b>R$ 8,7 mil por ciclo</b>; os outros 236 são o controle. Para os 479 seriam R$ 17,2 mil; nos 1.495 com score de 0,129 ou mais, R$ 53,7 mil, acima do teto de R$ 40 mil</span>
-      <span>No corte do plano (0,1882), nos Regulares mensais com renovação ligada do teste: precisão <b>19,5%</b> · recall <b>16,6%</b> (369 marcados, 72 saíram; saída média de 10,5%). No corte 0,10: precisão 14,6% · recall 64,4%.</span>
+      <span>Push + e-mail para os 7.050 (4.813 mensais e 2.237 anuais ao ar livre): <b>R$ 71 por ciclo</b>. Cupom sorteado para 243 dos 479: <b>R$ 8,7 mil por ciclo</b>; os outros 236 são o controle. Sozinho, o cupom não superou o desafio na campanha (−9,3 × −6,1 p.p. ao ar livre; −5,6 × −7,7 em ambiente fechado): por isso, teste e não escala</span>
+      <span>No corte do plano (0,1882), nos Regulares mensais com renovação ligada (out-of-bag de 31/07): precisão <b>19,5%</b> · recall <b>16,6%</b> (369 marcados, 72 saíram; saída média de 10,5%). No corte 0,10: precisão 14,6% · recall 64,4%.</span>
       <span class="nota">Fica de fora: risco aceito pelo Conselho, não erro do modelo · <b>10_floresta.html</b> §6</span>
     </div>
     <div class="card borda" style="grid-column:1/2">
@@ -199,7 +199,7 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
     <div class="card borda">
       <span class="rot">Marcos das 10 semanas</span>
       <div class="timeline">
-        <div class="marco"><div class="s">Sem. 2</div><span>Score no app; desafio por push e e-mail para os 4.813, com controle</span></div>
+        <div class="marco"><div class="s">Sem. 2</div><span>Score no app; desafio por push e e-mail para os 7.050 Regulares, com controle</span></div>
         <div class="marco"><div class="s">Sem. 6</div><span>1ª leitura: desafio abaixo de 3 p.p. para; cupom fica se somar 15,6 p.p.</span></div>
         <div class="marco"><div class="s">Sem. 10</div><span>Escala ou retreino; WhatsApp em piloto</span></div>
       </div>
@@ -211,12 +211,13 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
 <!-- 5. PLANO E MÉTRICAS -->
 <section class="slide denso">
   <div class="topo"><span class="pergunta">5 · Quanto custa, quanto volta e como acompanhamos?</span><span class="num">05</span></div>
-  <h1>O desafio custa R$ 1.059 por ciclo e preserva R$ 72,6 mil; com o teste do cupom, custa R$ 9,8 mil e rende R$ 62,8 mil</h1>
+  <h1>O desafio custa R$ 1,4 mil por ciclo e preserva R$ 72,6 mil; com o teste do cupom, custa R$ 10,1 mil e rende R$ 62,5 mil</h1>
   <div class="corpo" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:auto 1fr">
     <table style="grid-column:1/3;font-size:.82em">
       <thead><tr><th>Segmento</th><th>Gatilho</th><th>Degrau e canal</th><th>Oferta (case)</th><th>Custo/contato</th><th>Métrica</th></tr></thead>
       <tbody>
         <tr><td>Regulares mensais (4.813)</td><td>todos · cupom sorteado nos 10% de maior score (≥ 0,1882)</td><td>push + e-mail, com GenAI</td><td>desafio, sem custo · cupom (30% × 3 meses) para 243 dos 479; 236 de controle</td><td>R$ 0,01 + oferta</td><td>saída 60 d × controle</td></tr>
+        <tr><td>Ar livre anuais (2.237)</td><td>todos</td><td>push + e-mail, com GenAI</td><td>desafio, sem custo</td><td>R$ 0,01</td><td>saída × controle (fora do ROI)</td></tr>
         <tr><td>Irregulares (teste)</td><td>sorteio do contato</td><td>push / e-mail</td><td>plano personalizado</td><td>R$ 0,01</td><td>volta a treinar</td></tr>
         <tr><td>Já desligou (A)</td><td>renovação desligada</td><td>high · CS (≤ 300/mês)</td><td>pausa de 60 dias, sem custo</td><td>R$ 18,00</td><td>religação</td></tr>
         <tr><td>Parados (não acordar)</td><td>qualquer contato sobe a saída</td><td>nenhum contato</td><td>—</td><td>R$ 0</td><td>churn estável</td></tr>
@@ -229,11 +230,11 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
         <tr><td>Uplift medido (IC 95%)</td><td>4,0 p.p.</td><td>6,5 p.p.</td><td>9,0 p.p.</td></tr>
         <tr><td>Saídas evitadas em 60 d</td><td>194</td><td>314</td><td>434</td></tr>
         <tr><td>Margem preservada (12 m)</td><td>R$ 44.900</td><td>R$ 72.606</td><td>R$ 100.311</td></tr>
-        <tr><td>Custo do ciclo (canal + IA + app)</td><td colspan="3">R$ 1.059,20 · com teste do cupom: R$ 9.785,33</td></tr>
-        <tr><td><b>Resultado, sem cupom</b></td><td>R$ 43.841</td><td><b>R$ 71.546</b></td><td>R$ 99.252</td></tr>
-        <tr><td>Resultado, com teste do cupom</td><td>R$ 35.115</td><td>R$ 62.820</td><td>R$ 90.525</td></tr>
+        <tr><td>Custo do ciclo (canal + IA + app)</td><td colspan="3">R$ 1.420,80 · com o teste do cupom: R$ 10.146,93 · completo: R$ 16.342</td></tr>
+        <tr><td><b>Resultado, sem cupom</b></td><td>R$ 43.480</td><td><b>R$ 71.185</b></td><td>R$ 98.890</td></tr>
+        <tr><td>Resultado, com teste do cupom</td><td>R$ 34.753</td><td>R$ 62.459</td><td>R$ 90.164</td></tr>
       </tbody></table>
-      <span class="nota">Quem fica vale R$ 230,93 (margem de R$ 29,72 × 7,8 meses pagos esperados em 12) · IA a R$ 0,15 por mensagem (2.232 tokens de saída, o maior medido no app) + R$ 285 de hospedagem por ciclo · cenários = IC de 95% do total de saídas evitadas, com as três faixas como amostras independentes · <b>payback:</b> 3 dias sem cupom, 1,0 mês com o teste do cupom (ROI 6,4x). Planilha com fórmulas no anexo.</span>
+      <span class="nota">Quem fica vale R$ 230,93 (margem de R$ 29,72 × 7,8 meses pagos esperados em 12) · IA a R$ 0,15 por mensagem (2.232 tokens de saída, o maior medido no app) + R$ 285 de hospedagem por ciclo · cenários = IC de 95% do total de saídas evitadas, com as três faixas como amostras independentes · <b>payback:</b> 5 dias sem cupom, 1,1 mês com o teste do cupom (ROI 6,2x).</span>
     </div>
     <div class="card verde">
       <span class="rot">Briefing GenAI · app do grupo</span>
@@ -250,7 +251,7 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
   <div class="topo"><span class="pergunta">6 · O que pode dar errado e qual é o plano B?</span><span class="num">06</span></div>
   <h1>O plano só deixa de se pagar se o contato evitar menos de 0,9 p.p. de saída; se o uplift cair, o plano B corta a oferta, não o modelo</h1>
   <div class="corpo c4">
-    <div class="card"><span class="tag coral" style="align-self:start">Uplift abaixo do previsto</span><span><b>Impacto:</b> −R$ 27,7 mil por ciclo no cenário pessimista (4,0 p.p.)</span><span><b>Sinal:</b> uplift × controle na sem. 6</span><span><b>Plano B:</b> abaixo de 3 p.p., fica só o desafio (R$ 1,1 mil por ciclo)</span></div>
+    <div class="card"><span class="tag coral" style="align-self:start">Uplift abaixo do previsto</span><span><b>Impacto:</b> −R$ 27,7 mil por ciclo no cenário pessimista (4,0 p.p.)</span><span><b>Sinal:</b> uplift × controle na sem. 6</span><span><b>Plano B:</b> abaixo de 3 p.p., fica só o desafio (R$ 1,4 mil por ciclo)</span></div>
     <div class="card"><span class="tag" style="align-self:start">Acordar o "não acordar"</span><span><b>Impacto:</b> ≈ 150 saídas a mais se os 515 forem contatados (+29,2 p.p.), ≈ R$ 34,7 mil</span><span><b>Sinal:</b> churn do grupo contatado &gt; controle</span><span><b>Plano B:</b> excluir e suspender o degrau</span></div>
     <div class="card"><span class="tag verde" style="align-self:start">Modelo envelhece</span><span><b>Impacto:</b> até R$ 8,7 mil de cupom por ciclo em quem ficaria</span><span><b>Sinal:</b> precisão no corte cai de 19,5% para perto de 10,5% (a saída média)</span><span><b>Plano B:</b> retreino mensal; volta ao Caminho A</span></div>
     <div class="card"><span class="tag cinza" style="align-self:start">LGPD · dado de saúde</span><span><b>Impacto:</b> multa de até 2% do faturamento (≈ R$ 118 mil/ano, art. 52) e reputação</span><span><b>Sinal:</b> opt-out e reclamações</span><span><b>Plano B:</b> minimização no prompt; revisão humana (art. 11 e 20)</span></div>
@@ -272,11 +273,11 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
           <tr><td>Limpeza (P, U, T)</td><td>Remover só duplicata comprovada; o resto fica marcado (<code>flag_*</code>)</td><td>Não apagar dado que pode ser verdadeiro</td><td>1.941 cobranças e 959 contas duplicadas fora; faturamento de set/26 = R$ 489.873,50</td></tr>
           <tr><td>Métrica (G1)</td><td>Churn = perdas no mês ÷ ativos no dia 1</td><td>É a métrica que a empresa acompanha</td><td>5,6% em 2025 e 6,6% em jan–set/26, iguais ao enunciado</td></tr>
           <tr><td>Personas (Y1–Y7)</td><td>Cinco personas; Parados por regra, as outras por k-means</td><td>Um só jogo de nomes no deck, no modelo e no app</td><td>14.753 pagantes em 30/09; 515 Parados</td></tr>
-          <tr><td>Modelo (J1–J11)</td><td>Uma random forest para a base toda; o evento de carência fica fora</td><td>A carência só existe em quem já vai sair: revelaria o desfecho</td><td>AUC 0,925 no teste</td></tr>
+          <tr><td>Modelo (J1–J11)</td><td>Uma random forest para a base toda; o evento de carência fica fora</td><td>A carência só existe em quem já vai sair: revelaria o desfecho</td><td>AUC 0,925 na base, quase toda pelo calendário; 0,68 nos mensais com renovação ligada, onde se age</td></tr>
           <tr><td>Campanha (I1–I6)</td><td>Efeito = contatados − controle sorteado, por persona e por faixa de risco</td><td>Só o sorteio separa o efeito do contato de quem ficaria de qualquer jeito</td><td>Regulares mensais −6,5 p.p.; Parados +29,2 p.p.</td></tr>
-          <tr><td>Quem contatar (B9–B11)</td><td>Parados sem contato; push + e-mail; WhatsApp só em piloto</td><td>O canal medido foi push + e-mail; nos Parados o contato aumenta a saída</td><td>4.813 Regulares mensais contatados; 0 Parados</td></tr>
-          <tr><td>Cupom (B10, B25)</td><td>Sorteado entre os 10% de maior score dos Regulares mensais</td><td>O cupom custa R$ 35,91 e o que ele soma ao desafio nunca foi medido</td><td>479 elegíveis (≥ 0,1882): 243 com cupom, 236 de controle</td></tr>
-          <tr><td>ROI (B17–B24)</td><td>Saídas evitadas = pessoas × efeito da faixa; quem fica vale a margem dos meses esperados</td><td>Nada de conversão de 100% nem de 12 meses cheios</td><td>314 saídas evitadas e R$ 62,8 mil de resultado por ciclo</td></tr>
+          <tr><td>Quem contatar (B9–B11)</td><td>Parados sem contato; push + e-mail; WhatsApp só em piloto</td><td>O canal medido foi push + e-mail; nos Parados o contato aumenta a saída</td><td>4.813 Regulares mensais e 2.237 anuais ao ar livre contatados; 0 Parados</td></tr>
+          <tr><td>Cupom (B10, B25)</td><td>Sorteado entre os 10% de maior score dos Regulares mensais</td><td>O cupom custa R$ 35,91 e, sozinho, não superou o desafio na campanha</td><td>479 elegíveis (≥ 0,1882): 243 com cupom, 236 de controle</td></tr>
+          <tr><td>ROI (B17–B24)</td><td>Saídas evitadas = pessoas × efeito da faixa; quem fica vale a margem dos meses esperados</td><td>Nada de conversão de 100% nem de 12 meses cheios</td><td>314 saídas evitadas e R$ 62,5 mil de resultado por ciclo</td></tr>
           <tr><td>App (AP4, AP9, AP12)</td><td>A mesma regra do deck no app; teste dos Irregulares com controle sorteado</td><td>Segmento → risco → oferta → mensagem na mesma linha</td><td>930 contatados e 955 de controle, sem mensagem</td></tr>
         </tbody>
       </table>
@@ -318,7 +319,7 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
 <!-- ANEXO C · O TESTE DO CUPOM -->
 <section class="slide">
   <div class="topo"><span class="pergunta">Anexo C · dá para testar o cupom dentro do orçamento?</span><span class="num">C</span></div>
-  <h1>O desafio custa R$ 48 de envio e evita 314 saídas; o cupom é a parte cara e nunca foi medido sozinho</h1>
+  <h1>O desafio custa R$ 48 de envio e evita 314 saídas; o cupom é a parte cara e, sozinho, não superou o desafio</h1>
   <div class="corpo" style="grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:auto 1fr">
     <div class="card borda" style="font-size:.9em">
       <span class="rot">As três faixas, com o efeito que a campanha mediu</span>
@@ -337,7 +338,7 @@ ul.l{padding-left:1.1em;display:flex;flex-direction:column;gap:.3em}
       <span class="rot">O que o cupom tem que provar</span>
       <span>R$ 35,91 de cupom = <b>1,2 meses de margem</b> por pessoa (R$ 29,72).</span>
       <span>Para se pagar em 12 meses, precisa evitar <b>1 saída a mais a cada 6 pessoas</b> (15,6 p.p.) só dele, porque quem fica vale R$ 230,93, não 12 meses cheios.</span>
-      <span>O total medido na faixa alta é −7,7 p.p., e dentro disso está o desafio grátis. Quanto o cupom soma, ninguém mediu.</span>
+      <span>Sozinho, o cupom deu −9,3 p.p. ao ar livre e −5,6 em ambiente fechado, contra −6,1 e −7,7 do desafio: longe de 15,6 p.p. Somado ao desafio, ninguém mediu.</span>
       <span class="nota" style="color:#d9d4e6">Fonte: case v1 §03 (oferta) e I6 para o efeito por faixa.</span>
     </div>
     <div class="card verde" style="font-size:.88em">

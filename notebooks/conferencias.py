@@ -186,7 +186,10 @@ if arq.exists() and (OURO / "scores_floresta.csv").exists():
     confere("vitrine_app: pagantes ativos em 30/09", 14753, len(ap))
     confere("vitrine_app: score igual ao de scores_floresta (AP2)", True,
             bool(np.allclose(ap.set_index("user_id").score.reindex(s30.index), s30)))
-    confere("vitrine_app: Regulares mensais com desafio (B10)", 4813, int(ap.oferta.str.startswith("desafio").sum()))
+    confere("vitrine_app: Regulares mensais com desafio (B10)", 4813,
+            int((ap.oferta.str.startswith("desafio") & (ap.plano == "mensal")).sum()))
+    confere("vitrine_app: Regulares ao ar livre anuais com desafio (AP16)", True,
+            bool((ap[(ap.segmento == "Regulares ao ar livre") & (ap.plano == "anual")].oferta == "desafio de 6 semanas").all()))
     sort = ap.motivo.str.contains("B25")
     confere("vitrine_app: elegíveis ao cupom, os 10% de maior score (B10, AP5)", 479, int(sort.sum()))
     confere("vitrine_app: sorteio do cupom, cupom e controle (B25)", [243, 236],

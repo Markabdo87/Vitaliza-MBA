@@ -182,7 +182,7 @@ ul{padding-left:20px;max-width:75ch}li{margin-bottom:6px}
 <section class="band tech"><div class="wrap">
   <h2>Como o app funciona</h2>
   <details><summary>Modelo, regra e mensagem</summary>
-    <p>A chance de sair é o score da random forest do grupo (300 árvores, decisões J1–J11), rodando aqui no navegador: a chance de a assinatura encerrar até 29/11/2026, para os pagantes ativos em 30/09/2026. A decisão segue o plano do Board Deck (B9–B11, AP4–AP9) e a mensagem é escrita por Claude só para quem o plano manda contatar: push + e-mail, ou roteiro para o atendente no CS.</p>
+    <p>A chance de sair é o score da random forest do grupo (300 árvores, decisões J1–J11), rodando aqui no navegador: a chance de a assinatura encerrar até 29/11/2026, para os pagantes ativos em 30/09/2026. A decisão segue o plano do Board Deck (B9–B11, AP4–AP9, AP16) e a mensagem é escrita por Claude só para quem o plano manda contatar: push + e-mail, ou roteiro para o atendente no CS.</p>
     <p>É a versão de navegador do app oficial (<code>app/app.py</code>): mesma base, mesma regra e mesmo prompt, conferidos contra o Python por <code>app/web/confere.js</code>.</p>
     <p>Faixas de risco: baixo abaixo de 10%, médio de 10% a 20%, alto a partir de 20%. As barras do passo 2 trocam cada variável pela mediana do segmento e medem a diferença no score (AP6); variáveis parecidas se substituem (J10).</p>
     <p id="motivo_tec"></p>
@@ -191,7 +191,7 @@ ul{padding-left:20px;max-width:75ch}li{margin-bottom:6px}
   <details><summary>Limites</summary>
     <ul>
       <li><strong>O score ordena melhor do que acerta.</strong> AUC 0,925 na base toda, mas 0,68 nos mensais com renovação ligada (0,64 no teste separado no tempo): boa parte do acerto vem de quem já desligou a renovação (J6–J7).</li>
-      <li><strong>Recall no desafio, precisão no cupom.</strong> O desafio custa R$ 0,01 e vai a todos os Regulares mensais; o cupom custa R$ 35,91 por falso positivo e é sorteado entre os 10% de maior score: metade recebe, metade é o controle (B10, B25).</li>
+      <li><strong>Recall no desafio, precisão no cupom.</strong> O desafio custa R$ 0,01 e vai a todos os Regulares mensais e aos anuais ao ar livre; o cupom custa R$ 35,91 por falso positivo e é sorteado entre os 10% de maior score: metade recebe, metade é o controle (B10, B25).</li>
       <li><strong>Efeito medido só em push + e-mail</strong> (campanha de 10/08). WhatsApp fica fora até um piloto com controle (B11).</li>
       <li><strong>A mensagem não fala de saúde</strong> nem usa o objetivo do cadastro (B7); uma conferência automática marca qualquer desvio do briefing antes do envio.</li>
       <li><strong>A simulação refaz score, segmento e decisão</strong>, mas a vaga no CS do "Já desligou" e os sorteios (teste dos Irregulares e do cupom) ficam os do assinante real.</li>

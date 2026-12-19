@@ -57,10 +57,15 @@ EXEMPLOS = {  # os três clientes do slide 4 do Board Deck (scores_floresta.csv,
 }
 
 PERSONAS = {  # descrição de cada persona (artefatos/09_personas.html), usada no briefing da IA
-    "Parados": "não treina há 12 semanas ou mais; quase todos no plano anual",
-    "Irregulares": "treina pouco mais de uma vez por semana, quase sempre ao ar livre, há menos de um ano no app",
-    "Regulares ao ar livre": "treina perto de 3 vezes por semana, corre, caminha ou pedala, cerca de 6 meses de casa",
-    "Regulares em ambiente fechado": "treina 2 a 3 vezes por semana com força, funcional ou yoga, cerca de 7 meses de casa",
+    "Parados": "não treina desde o cadastro ou há 12 semanas ou mais; quase todos no plano anual; hipótese do grupo: "
+               "o objetivo com data já passou",
+    "Irregulares": "treina pouco mais de uma vez por semana, quase sempre ao ar livre, há menos de um ano no app; "
+                   "hipótese do grupo: o hábito ainda não se firmou",
+    "Regulares ao ar livre": "treina perto de 3 vezes por semana ao ar livre, cerca de 6 meses de casa; hipótese do grupo: "
+                             "quando a prova ou meta com data passa, falta o próximo objetivo",
+    "Regulares em ambiente fechado": "treina 2 a 3 vezes por semana em ambiente fechado, cerca de 7 meses de casa; "
+                                     "hipótese do grupo: a rotina ainda é recente e, no mensal, o reajuste de março pesa "
+                                     "a cada cobrança",
     "Veteranos": "assina há mais de 4 anos e treina cerca de 2 vezes por semana",
     "Já desligou": "desligou a renovação automática; a assinatura termina no fim do período pago",
 }
