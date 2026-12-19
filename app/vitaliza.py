@@ -56,7 +56,7 @@ EXEMPLOS = {  # os três clientes do slide 4 do Board Deck (scores_floresta.csv,
     "u_c29dc8c1": "Cliente 3 · Parados, anual (não acordar)",
 }
 
-PERSONAS = {  # descrição de cada persona (artefatos/09_personas.html), usada no briefing da IA
+PERSONAS = {  # descrição de cada persona (artefatos/analises/09_personas.html), usada no briefing da IA
     "Parados": "não treina desde o cadastro ou há 12 semanas ou mais; quase todos no plano anual; hipótese do grupo: "
                "o objetivo com data já passou",
     "Irregulares": "treina pouco mais de uma vez por semana, quase sempre ao ar livre, há menos de um ano no app; "

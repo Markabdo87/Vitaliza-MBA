@@ -2,7 +2,7 @@
 
 Não gera tabela. Lê `segmentos.csv`, `segmentos_kmeans.csv`, `churn_mensal.csv`, `saidas.csv` e
 `assinantes_30jun26.csv` (ouro) e o relatório em
-`artefatos/customer_segmentation_report.html` (gerado pelo `relatorio_segmentacao.py`),
+`artefatos/analises/customer_segmentation_report.html` (gerado pelo `relatorio_segmentacao.py`),
 recalcula os números citados
 (tamanho e saída de cada persona, intervalos de Wilson, medianas, listas, cruzamento entre os
 dois k-means, churn médio por tipo e plano, antecedência, tempo de casa e AUC) e confere se cada
@@ -33,7 +33,7 @@ from sklearn.metrics import adjusted_rand_score, roc_auc_score
 
 from _ouro import OURO, PRATA, RAIZ
 
-RELATORIO = RAIZ / "artefatos" / "customer_segmentation_report.html"
+RELATORIO = RAIZ / "artefatos" / "analises" / "customer_segmentation_report.html"
 REF = "2026-07-31"
 PERSONAS = ["Parados", "Ativos ao ar livre", "Ativos em ambiente fechado", "Veteranos"]
 ATIVOS = PERSONAS[1:3]

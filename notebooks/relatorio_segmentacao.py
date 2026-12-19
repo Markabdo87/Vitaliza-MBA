@@ -20,12 +20,12 @@ Lê (ouro e uma tabela de prata):
     dados/2.prata/assinaturas.csv         pagantes ativos no período (denominador de cobrança)
     dados/2.prata/eventos_assinatura.csv  religou sozinho nos 60 dias (lista "Já desligou")
 Escreve:
-    artefatos/customer_segmentation_report.html
+    artefatos/analises/customer_segmentation_report.html
 
-O produto vai para `artefatos/`, ao lado das páginas numeradas do ouro (`00`–`06`), e não para
+O produto vai para `artefatos/analises/`, ao lado das páginas numeradas do ouro (`00`–`06`), e não para
 `estudos-analises/`: é entrega da semana 5, não rascunho. Fica sem número para não disputar a
 numeração com as páginas de análise. Por isso os links do template são para as páginas irmãs
-(`00_historia_da_eda.html`, `04_segmentos.html`), relativos a `artefatos/`.
+(`00_historia_da_eda.html`, `04_segmentos.html`), relativos a `artefatos/analises/`.
 
 O que é dinâmico e o que é fixo
 -------------------------------
@@ -72,7 +72,7 @@ from _ouro import OURO, PRATA, RAIZ, ler_prata
 from pesquisa_saida_prata import tema
 
 TEMPLATE = RAIZ / "estudos-analises" / "customer_segmentation_report.template.html"
-SAIDA = RAIZ / "artefatos" / "customer_segmentation_report.html"
+SAIDA = RAIZ / "artefatos" / "analises" / "customer_segmentation_report.html"
 
 REF = "2026-07-31"
 REF_FIM = "2026-09-30"

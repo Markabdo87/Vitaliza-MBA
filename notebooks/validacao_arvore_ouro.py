@@ -1,4 +1,4 @@
-"""Ouro -> ouro: validacao_arvore.csv (um corte de score) + artefatos/08_validacao_arvore.html.
+"""Ouro -> ouro: validacao_arvore.csv (um corte de score) + artefatos/analises/08_validacao_arvore.html.
 
 Pergunta: na persona Ativos ao ar livre · mensal, uma árvore de decisão separa quem decide sair
 em 60 dias? Em cada corte de score, quanto o modelo acerta (precisão), quanto ele vê (recall) e

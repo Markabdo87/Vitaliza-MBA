@@ -297,7 +297,7 @@ Notebook: `notebooks/tickets_suporte_prata.py`. Bronze: 4.422 linhas · prata: 4
 
 Notebook: `notebooks/churn_mensal_ouro.py`. Grão: mês × recorte (total, plano, canal,
 plano × canal, método) × segmento; ago/2024–set/2026, 338 linhas. Artefato:
-`artefatos/01_churn_mensal.html`.
+`artefatos/analises/01_churn_mensal.html`.
 
 | # | Problema | Decisão | Motivo | Efeito na contagem |
 |---|---|---|---|---|
@@ -315,7 +315,7 @@ Média mensal de churn, 2025 → jan–set/2026: mensal 8,97% → 10,83% (+1,86 
 ## Quem saiu em jul–set/2026 (ouro) (`2.prata/*` → `3.ouro/assinantes_30jun26.csv`)
 
 Notebook: `notebooks/assinantes_30jun26_ouro.py`. Grão: um assinante pagante ativo em
-30/06/2026; 14.059 linhas, 34 colunas. Artefato: `artefatos/02_quem_saiu.html`. Conceitos e
+30/06/2026; 14.059 linhas, 34 colunas. Artefato: `artefatos/analises/02_quem_saiu.html`. Conceitos e
 debate de método: `memorial.md`, etapa 02.
 
 | # | Problema | Decisão | Motivo | Efeito na contagem |
@@ -338,7 +338,7 @@ com treino); só entre quem estava com a renovação ligada em 30/06, 0,67 (K7).
 ## Por que saem (ouro) (`2.prata/*` → `3.ouro/saidas.csv`)
 
 Notebook: `notebooks/saidas_ouro.py`. Grão: uma assinatura paga encerrada (= um `user_id`);
-17.830 linhas, 07/07/2024–30/09/2026. Artefato: `artefatos/03_por_que_saem.html`. Conceitos e
+17.830 linhas, 07/07/2024–30/09/2026. Artefato: `artefatos/analises/03_por_que_saem.html`. Conceitos e
 debate de método: `memorial.md`, etapa 03.
 
 | # | Problema | Decisão | Motivo | Efeito na contagem |
@@ -362,7 +362,7 @@ tema; dos 187 que marcaram `preco` e comentaram, 2 falam de cobrança.
 ## Variáveis antes de agrupar (ouro) (`3.ouro/segmentos.csv` + `3.ouro/segmentos_kmeans.csv` → `3.ouro/variaveis.csv`)
 
 Notebook: `notebooks/variaveis_ouro.py`. Grão: variável × base × transformação, 116 linhas. Artefato:
-`artefatos/03b_variaveis.html`; resumo na seção 7 de `artefatos/00_historia_da_eda.html`. Base: os 11.688
+`artefatos/analises/03b_variaveis.html`; resumo na seção 7 de `artefatos/analises/00_historia_da_eda.html`. Base: os 11.688
 pagantes de L1 em 31/07/2026. Responde à devolutiva do Artefato 1: assimetria e ausência de treino.
 
 | # | Problema | Decisão | Motivo | Efeito na contagem |
@@ -375,7 +375,7 @@ pagantes de L1 em 31/07/2026. Responde à devolutiva do Artefato 1: assimetria e
 ## Personas em uso no Artefato 2 (ouro) (`3.ouro/segmentos.csv` + `3.ouro/segmentos_kmeans.csv` + prata → `3.ouro/segmentos_personas.csv`)
 
 Notebook: `notebooks/segmentos_personas_ouro.py`. Grão: assinante pagante ativo × data de referência (31/07 e
-30/09/2026), 28.785 linhas. Artefato: `artefatos/09_personas.html`. Responde à devolutiva do Artefato 1.
+30/09/2026), 28.785 linhas. Artefato: `artefatos/analises/09_personas.html`. Responde à devolutiva do Artefato 1.
 As segmentações L e N seguem no repo como foram entregues; o plano da semana 10 usa esta.
 
 | # | Problema | Decisão | Motivo | Efeito na contagem |
@@ -397,7 +397,7 @@ ar livre e 519 Ativos em ambiente fechado de L.
 ## Modelo de churn (ouro) (prata + `3.ouro/segmentos_personas.csv` → `3.ouro/scores_floresta.csv`)
 
 Notebooks: `notebooks/treino_floresta_ouro.py`, com `_base_modelo.py` (variáveis em qualquer data) e `_floresta.py` (algoritmo).
-Grão: assinante × data de referência, 28.785 linhas. Artefato: `artefatos/10_floresta.html`.
+Grão: assinante × data de referência, 28.785 linhas. Artefato: `artefatos/analises/10_floresta.html`.
 
 | # | Problema | Decisão | Motivo | Efeito na contagem |
 |---|---|---|---|---|
@@ -416,7 +416,7 @@ Grão: assinante × data de referência, 28.785 linhas. Artefato: `artefatos/10_
 ## Campanha de ago/26 por persona (ouro) (`3.ouro/segmentos_personas.csv` + prata → `3.ouro/uplift_personas.csv`)
 
 Notebook: `notebooks/uplift_personas_ouro.py`. Grão: quadro × persona × plano × oferta, 56 linhas. Artefato:
-`artefatos/11_campanha_personas.html`.
+`artefatos/analises/11_campanha_personas.html`.
 
 | # | Problema | Decisão | Motivo | Efeito na contagem |
 |---|---|---|---|---|
@@ -434,9 +434,9 @@ Regulares ao ar livre 13,9% → 9,3% (−4,6) · Regulares em ambiente fechado 1
 4,0% (−2,9). Nos mensais, −7,3 ao ar livre e −5,7 em ambiente fechado. Quem já tinha desligado não religa mais com o
 contato (5,8% × 5,5%).
 
-## Artefato 1 corrigido (`3.ouro/*` + prata → `artefatos/artefato_1_corrigido.html`)
+## Artefato 1 corrigido (`3.ouro/*` + prata → `artefatos/analises/artefato_1_corrigido.html`)
 
-Notebook: `notebooks/artefato_1_corrigido.py`, depois do laço do ouro. Comparação com o original: `artefatos/09_personas.html`,
+Notebook: `notebooks/artefato_1_corrigido.py`, depois do laço do ouro. Comparação com o original: `artefatos/analises/09_personas.html`,
 seção 5.
 
 | # | Problema | Decisão | Motivo | Efeito na contagem |
@@ -449,7 +449,7 @@ seção 5.
 ## Segmentação (ouro) (`2.prata/*` → `3.ouro/segmentos.csv`)
 
 Notebook: `notebooks/segmentos_ouro.py`. Grão: um assinante pagante ativo × data de referência
-(31/07/2026 e 30/09/2026); 28.785 linhas, 18 colunas. Artefato: `artefatos/04_segmentos.html`.
+(31/07/2026 e 30/09/2026); 28.785 linhas, 18 colunas. Artefato: `artefatos/analises/04_segmentos.html`.
 Conceitos e debate de método: `memorial.md`, etapa 04. Segue o roteiro da aula 3 (29/10/2026).
 
 | # | Problema | Decisão | Motivo | Efeito na contagem |
@@ -472,7 +472,7 @@ no cartão: 17,2%. Já desligou: 32,3% expiraram em 60 dias, 6,9% religaram.
 ## Segmentos k-means (ouro) (prata → `3.ouro/segmentos_kmeans.csv`)
 
 Notebook: `notebooks/segmentos_kmeans_ouro.py`. Grão: assinante × data de referência
-(31/07/2026 e 30/09/2026), 28.785 linhas. Artefato: `artefatos/05_segmentos_kmeans.html`.
+(31/07/2026 e 30/09/2026), 28.785 linhas. Artefato: `artefatos/analises/05_segmentos_kmeans.html`.
 
 | # | Problema | Decisão | Motivo | Efeito na contagem |
 |---|---|---|---|---|
@@ -498,7 +498,7 @@ mensal, Parados saem 47,0% contra 12,5% dos Engajados. Base de 30/09: 8.447 · 3
 
 Notebook: `notebooks/conciliacao_segmentos.py`. Grão: segmento L × segmento N × data de
 referência (31/07 e 30/09/2026), 36 linhas. Cruza `segmentos.csv` (decisões L1–L8) com `segmentos_kmeans.csv` (N1–N7). Página:
-`artefatos/customer_segmentation_report.html`, seção 04.
+`artefatos/analises/customer_segmentation_report.html`, seção 04.
 
 | # | Problema | Decisão | Motivo | Efeito na contagem |
 |---|---|---|---|---|
@@ -514,7 +514,7 @@ dos Engajados.
 ## Segmentos por plano (ouro) (`3.ouro/segmentos.csv` + `3.ouro/segmentos_kmeans.csv` → `3.ouro/segmentos_plano.csv`)
 
 Notebook: `notebooks/segmentos_plano_ouro.py`. Grão: persona L × plano em 31/07/2026;
-8 combinações. Página: `artefatos/07_segmentos_por_plano.html`.
+8 combinações. Página: `artefatos/analises/07_segmentos_por_plano.html`.
 
 | # | Problema | Decisão | Motivo | Efeito na contagem |
 |---|---|---|---|---|
@@ -525,7 +525,7 @@ Notebook: `notebooks/segmentos_plano_ouro.py`. Grão: persona L × plano em 31/0
 Notebook: `notebooks/recusas_cobranca_ouro.py`. Grão: uma cobrança recusada; jul/2024–set/2026,
 3.250 linhas de 3.013 assinantes. Saídas: `dados/3.ouro/recusas_cobranca.csv`, a planilha
 `dados/3.ouro/recusas_cobranca.xlsx` (abas `recusas`, `resumo_mensal`, `resumo_canal`,
-`regras`) e o artefato `artefatos/06_recusas_cobranca.html`.
+`regras`) e o artefato `artefatos/analises/06_recusas_cobranca.html`.
 
 | # | Problema | Decisão | Motivo | Efeito na contagem |
 |---|---|---|---|---|
@@ -555,7 +555,7 @@ quebrar. Rode depois de mexer em qualquer notebook.
 ## Validação com árvore de decisão (ouro) (`3.ouro/segmentos.csv` + `segmentos_kmeans.csv` + prata da campanha → `3.ouro/validacao_arvore.csv`)
 
 Notebook: `notebooks/validacao_arvore_ouro.py`. Grão: um corte de score da árvore. Artefato:
-`artefatos/08_validacao_arvore.html`. Serve para formular a hipótese de precisão × recall levada
+`artefatos/analises/08_validacao_arvore.html`. Serve para formular a hipótese de precisão × recall levada
 à Tecnologia (Aula 7, 24/11/2026); não é o modelo final.
 
 | # | Problema | Decisão | Motivo | Efeito na contagem |
@@ -579,7 +579,7 @@ pelo CAC (H7): o desafio rende mais que o cupom em todo corte (melhor: contatar 
 R$ 6.643 no teste); o cupom aceito só por quem clica rende no máximo R$ 3.637 (corte 0,38, 68% contatados,
 recall 84%); com o cupom usado por todos, nenhum corte paga a oferta.
 
-## Board Deck (Artefato 2) (`3.ouro/*` → `artefatos/board_deck_mock.html`)
+## Board Deck (Artefato 2) (`3.ouro/*` → `artefatos/entrega/negocios/board_deck.html`)
 
 Deck de 6 slides para o Conselho (entrega 18/12/2026). Base financeira: **case v1** (14.753
 assinantes, CAC R$ 118, CRM de R$ 40 mil/mês), como pedem o passo a passo v1 (02/12) e a Aula 9
@@ -598,7 +598,7 @@ assinantes, CAC R$ 118, CRM de R$ 40 mil/mês), como pedem o passo a passo v1 (0
 | B9 | Quem é o grupo "não acordar" | **Parados**, e só eles: saíram 7,1% sem contato e 36,3% com contato (+29,2 p.p.), nas três ofertas (I1–I4) | O passo a passo pede o grupo "não acordar" de Siegel e a campanha de ago/26 dá a evidência; o problema é o contato, não a oferta | 515 em 30/09, 153 saídas esperadas; nenhum contato, R$ 0 de custo |
 | B10 | Caminho, canal e threshold da recomendação | **Caminho B** nos Regulares mensais (4.813 em 30/09): **desafio por push + e-mail para todos** (R$ 48,13/mês) e **cupom só nos 10% de maior risco**, score ≥ **0,188** (479 pessoas, R$ 17,2 mil/mês); Parados fora; WhatsApp só como piloto, com controle. Na semana 6, se o uplift ficar abaixo de −3 p.p., corta a oferta, não o modelo | Efeito firme só nos mensais dos Regulares (−7,3 e −5,7 p.p.), e ele foi medido em **push + e-mail**: a campanha não testou WhatsApp (I1–I3). **Decidido em 14/12/2026: o grupo topou o caminho e os canais** na mensagem de 14/12. O corte deixou de ser o 0,129 do teto de WhatsApp: cupom para os 1.474 acima de 0,129 custaria R$ 52,9 mil e estouraria os R$ 40 mil; o cupom só cabe até 1.113 pessoas | corta a oferta, não o modelo, se o uplift ficar abaixo de −3 p.p. na semana 6 (premissa do grupo; o menor efeito firme medido foi −5,7) |
 | B11 | WhatsApp | **Não usar** no plano, só em piloto com controle e até 1.500 mensagens/mês (R$ 600 sem oferta) | Canal novo, sem efeito medido; a campanha de 10/08 foi só push + e-mail | 1.474 acima de 0,129 é onde o teto encheria, mas nenhum resultado sustenta o canal |
-| B13 | Como a conta do ROI foi montada | ~~**Margem conservadora** de R$ 29,72 (mensal da loja, R$ 33,92 − R$ 4,20), horizonte de **12 meses**, custo de IA por mensagem de R$ 0,005 (1.200 tokens de entrada a R$ 2,50/mi e 200 de saída a R$ 10/mi) e churn sem ação de **15,83%** (controle da campanha, ponderado pelas três faixas). Os três cenários mudam **só** o efeito: 2,2 · 6,5 · 10,7 p.p., que são os limites do IC de 95% do efeito medido, ponderado~~ → **revista em B17–B18 (14/12/2026)**: as saídas evitadas multiplicavam o efeito (já em p.p. contra o controle) pelo churn mais uma vez, e os 12 meses de margem não descontavam o churn de quem fica | O guia pede premissas escritas e nenhuma conversão de 100%. Usar o piso de margem deixa o número defensável ao Conselho; o mix 70/30 daria R$ 31,09 e subiria o ROI 4,6% | Planilha `artefatos/anexos/ROI_plano_retencao.xlsx`, com fórmulas abertas. Realista: 49,5 saídas evitadas em 60 dias e R$ 17.662 de margem preservada em 12 meses, por R$ 72 de custo sem cupom. Com cupom, o líquido do ano fica em R$ 389 no realista, −R$ 11.295 no pessimista e R$ 11.801 no otimista |
+| B13 | Como a conta do ROI foi montada | ~~**Margem conservadora** de R$ 29,72 (mensal da loja, R$ 33,92 − R$ 4,20), horizonte de **12 meses**, custo de IA por mensagem de R$ 0,005 (1.200 tokens de entrada a R$ 2,50/mi e 200 de saída a R$ 10/mi) e churn sem ação de **15,83%** (controle da campanha, ponderado pelas três faixas). Os três cenários mudam **só** o efeito: 2,2 · 6,5 · 10,7 p.p., que são os limites do IC de 95% do efeito medido, ponderado~~ → **revista em B17–B18 (14/12/2026)**: as saídas evitadas multiplicavam o efeito (já em p.p. contra o controle) pelo churn mais uma vez, e os 12 meses de margem não descontavam o churn de quem fica | O guia pede premissas escritas e nenhuma conversão de 100%. Usar o piso de margem deixa o número defensável ao Conselho; o mix 70/30 daria R$ 31,09 e subiria o ROI 4,6% | Planilha `artefatos/entrega/negocios/ROI_plano_retencao.xlsx`, com fórmulas abertas. Realista: 49,5 saídas evitadas em 60 dias e R$ 17.662 de margem preservada em 12 meses, por R$ 72 de custo sem cupom. Com cupom, o líquido do ano fica em R$ 389 no realista, −R$ 11.295 no pessimista e R$ 11.801 no otimista |
 | B12 | Testar o cupom em paralelo ao desafio | **Alternativa registrada** no anexo C do deck: desafio por push + e-mail para os 4.813 (R$ 48,13) e cupom sorteado em **metade da faixa alta** (798 pessoas, R$ 28.656), com os outros 799 de controle; total R$ 28,7 mil, sobram R$ 11,3 mil dos R$ 40 mil. **Proposto: falta o grupo decidir** | O cupom custa R$ 35,91, ou **1,2 meses de margem** por pessoa, e o que ele acrescenta ao desafio grátis nunca foi medido: a campanha mediu as ofertas juntas (−7,7 p.p. na faixa alta, IC de −12,5 a −2,9) | 312 saídas evitadas pelo desafio em 60 dias, R$ 9,3 mil de margem/mês. O teste distingue 4 p.p. ou mais; para se pagar em 12 meses o cupom precisa de 10 p.p. |
 | B14 | Câmbio da conta de custo de IA no ROI (slide 5) | **Premissa do grupo**: R$ 5,70 por US$ (PTAX de venda de 04/12/2026 = R$ 5,6934, Banco Central, arredondada). A H5 (validação da árvore) segue com R$ 5,50 e não é refeita | Os preços das APIs são em dólar e o enunciado não dá câmbio (seção 03 manda usar a tabela do provedor); usar a cotação mais recente da data do deck | Custo de IA por mês, opção A (Claude Sonnet 5.5): R$ 261,87, contra R$ 252,68 com R$ 5,50 (+R$ 9,19); B e C: +R$ 6,57 e +R$ 6,75 |
 | B15 | Tokens a mais por teste, regeração e erro de formato | **Premissa do grupo, confirmada (decidido pelo grupo em 16/12/2026)**: multiplicar os tokens de todas as tarefas de IA por 1,10 | O volume medido na prata é o mínimo; produção sempre reprocessa parte. Medir na amostra rotulada e trocar pelo número real | +10% no custo de tokens: +R$ 10,85/mês na opção A, +R$ 4,07 na B e +R$ 4,54 na C |
@@ -614,7 +614,7 @@ assinantes, CAC R$ 118, CRM de R$ 40 mil/mês), como pedem o passo a passo v1 (0
 | B25 | Cupom do plano recomendado: sorteio entre os 10% de maior score (revê B10, B12 e B19) | Desafio por push + e-mail para os 4.813 Regulares mensais; entre os **479 elegíveis** (score ≥ 0,1882), o cupom é **sorteado**: md5 do `user_id` ímpar recebe desafio + cupom (**243**), par fica só com o desafio (**236**, controle do cupom). Mesmo sorteio da AP9, com o lado trocado, para o cliente 1 do deck continuar no braço do cupom. Regra de escala da B24 (15,6 p.p. sobre o desafio) na semana 6. **Aceito (decidido pelo grupo em 17/12/2026).** | O cupom para os 479 (B10) custava R$ 17,2 mil sem nunca medir o que soma ao desafio; o teste do anexo C na faixa alta (B12) custava R$ 31,0 mil. Com ~240 por braço o teste distingue 6,1 p.p., bem abaixo dos 15,6 p.p. que pagam o cupom: mede o que precisa decidir pela metade do custo | `vitrine_app.csv`: 243 cupom e 236 controle; ROI: custo do plano recomendado R$ 9.785,33 (antes R$ 18.259,49), resultado R$ 35.115 / 62.820 / 90.525 (antes 26.641 / 54.346 / 82.051), ROI realista 6,4x, payback de 1,0 mês. O motivo mais longo no prompt sobe o plano mínimo de R$ 1.058,60 para R$ 1.059,20 |
 | B26 | Texto do deck depois da revisão da banca (17/12/2026) | (1) slide 2: a saída de cada persona aparece **sem contato** (controle da campanha de 10/08) ao lado da observada, que inclui a campanha: sem contato os Parados saem 7,1% e não 29,7%; título refeito; (2) slide 4: o cupom sozinho foi medido (−9,3 e −5,6 p.p. contra −6,1 e −7,7 do desafio) e sai a comparação do custo de 3 meses do cupom com o teto mensal do CRM; precisão e recall são out-of-bag de 31/07, não do teste; (3) slide 3: sem o "≈ R$ 31 mil/mês", porque o valor é de 12 meses; (4) slide 1: a alta do churn é dentro dos planos (mensal 8,97% → 10,83%, anual 2,63% → 3,33%; com o mix de 2026 e as taxas de 2025 daria 5,4%), não troca de mix; (5) anexo A: AUC 0,925 na base e 0,68 onde se age; (6) anexo C: o cupom sozinho não superou o desafio. **Proposto, falta o grupo aprovar** | Revisão independente do deck, do modelo e da segmentação contra a rubrica | sem número novo além da AP16 |
 
-Planilha única do slide 5: `artefatos/anexos/ROI_plano_retencao.xlsx`, gerada por `notebooks/roi_retencao.py` (lê `vitrine_app.csv` e
+Planilha única do slide 5: `artefatos/entrega/negocios/ROI_plano_retencao.xlsx`, gerada por `notebooks/roi_retencao.py` (lê `vitrine_app.csv` e
 `uplift_faixas.csv` do ouro; fórmulas abertas, premissas em azul com a fonte; o notebook refaz a conta em Python e as duas batem).
 Resultado do realista por ciclo de 60 dias: receita preservada **R$ 72.606** no horizonte de 12 meses. Plano recomendado (desafio + cupom
 nos 479): resultado **R$ 54.841**, ROI **3,1x**, payback de 1,9 mês (pessimista R$ 7.362 e 0,4x; otimista R$ 102.281 e 5,8x). Sem o
@@ -696,7 +696,7 @@ Notebook: `notebooks/app_clientes.py`, com a regra de contato em `notebooks/_pla
   hipóteses de saída do Artefato 1 corrigido (a rubrica pede "hipótese clara de driver"); (2) slide 5 mostra o custo do plano completo
   (R$ 15.980, com Irregulares, CS do Já desligou e piloto de WhatsApp), porque essas linhas estão na tabela e ficavam fora dos R$ 9,8 mil;
   (3) na impressão a fonte do slide cai de 20 para 18,5 px: no Chromium headless, os slides 2, 5 e os anexos A e C passavam por cima do
-  rodapé. PDF em `artefatos/board_deck.pdf`. A página do app do Marcos (16/12) é anterior ao sorteio do cupom (B25) e não pôde ser
+  rodapé. PDF em `artefatos/entrega/negocios/board_deck.pdf`. A página do app do Marcos (16/12) é anterior ao sorteio do cupom (B25) e não pôde ser
   republicada daqui (é de outra conta); versão atual, com os dados de `vitrine_app_ouro.py` regerados e `confere.js` sem diferença:
   https://claude.ai/artifact/3pEwGSZPPYxnfrfTw6DM8R (privada até o Pedro compartilhar). Falta: subir o PDF e a planilha na pasta do
   Drive do Marcos (a conta do Pedro conectada só tem leitura) e trocar o link do app pelo novo.
@@ -706,6 +706,11 @@ Notebook: `notebooks/app_clientes.py`, com a regra de contato em `notebooks/_pla
   (com a campanha), não a do controle; hipóteses de driver seguem sem teste no controle; as páginas 08 (árvore, LTV do case v2) são
   exploratórias e mostram outro AUC; três réguas de "risco alto" (faixas do ROI, rótulo do app ≥ 0,20, corte do cupom); o efeito pode
   ser adiamento da saída (medido em 51 dias) e o ROI supõe que o salvo volta ao churn-base.
+- **Organização da entrega (19/12/2026, Pedro).** Sem mudar número: PR #7 (revisão da banca) integrado à main. `artefatos/` passa a ter
+  `entrega/` (`tecnologia/`: resumo executivo novo, em PDF e HTML; `negocios/`: deck e planilha de ROI, antes em `artefatos/` e
+  `artefatos/anexos/`) e `analises/` (todas as páginas de trabalho). O deck HTML deixa de se chamar `board_deck_mock.html`. Os caminhos
+  foram atualizados nos notebooks, nos READMEs e neste arquivo. Falta: compartilhar a página do app, ok do grupo em AP16, AP17 e B26, e
+  decidir a regra abaixo de 3 p.p. na semana 6: o slide 4 do deck diz que o desafio para; o slide 6, que fica só o desafio.
 
 ### Segmentação: registros de treino repetidos
 
@@ -918,7 +923,7 @@ Notebook: `notebooks/app_clientes.py`, com a regra de contato em `notebooks/_pla
 
 - **Handoff de 13/12/2026.** Feito: Artefato 1 corrigido (D1–D4), personas (Y), campanha por persona (I), modelo de churn (J) e
   regras da devolutiva (B3–B7). Falta, nesta ordem, para 18/12: (1) o grupo assumir a recomendação e o corte; (2) slides 2 e 4 do
-  `artefatos/board_deck_mock.html` com as personas novas, a frase de 24/11 e três clientes reais; (3) ROI em planilha com fórmulas e
+  `artefatos/entrega/negocios/board_deck.html` com as personas novas, a frase de 24/11 e três clientes reais; (3) ROI em planilha com fórmulas e
   custo de IA, slide 5; (4) slides 3 e 6; (5) anexos: diário de decisões e registro de uso de IA. Para 20/12: app que mostra o
   score (`dados/3.ouro/floresta.pkl`, `scores_floresta.csv`) e gera a mensagem. O guia é
   `documentos/referencias-aulas/BoardDeck_Passo-a-passo_v1.pdf`, não o RETIFICADO.
@@ -946,7 +951,7 @@ Notebook: `notebooks/app_clientes.py`, com a regra de contato em `notebooks/_pla
 
 ### Board Deck (Artefato 2)
 
-- **Anexos A e B do deck (15/12/2026).** Feitos em `artefatos/board_deck_mock.html`: A = diário com as decisões que mais
+- **Anexos A e B do deck (15/12/2026).** Feitos em `artefatos/entrega/negocios/board_deck.html`: A = diário com as decisões que mais
   mudam os números (as 236 seguem no `decisoes.md`); B = registro de uso de IA (mensagem do app, agentes de código com 65 dos
   84 commits até 15/12, e onde não se usa IA). Ao mudar uma decisão citada ali, atualizar o anexo A junto.
 
@@ -976,7 +981,7 @@ Notebook: `notebooks/app_clientes.py`, com a regra de contato em `notebooks/_pla
   segmento: GPS falho pesa nos Ativos ao ar livre) e o slide 6 (riscos). Decidir antes de
   fechar os slides 1, 2 e 6.
 - **Handoff da sessão de 08/12/2026 (Board Deck).** Feito: mock dos 6 slides em
-  `artefatos/board_deck_mock.html` (estrutura do passo a passo v1; lacunas tracejadas) e
+  `artefatos/entrega/negocios/board_deck.html` (estrutura do passo a passo v1; lacunas tracejadas) e
   slide 1 com números do ouro (B1–B2). Próximo passo combinado: **slide 2**. Achado a
   transformar em etapa de ouro antes de entrar no deck (conta avulsa, ainda não reproduzível):
   na campanha de 10/08, os **Parados** (L, 31/07) saem *mais* quando contatados — 36,5%
@@ -984,10 +989,10 @@ Notebook: `notebooks/app_clientes.py`, com a regra de contato em `notebooks/_pla
   a "não acordar" e inverte a prioridade do Artefato 1 (Parados eram "ação imediata"). Nos
   Ativos, desafio e cupom baixam a saída 3–4 p.p.; Veteranos inconclusivo. Fazer
   `notebooks/campanha_segmentos_ouro.py` → `3.ouro/campanha_segmentos.csv` +
-  `artefatos/09_campanha_segmentos.html` (efeito por segmento × oferta, com IC), registrar
+  `artefatos/analises/09_campanha_segmentos.html` (efeito por segmento × oferta, com IC), registrar
   decisões e estender H4 a todos os segmentos (alimenta a taxa de reversão do slide 5).
   Pendente com o Pedro: o conteúdo da devolutiva do Artefato 1 (08/12), para o "antes e
-  depois" do slide 2. `notebooks/modelo_arvore_ouro.py` e `artefatos/08_modelo_arvore.html`
+  depois" do slide 2. `notebooks/modelo_arvore_ouro.py` e `artefatos/analises/08_modelo_arvore.html`
   seguem fora do git: sobrepõem o `08_validacao_arvore` do Marcos e usam LTV de R$ 287
   (case v2), o que fere B1; decidir se aproveita algo ou descarta.
 - **Handoff da sessão de 09/12/2026 (material do curso e devolutiva).** A devolutiva do

@@ -1,4 +1,4 @@
-"""Ouro -> artefatos/anexos/ROI_plano_retencao.xlsx: a conta única do ROI do plano de retenção (slide 5 do Board Deck).
+"""Ouro -> artefatos/entrega/negocios/ROI_plano_retencao.xlsx: a conta única do ROI do plano de retenção (slide 5 do Board Deck).
 
 Junta a planilha do deck (B13) e a de custo de IA (B14–B16) numa conta só, com as fórmulas abertas no Excel. Os
 números de comportamento saem do ouro; os de negócio, do enunciado (seção 03). Não cria tabela de ouro.
@@ -40,7 +40,7 @@ import vitaliza as vz  # noqa: E402  (tamanho real do briefing e do prompt do ap
 
 from _ouro import OURO, RAIZ  # noqa: E402
 
-SAIDA = RAIZ / "artefatos" / "anexos" / "ROI_plano_retencao.xlsx"
+SAIDA = RAIZ / "artefatos" / "entrega" / "negocios" / "ROI_plano_retencao.xlsx"
 REGULARES = ["Regulares ao ar livre", "Regulares em ambiente fechado"]
 
 for arq in ("vitrine_app.csv", "uplift_faixas.csv"):

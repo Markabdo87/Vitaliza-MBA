@@ -1,4 +1,4 @@
-"""Monta as páginas HTML de `artefatos/` a partir de figuras plotly e tabelas pandas.
+"""Monta as páginas HTML de `artefatos/analises/` a partir de figuras plotly e tabelas pandas.
 
 Uso dentro de um notebook de ouro:
 
@@ -22,7 +22,7 @@ from pathlib import Path
 import plotly.graph_objects as go
 
 RAIZ = Path(__file__).resolve().parent.parent
-PASTA = RAIZ / "artefatos"
+PASTA = RAIZ / "artefatos" / "analises"
 
 # Paleta categórica (ordem fixa) e tons de texto/grade.
 CORES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]

@@ -171,7 +171,7 @@ marcado com uma coluna `flag_*` para cada um decidir se filtra. As regras estão
 docstring de cada `notebooks/<tabela>_prata.py` e o porquê no `decisoes.md`.
 
 Nesta página, os números de churn usam a regra do grupo (G1): perdas no mês ÷ ativos no
-dia 1, só a base paga. A série completa está em `artefatos/01_churn_mensal.html`.""")
+dia 1, só a base paga. A série completa está em `artefatos/analises/01_churn_mensal.html`.""")
 
 p.secao("O que a limpeza mudou")
 p.tabela(limpeza)
@@ -391,7 +391,7 @@ antes de virar premissa de ROI.
 
 APOIO.mkdir(parents=True, exist_ok=True)
 # Caminho absoluto: `Pagina.salvar` grava em `PASTA / nome`, e o pathlib respeita o
-# destino absoluto (não cai em artefatos/).
+# destino absoluto.
 destino = p.salvar(APOIO / "00b_visao_prata.html")
 assert destino == APOIO / "00b_visao_prata.html", destino
 print(f"-> {destino.relative_to(RAIZ)}")

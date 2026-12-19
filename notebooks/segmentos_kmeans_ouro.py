@@ -1,5 +1,5 @@
 """Prata -> ouro: segmentos_kmeans.csv (um assinante × data de referência) +
-artefatos/05_segmentos_kmeans.html.
+artefatos/analises/05_segmentos_kmeans.html.
 
 Segmentação comportamental da base paga com k-means, para o Customer Segmentation Report.
 

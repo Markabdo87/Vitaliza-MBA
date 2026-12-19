@@ -1,5 +1,5 @@
 """Ouro + prata -> ouro: segmentos_personas.csv (um assinante pagante ativo × data de referência) +
-artefatos/09_personas.html.
+artefatos/analises/09_personas.html.
 
 A segmentação em uso no Artefato 2. Substitui, para o plano da semana 10, as duas segmentações do
 Artefato 1 (L, segmentos.csv; N, segmentos_kmeans.csv), que continuam no repo como foram entregues.

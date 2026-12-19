@@ -1,9 +1,9 @@
-"""Exporta o Board Deck (artefatos/board_deck_mock.html) para PDF, um slide por página.
+"""Exporta o Board Deck (artefatos/entrega/negocios/board_deck.html) para PDF, um slide por página.
 
 Uso, a partir da raiz do repo:
     .venv/bin/python notebooks/exporta_deck_pdf.py [saida.pdf]
 
-Saída padrão: artefatos/board_deck.pdf (10 páginas de 16 × 9 polegadas).
+Saída padrão: artefatos/entrega/negocios/board_deck.pdf (10 páginas de 16 × 9 polegadas).
 
 Regras:
 - Usa o CSS de impressão do próprio deck (@page 16in × 9in, sem margem, sem a faixa de
@@ -24,8 +24,8 @@ import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
-DECK = RAIZ / "artefatos" / "board_deck_mock.html"
-SAIDA = Path(sys.argv[1]) if len(sys.argv) > 1 else RAIZ / "artefatos" / "board_deck.pdf"
+DECK = RAIZ / "artefatos" / "entrega" / "negocios" / "board_deck.html"
+SAIDA = Path(sys.argv[1]) if len(sys.argv) > 1 else RAIZ / "artefatos" / "entrega" / "negocios" / "board_deck.pdf"
 
 try:
     from playwright.sync_api import sync_playwright

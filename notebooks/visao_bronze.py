@@ -372,7 +372,7 @@ não foi conferida.
 
 APOIO.mkdir(parents=True, exist_ok=True)
 # Caminho absoluto: `Pagina.salvar` grava em `PASTA / nome`, e o pathlib respeita o
-# destino absoluto (não cai em artefatos/).
+# destino absoluto.
 destino = p.salvar(APOIO / "00a_visao_bronze.html")
 assert destino == APOIO / "00a_visao_bronze.html", destino
 print(f"-> {destino.relative_to(RAIZ)}")

@@ -12,16 +12,26 @@ rende em reais.
 O enunciado, o dicionário de dados e o guia de entregas estão em `documentos/`, em PDF.
 Corte dos dados: 30/09/2026.
 
-## Como avaliar (semana 10)
+## ★ Entrega final (semana 10)
 
-Para abrir sem rodar nada, tudo em `artefatos/` (páginas HTML só com agregados):
+| Trilha | O que abrir | O que é |
+|---|---|---|
+| **Tecnologia** | [**Aplicativo**](https://claude.ai/artifact/3pEwGSZPPYxnfrfTw6DM8R) | Mostra o risco de saída de cada assinante, a decisão de contato e a mensagem escrita por IA. Código em [`app/`](app/) |
+| **Tecnologia** | [**Resumo executivo (PDF, 2 páginas)**](artefatos/entrega/tecnologia/resumo_tecnico.pdf) | O que foi feito, por quê, o desempenho do modelo e as escolhas técnicas |
+| **Negócios** | [**Plano de intervenção (PDF)**](artefatos/entrega/negocios/board_deck.pdf) | Board Deck: quem contatar, com qual oferta e qual o retorno |
+| **Negócios** | [**Planilha de ROI**](artefatos/entrega/negocios/ROI_plano_retencao.xlsx) | A conta do retorno, com as fórmulas abertas |
 
-| Critério da rubrica | Onde está |
+Comece pelo resumo executivo e depois abra o aplicativo. Tudo o que vale como entrega está em
+[`artefatos/entrega/`](artefatos/entrega/); [`artefatos/analises/`](artefatos/analises/) guarda o material de trabalho que a sustenta.
+
+## Onde está cada critério da rubrica
+
+| Critério | Onde está |
 |---|---|
-| Segmentação e estratégia de intervenção | Board Deck `artefatos/board_deck_mock.html` (perguntas 2 a 4); personas em `artefatos/09_personas.html`; efeito da campanha de ago/26 por persona e oferta em `artefatos/11_campanha_personas.html` |
-| Racional financeiro (ROI) | pergunta 5 do deck e `artefatos/anexos/ROI_plano_retencao.xlsx` (fórmulas abertas: LTV, custo da oferta, conversão pelo uplift medido, custo de tokens da IA, payback), gerada por `notebooks/roi_retencao.py` |
+| Segmentação e estratégia de intervenção | Board Deck `artefatos/entrega/negocios/board_deck.html` (perguntas 2 a 4); personas em `artefatos/analises/09_personas.html`; efeito da campanha de ago/26 por persona e oferta em `artefatos/analises/11_campanha_personas.html` |
+| Racional financeiro (ROI) | pergunta 5 do deck e `artefatos/entrega/negocios/ROI_plano_retencao.xlsx` (fórmulas abertas: LTV, custo da oferta, conversão pelo uplift medido, custo de tokens da IA, payback), gerada por `notebooks/roi_retencao.py` |
 | Alinhamento ambidestro | a mesma regra persona → score → oferta em `notebooks/vitrine_app_ouro.py`, no deck e no prompt do app (`app/vitaliza.py`, `contexto` e `prompt`) |
-| Modelo preditivo de churn | `artefatos/10_floresta.html`: AUC, importância das variáveis (§8), quem o modelo erra (§7) e a escolha entre precisão e recall (§6) |
+| Modelo preditivo de churn | `artefatos/analises/10_floresta.html`: AUC, importância das variáveis (§8), quem o modelo erra (§7) e a escolha entre precisão e recall (§6) |
 | Integração preditivo-generativa | `app/vitaliza.py`: o prompt leva persona, score, oferta e variáveis do cliente; `revisa` confere a mensagem; custo por mensagem e por ciclo em `custo_rs` e `resumo_ciclo` |
 | Adequação ao problema | `app/app.py` (Marimo) e a versão de navegador `app/web/`, conferida contra o Python por `node app/web/confere.js` |
 
@@ -59,7 +69,9 @@ e completa no guia em `documentos/`.
 ```
 ├── documentos/          # PDFs oficiais: enunciado, dicionário de dados, guia de entregas do M2
 ├── estudos-analises/    # estudos e relatórios do grupo (não oficiais)
-├── artefatos/           # relatório e páginas da EDA; analises/ contém páginas de apoio
+├── artefatos/
+│   ├── entrega/         # ★ entrega final: tecnologia/ e negocios/
+│   └── analises/        # material de trabalho: EDA, personas, modelo, campanha
 ├── dados/
 │   ├── 1.bronze/   # arquivos originais do curso (não editar)
 │   ├── 2.prata/    # bronze limpo — gerado pelos notebooks, fora do git
@@ -112,7 +124,7 @@ rodar a qualquer momento. Os laços pulam esses dois arquivos (`visao_prata.py` 
 Prata e ouro não são versionados: depois de clonar ou de atualizar um notebook, rode os notebooks
 para gerar as tabelas. Para editar a redação do relatório, altere o modelo
 `estudos-analises/customer_segmentation_report.template.html`, não o HTML gerado; depois execute
-`notebooks/relatorio_segmentacao.py`. O resultado fica em `artefatos/customer_segmentation_report.html`;
+`notebooks/relatorio_segmentacao.py`. O resultado fica em `artefatos/analises/customer_segmentation_report.html`;
 algumas afirmações exigem revisão humana quando os dados mudam; consulte `estudos-analises/README.md`.
 
 ## App de retenção (semana 10)
@@ -154,18 +166,18 @@ mesmo prompt no navegador, com os dados de `app/exporta_web.py` (em `dados/3.our
 | `dados/2.prata/feed_posts.csv` | `notebooks/feed_posts_prata.py` | posts com texto limpo, posts removidos e posts depois do corte marcados |
 | `dados/2.prata/pesquisa_saida.csv` | `notebooks/pesquisa_saida_prata.py` | respostas de saída com comentário bruto para a extração com IA |
 | `dados/2.prata/tickets_suporte.csv` | `notebooks/tickets_suporte_prata.py` | chamados com tempo de resolução, resolvidos depois do corte e abandonados marcados |
-| `dados/3.ouro/churn_mensal.csv` | `notebooks/churn_mensal_ouro.py` | churn mensal por plano, canal e método, ago/24–set/26, conferido com o enunciado · gráficos em `artefatos/01_churn_mensal.html` |
-| `dados/3.ouro/assinantes_30jun26.csv` | `notebooks/assinantes_30jun26_ouro.py` | um assinante pagante ativo em 30/06/2026, com a saída em jul–set/26 e as variáveis até 30/06 · gráficos em `artefatos/02_quem_saiu.html` |
-| `dados/3.ouro/saidas.csv` | `notebooks/saidas_ouro.py` | uma assinatura paga encerrada, com o tipo de saída, a antecedência do aviso e a pesquisa de saída · gráficos em `artefatos/03_por_que_saem.html` |
-| `dados/3.ouro/segmentos.csv` | `notebooks/segmentos_ouro.py` | um assinante pagante ativo em 31/07 ou 30/09/2026, com as variáveis do k-means e o segmento · gráficos e personas em `artefatos/04_segmentos.html` |
+| `dados/3.ouro/churn_mensal.csv` | `notebooks/churn_mensal_ouro.py` | churn mensal por plano, canal e método, ago/24–set/26, conferido com o enunciado · gráficos em `artefatos/analises/01_churn_mensal.html` |
+| `dados/3.ouro/assinantes_30jun26.csv` | `notebooks/assinantes_30jun26_ouro.py` | um assinante pagante ativo em 30/06/2026, com a saída em jul–set/26 e as variáveis até 30/06 · gráficos em `artefatos/analises/02_quem_saiu.html` |
+| `dados/3.ouro/saidas.csv` | `notebooks/saidas_ouro.py` | uma assinatura paga encerrada, com o tipo de saída, a antecedência do aviso e a pesquisa de saída · gráficos em `artefatos/analises/03_por_que_saem.html` |
+| `dados/3.ouro/segmentos.csv` | `notebooks/segmentos_ouro.py` | um assinante pagante ativo em 31/07 ou 30/09/2026, com as variáveis do k-means e o segmento · gráficos e personas em `artefatos/analises/04_segmentos.html` |
 | `dados/3.ouro/pagamentos_mensal.csv` | `notebooks/pagamentos_mensal_ouro.py` | volume de pagamentos por mês e meio, jul/24–set/26 |
-| `dados/3.ouro/variaveis.csv` | `notebooks/variaveis_ouro.py` | distribuição e transformação proposta das variáveis antes de agrupar · `artefatos/03b_variaveis.html` |
-| `dados/3.ouro/segmentos_personas.csv` | `notebooks/segmentos_personas_ouro.py` | personas em uso no Artefato 2 (Parados por regra + k-means) · `artefatos/09_personas.html` |
-| `dados/3.ouro/scores_floresta.csv` | `notebooks/treino_floresta_ouro.py` | risco de saída em 60 dias por assinante, random forest única · `artefatos/10_floresta.html` |
-| `dados/3.ouro/uplift_personas.csv` | `notebooks/uplift_personas_ouro.py` | efeito da campanha de ago/26 por persona, plano e oferta · `artefatos/11_campanha_personas.html` |
-| `dados/3.ouro/segmentos_kmeans.csv` | `notebooks/segmentos_kmeans_ouro.py` | 4 segmentos k-means da base paga (31/07 e 30/09/26) com saída em 60 dias · `artefatos/05_segmentos_kmeans.html` |
-| `dados/3.ouro/segmentos_plano.csv` | `notebooks/segmentos_plano_ouro.py` | personas L × plano; sinal de saída e término na mesma base · `artefatos/07_segmentos_por_plano.html` |
-| `dados/3.ouro/recusas_cobranca.csv` (+ `.xlsx`) | `notebooks/recusas_cobranca_ouro.py` | histórico de cada cobrança recusada e seu desfecho (recuperada, perdida, em aberto), jul/24–set/26 · gráficos em `artefatos/06_recusas_cobranca.html` |
+| `dados/3.ouro/variaveis.csv` | `notebooks/variaveis_ouro.py` | distribuição e transformação proposta das variáveis antes de agrupar · `artefatos/analises/03b_variaveis.html` |
+| `dados/3.ouro/segmentos_personas.csv` | `notebooks/segmentos_personas_ouro.py` | personas em uso no Artefato 2 (Parados por regra + k-means) · `artefatos/analises/09_personas.html` |
+| `dados/3.ouro/scores_floresta.csv` | `notebooks/treino_floresta_ouro.py` | risco de saída em 60 dias por assinante, random forest única · `artefatos/analises/10_floresta.html` |
+| `dados/3.ouro/uplift_personas.csv` | `notebooks/uplift_personas_ouro.py` | efeito da campanha de ago/26 por persona, plano e oferta · `artefatos/analises/11_campanha_personas.html` |
+| `dados/3.ouro/segmentos_kmeans.csv` | `notebooks/segmentos_kmeans_ouro.py` | 4 segmentos k-means da base paga (31/07 e 30/09/26) com saída em 60 dias · `artefatos/analises/05_segmentos_kmeans.html` |
+| `dados/3.ouro/segmentos_plano.csv` | `notebooks/segmentos_plano_ouro.py` | personas L × plano; sinal de saída e término na mesma base · `artefatos/analises/07_segmentos_por_plano.html` |
+| `dados/3.ouro/recusas_cobranca.csv` (+ `.xlsx`) | `notebooks/recusas_cobranca_ouro.py` | histórico de cada cobrança recusada e seu desfecho (recuperada, perdida, em aberto), jul/24–set/26 · gráficos em `artefatos/analises/06_recusas_cobranca.html` |
 
 As regras de limpeza de cada tabela estão no cabeçalho do notebook correspondente. O porquê de
 cada uma, com o efeito na contagem, está em [`decisoes.md`](decisoes.md).

@@ -1,5 +1,5 @@
 """Prata + ouro -> ouro: scores_floresta.csv (um assinante × data de referência) + floresta.pkl (o modelo
-treinado, para o app) + artefatos/10_floresta.html.
+treinado, para o app) + artefatos/analises/10_floresta.html.
 
 Pergunta: entre todos os pagantes, quem deixa de ser assinante nos 60 dias seguintes? Uma random forest só
 para a base, construída passo a passo em `_floresta.py` como nas aulas 6 (Gini) e 8 (bagging) de Tecnologia.

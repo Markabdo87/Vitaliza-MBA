@@ -185,7 +185,7 @@
       <div class="legend" aria-hidden="true"><span><i style="background:var(--cinza-escuro)"></i>2025</span><span><i style="background:var(--verde-escuro)"></i>jan–set/2026</span></div>
       {{barras_churn}}
       {{eixo_churn}}
-      <p class="source-note"><strong>Regra e fonte:</strong> perdas de assinaturas pagas no mês ÷ ativos no dia 1 (G1), cortesias fora; tipo de saída pelo <code>motivo_fim</code> (W1). Os totais reproduzem o enunciado ({{churn_2025_1c}}% e {{churn_2026_1c}}%). <code>artefatos/01_churn_mensal.html</code> e <code>03_por_que_saem.html</code>.</p>
+      <p class="source-note"><strong>Regra e fonte:</strong> perdas de assinaturas pagas no mês ÷ ativos no dia 1 (G1), cortesias fora; tipo de saída pelo <code>motivo_fim</code> (W1). Os totais reproduzem o enunciado ({{churn_2025_1c}}% e {{churn_2026_1c}}%). <code>artefatos/analises/01_churn_mensal.html</code> e <code>03_por_que_saem.html</code>.</p>
     </div>
     <ul class="eda-list">
       <li><span class="item-label">1. A alta é voluntária e do mensal</span>Voluntária de {{vol_2025_2c}}% para {{vol_2026_2c}}% ao mês; involuntária estável ({{invol_2025_2c}}% → {{invol_2026_2c}}%). Mensal +{{mensal_pp}} p.p., anual +{{anual_pp}} p.p. O reajuste do mensal (R$ 34,90 → R$ 39,90 em 01/03/26) coincide com a alta, mas não foi testado como causa.</li>
@@ -206,7 +206,7 @@
       <p class="chart-caption">Desligou a renovação, cancelou no site ou expirou — sinal de saída, que inclui decisões e expirações e não equivale à perda efetiva. Entre parênteses, o intervalo de Wilson 95%. Média da base com renovação ligada: {{media_taxa}}%; o fim da assinatura nessa mesma base, no mesmo período, é {{taxa_fim_1c}}% (seção 04).</p>
       {{barras_personas}}
       {{eixo_personas}}
-      <p class="source-note"><strong>Regra e fonte:</strong> <code>dados/3.ouro/segmentos.csv</code>, gerada por <code>notebooks/segmentos_ouro.py</code> (L1–L8); página <code>artefatos/04_segmentos.html</code>. Coral = ação imediata preliminar. As taxas e os intervalos usam a base de 31/07; os tamanhos nos cartões são de 30/09. Variáveis medidas até 31/07: treinos das 12 semanas (09/05–31/07) e % deles ao ar livre; dias sem treino desde o último treino — sem treino, desde o início da assinatura ou 01/01/2026, o que vier depois, porque <code>atividades</code> só começa em jan/26 — e tempo de casa. <code>pct_ar_livre</code> é 0 tanto para quem não treinou quanto para quem só treinou em ambiente fechado (seção 09).</p>
+      <p class="source-note"><strong>Regra e fonte:</strong> <code>dados/3.ouro/segmentos.csv</code>, gerada por <code>notebooks/segmentos_ouro.py</code> (L1–L8); página <code>artefatos/analises/04_segmentos.html</code>. Coral = ação imediata preliminar. As taxas e os intervalos usam a base de 31/07; os tamanhos nos cartões são de 30/09. Variáveis medidas até 31/07: treinos das 12 semanas (09/05–31/07) e % deles ao ar livre; dias sem treino desde o último treino — sem treino, desde o início da assinatura ou 01/01/2026, o que vier depois, porque <code>atividades</code> só começa em jan/26 — e tempo de casa. <code>pct_ar_livre</code> é 0 tanto para quem não treinou quanto para quem só treinou em ambiente fechado (seção 09).</p>
     </div>
 
     <div class="persona-grid" style="margin-top:18px">
@@ -440,10 +440,10 @@
       <li><code>documentos/</code>: enunciado (seções 02 e 03), dicionário de dados e guia de entregas.</li>
       <li><code>decisoes.md</code>: G (churn mensal), K (quem saiu), W (por que saem), L (personas), N (k-means de 9 variáveis), R (recusas de cobrança) e X1 (conciliação).</li>
       <li><code>memorial.md</code>: método e debate de cada etapa da EDA.</li>
-      <li><code>artefatos/00_historia_da_eda.html</code> a <code>06_recusas_cobranca.html</code>.</li>
+      <li><code>artefatos/analises/00_historia_da_eda.html</code> a <code>06_recusas_cobranca.html</code>.</li>
     </ul>
-    <div class="button-row"><!-- páginas irmãs: o relatório é gerado em artefatos/, onde estes links resolvem --><a class="button-link" href="00_historia_da_eda.html" target="_blank" rel="noopener">Abrir a história da EDA</a><a class="button-link" href="04_segmentos.html" target="_blank" rel="noopener">Abrir os segmentos</a></div>
-    <p class="footer-note"><strong>Atualizado em {{data_geracao}}.</strong> Os links apontam para as páginas irmãs de <code>artefatos/</code>; se o HTML for enviado sozinho, eles não acompanham o arquivo.</p>
+    <div class="button-row"><!-- páginas irmãs: o relatório é gerado em artefatos/analises/, onde estes links resolvem --><a class="button-link" href="00_historia_da_eda.html" target="_blank" rel="noopener">Abrir a história da EDA</a><a class="button-link" href="04_segmentos.html" target="_blank" rel="noopener">Abrir os segmentos</a></div>
+    <p class="footer-note"><strong>Atualizado em {{data_geracao}}.</strong> Os links apontam para as páginas irmãs de <code>artefatos/analises/</code>; se o HTML for enviado sozinho, eles não acompanham o arquivo.</p>
   </section>
 </div>
 </main>

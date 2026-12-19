@@ -2,15 +2,15 @@
 
 Esta pasta guarda o que não é tabela de dados: o **texto-fonte** do Customer Segmentation Report
 e o memorial técnico. O relatório gerado **não fica aqui**: sai em
-`artefatos/customer_segmentation_report.html`, junto das páginas do ouro.
+`artefatos/analises/customer_segmentation_report.html`, junto das páginas do ouro.
 
 | Arquivo | O que é |
 |---|---|
 | `customer_segmentation_report.template.html` | texto do relatório, com os `{{placeholders}}` |
 | `memorial_tecnico.html` | memorial técnico, gerado por `notebooks/memorial_tecnico.py` |
 
-O produto do relatório é `artefatos/customer_segmentation_report.html` (sem número, porque a
-numeração de `artefatos/` é das páginas de análise do ouro), gerado por
+O produto do relatório é `artefatos/analises/customer_segmentation_report.html` (sem número, porque a
+numeração de `artefatos/analises/` é das páginas de análise do ouro), gerado por
 `notebooks/relatorio_segmentacao.py`. Por isso os links do template são para as páginas **irmãs**
 desse diretório (`00_historia_da_eda.html`, `04_segmentos.html`), não `../artefatos/`.
 
@@ -22,12 +22,12 @@ O relatório é gerado, não escrito à mão. São três peças:
 |---|---|
 | `estudos-analises/customer_segmentation_report.template.html` | **fonte do texto**: a redação, os cartões de persona, as hipóteses e as ofertas moram aqui, com `{{placeholders}}` onde entra número |
 | `notebooks/relatorio_segmentacao.py` | calcula os números do ouro, monta as barras, os eixos e a matriz do cruzamento, confere as conclusões e escreve o HTML |
-| `artefatos/customer_segmentation_report.html` | **produto**: o que se abre e se envia. Não editar à mão — a próxima execução sobrescreve |
+| `artefatos/analises/customer_segmentation_report.html` | **produto**: o que se abre e se envia. Não editar à mão — a próxima execução sobrescreve |
 
 Ciclo, a partir da raiz do repo (depois da prata, do ouro e de `conciliacao_segmentos.py`):
 
 ```bash
-.venv/bin/python notebooks/relatorio_segmentacao.py     # template + ouro -> artefatos/customer_segmentation_report.html
+.venv/bin/python notebooks/relatorio_segmentacao.py     # template + ouro -> artefatos/analises/customer_segmentation_report.html
 .venv/bin/python notebooks/confere_relatorio.py         # recalcula e procura cada número no HTML
 ```
 

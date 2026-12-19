@@ -192,7 +192,7 @@
       <div class="bar-row"><div class="bar-label">Involuntária (falha de pagamento) · 2025</div><div class="bar-track" role="img" aria-label="0,43 por cento"><div class="bar-fill cinza" style="width:2.2%"></div></div><div class="bar-value">0,43%</div></div>
       <div class="bar-row"><div class="bar-label">Involuntária · jan–set/26</div><div class="bar-track" role="img" aria-label="0,46 por cento"><div class="bar-fill" style="width:2.3%"></div></div><div class="bar-value">0,46%</div></div>
       <div class="axis" aria-hidden="true"><span>0%</span><span>5%</span><span>10%</span><span>15%</span><span>20%</span></div>
-      <p class="source-note"><strong>Regra e fonte:</strong> perdas de assinaturas pagas no mês ÷ ativos no dia 1 (G1), cortesias fora; tipo de saída pelo <code>motivo_fim</code> (W1). Os totais reproduzem o enunciado (5,6% e 6,6%). <code>artefatos/01_churn_mensal.html</code> e <code>03_por_que_saem.html</code>.</p>
+      <p class="source-note"><strong>Regra e fonte:</strong> perdas de assinaturas pagas no mês ÷ ativos no dia 1 (G1), cortesias fora; tipo de saída pelo <code>motivo_fim</code> (W1). Os totais reproduzem o enunciado (5,6% e 6,6%). <code>artefatos/analises/01_churn_mensal.html</code> e <code>03_por_que_saem.html</code>.</p>
     </div>
     <ul class="eda-list">
       <li><span class="item-label">1. A alta é voluntária e do mensal</span>Voluntária de 5,12% para 6,09% ao mês; involuntária estável (0,43% → 0,46%). Mensal +1,86 p.p., anual +0,70 p.p. O reajuste do mensal (R$ 34,90 → R$ 39,90 em 01/03/26) coincide com a alta, mas não foi testado como causa.</li>
@@ -216,7 +216,7 @@
       <div class="bar-row"><div class="bar-label">Ativos em ambiente fechado<small>4.616 em 30/09 · IC 10,0–11,8</small></div><div class="bar-track" role="img" aria-label="10,9 por cento"><div class="bar-fill" style="width:31.1%"></div></div><div class="bar-value">10,9%</div></div>
       <div class="bar-row"><div class="bar-label">Veteranos<small>1.046 em 30/09 · IC 4,3–7,0</small></div><div class="bar-track" role="img" aria-label="5,5 por cento"><div class="bar-fill" style="width:15.7%"></div></div><div class="bar-value">5,5%</div></div>
       <div class="axis" aria-hidden="true"><span>0%</span><span>7%</span><span>14%</span><span>21%</span><span>28%</span><span>35%</span></div>
-      <p class="source-note"><strong>Regra e fonte:</strong> <code>dados/3.ouro/segmentos.csv</code>, gerada por <code>notebooks/segmentos_ouro.py</code> (L1–L8); página <code>artefatos/04_segmentos.html</code>. Coral = ação imediata preliminar. As taxas e os intervalos usam a base de 31/07; os tamanhos nos cartões são de 30/09. Variáveis medidas até 31/07: treinos das 12 semanas (09/05–31/07) e % deles ao ar livre; dias sem treino desde o último treino — sem treino, desde o início da assinatura ou 01/01/2026, o que vier depois, porque <code>atividades</code> só começa em jan/26 — e tempo de casa. <code>pct_ar_livre</code> é 0 tanto para quem não treinou quanto para quem só treinou em ambiente fechado (seção 09).</p>
+      <p class="source-note"><strong>Regra e fonte:</strong> <code>dados/3.ouro/segmentos.csv</code>, gerada por <code>notebooks/segmentos_ouro.py</code> (L1–L8); página <code>artefatos/analises/04_segmentos.html</code>. Coral = ação imediata preliminar. As taxas e os intervalos usam a base de 31/07; os tamanhos nos cartões são de 30/09. Variáveis medidas até 31/07: treinos das 12 semanas (09/05–31/07) e % deles ao ar livre; dias sem treino desde o último treino — sem treino, desde o início da assinatura ou 01/01/2026, o que vier depois, porque <code>atividades</code> só começa em jan/26 — e tempo de casa. <code>pct_ar_livre</code> é 0 tanto para quem não treinou quanto para quem só treinou em ambiente fechado (seção 09).</p>
     </div>
 
     <div class="persona-grid" style="margin-top:18px">
@@ -460,10 +460,10 @@
       <li><code>documentos/</code>: enunciado (seções 02 e 03), dicionário de dados e guia de entregas.</li>
       <li><code>decisoes.md</code>: G (churn mensal), K (quem saiu), W (por que saem), L (personas), N (k-means de 9 variáveis), R (recusas de cobrança) e X1 (conciliação).</li>
       <li><code>memorial.md</code>: método e debate de cada etapa da EDA.</li>
-      <li><code>artefatos/00_historia_da_eda.html</code> a <code>06_recusas_cobranca.html</code>.</li>
+      <li><code>artefatos/analises/00_historia_da_eda.html</code> a <code>06_recusas_cobranca.html</code>.</li>
     </ul>
-    <div class="button-row"><!-- páginas irmãs: o relatório é gerado em artefatos/, onde estes links resolvem --><a class="button-link" href="00_historia_da_eda.html" target="_blank" rel="noopener">Abrir a história da EDA</a><a class="button-link" href="04_segmentos.html" target="_blank" rel="noopener">Abrir os segmentos</a></div>
-    <p class="footer-note"><strong>Atualizado em 12/11/2026.</strong> Os links apontam para as páginas irmãs de <code>artefatos/</code>; se o HTML for enviado sozinho, eles não acompanham o arquivo.</p>
+    <div class="button-row"><!-- páginas irmãs: o relatório é gerado em artefatos/analises/, onde estes links resolvem --><a class="button-link" href="00_historia_da_eda.html" target="_blank" rel="noopener">Abrir a história da EDA</a><a class="button-link" href="04_segmentos.html" target="_blank" rel="noopener">Abrir os segmentos</a></div>
+    <p class="footer-note"><strong>Atualizado em 12/11/2026.</strong> Os links apontam para as páginas irmãs de <code>artefatos/analises/</code>; se o HTML for enviado sozinho, eles não acompanham o arquivo.</p>
   </section>
 </div>
 </main>

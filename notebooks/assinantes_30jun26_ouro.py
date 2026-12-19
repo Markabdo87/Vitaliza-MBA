@@ -1,5 +1,5 @@
 """Prata -> ouro: assinantes_30jun26.csv (um assinante pagante ativo em 30/06/2026) +
-artefatos/02_quem_saiu.html.
+artefatos/analises/02_quem_saiu.html.
 
 Pergunta (aula 2): entre quem pagava em 30/06/2026, quem saiu até 30/09 se comportava
 diferente de quem ficou? Quais características mais separam os dois grupos?

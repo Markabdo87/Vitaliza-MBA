@@ -1,5 +1,5 @@
 """Ouro -> ouro: scores_arvore.csv (um assinante da persona × data de referência) +
-artefatos/08_modelo_arvore.html.
+artefatos/analises/08_modelo_arvore.html.
 
 Pergunta: dentro da persona "Ativos ao ar livre", quem decide sair nos próximos 60 dias, e
 que corte de score a Vitaliza usa para intervir?

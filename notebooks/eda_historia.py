@@ -1,4 +1,4 @@
-"""Ouro -> artefatos/00_historia_da_eda.html: a história da EDA numa página só.
+"""Ouro -> artefatos/analises/00_historia_da_eda.html: a história da EDA numa página só.
 
 Não gera tabela. Lê as tabelas de ouro e refaz os números de cada etapa, para que a
 página-resumo nunca divirja das páginas 01–04. Roda depois dos notebooks *_ouro.py.

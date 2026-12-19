@@ -1,6 +1,6 @@
-"""Ouro + prata -> artefatos/artefato_1_corrigido.html (Customer Segmentation Report, versão corrigida).
+"""Ouro + prata -> artefatos/analises/artefato_1_corrigido.html (Customer Segmentation Report, versão corrigida).
 
-O Artefato 1 original (`artefatos/customer_segmentation_report.html`) fica como está, para comparação.
+O Artefato 1 original (`artefatos/analises/customer_segmentation_report.html`) fica como está, para comparação.
 Esta versão usa só as personas Y (segmentos_personas.csv) e a campanha por persona (uplift_personas.csv).
 
 Regras (decisões D1–D4 no decisoes.md):
@@ -25,7 +25,7 @@ from _metricas_segmentacao import agrupa, silhueta
 from _ouro import OURO, RAIZ, ler_prata
 
 MOLDE = RAIZ / "estudos-analises" / "customer_segmentation_report.template.html"   # só o estilo e o logo
-SAIDA = RAIZ / "artefatos" / "artefato_1_corrigido.html"
+SAIDA = RAIZ / "artefatos" / "analises" / "artefato_1_corrigido.html"
 PA, IRR, AR, FE, VE = ORDEM = ["Parados", "Irregulares", "Regulares ao ar livre", "Regulares em ambiente fechado",
                                "Veteranos"]
 TEMAS = [

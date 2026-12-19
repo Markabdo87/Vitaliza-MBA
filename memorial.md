@@ -55,7 +55,7 @@ pessoa do grupo?
 
 ---
 
-## Etapa 01 · Churn mensal (`artefatos/01_churn_mensal.html`)
+## Etapa 01 · Churn mensal (`artefatos/analises/01_churn_mensal.html`)
 
 **Pergunta.** Quantos assinantes pagantes a Vitaliza perde por mês, e como isso muda por plano
 e canal?
@@ -87,7 +87,7 @@ enunciado (8.540 ativos em jan/25; 8,1% em abr/26; médias de 5,6% e 6,6%).
 
 ---
 
-## Etapa 02 · Quem saiu se comportava diferente? (`artefatos/02_quem_saiu.html`)
+## Etapa 02 · Quem saiu se comportava diferente? (`artefatos/analises/02_quem_saiu.html`)
 
 **Pergunta** (aula 2). Entre quem pagava em 30/06/2026, quem saiu até 30/09 se comportava
 diferente de quem ficou? Quais características mais separam os dois grupos, e por que cada
@@ -145,7 +145,7 @@ entra só como apoio.
 
 ### O que a etapa mostrou
 
-Números de `artefatos/02_quem_saiu.html` (decisões K1–K7). Base de 14.059 assinantes, dos
+Números de `artefatos/analises/02_quem_saiu.html` (decisões K1–K7). Base de 14.059 assinantes, dos
 quais 2.343 (16,7%) saíram em jul–set/2026.
 
 - **O plano esconde o calendário.** Dos 8.212 anuais, só 1.931 venciam na janela, e 46,3% deles
@@ -194,7 +194,7 @@ Aula 2 (22/10/2026), "Limpeza e Análise Exploratória de Dados", trilha de Tecn
 
 ---
 
-## Etapa 03 · Por que saem (`artefatos/03_por_que_saem.html`)
+## Etapa 03 · Por que saem (`artefatos/analises/03_por_que_saem.html`)
 
 **Pergunta.** De que tipo são as saídas, qual tipo explica a subida de 2026, com quanta
 antecedência o assinante avisa e o que ele diz quando sai?
@@ -281,7 +281,7 @@ de casa, experiência técnica); a cobrança entra como um segmento operacional 
 
 ---
 
-## Etapa 04 · Segmentos de assinantes (`artefatos/04_segmentos.html`)
+## Etapa 04 · Segmentos de assinantes (`artefatos/analises/04_segmentos.html`)
 
 **Pergunta** (aula 3). Entre os pagantes ativos em 31/07/2026, em quantos grupos os assinantes se
 dividem, o que distingue cada grupo e o que a Vitaliza faria diferente com cada um?
@@ -355,7 +355,7 @@ fronteira: o segmento orienta a mensagem; quem recebe a ação é decidido pelo 
 | D04.5 | Plano no segmento | eixo do k-means · corte depois do grupo · segmento por plano | corte depois do grupo: as ofertas do CRM são por plano, mas como 0/1 o plano dominaria a distância | **proposto** |
 | D04.6 | Treinos com início repetido | manter todas as linhas · excluir as marcadas · identificar sessões comprovadamente duplicadas | ~~Investigar antes de harmonizar: L mantém as linhas marcadas, N exclui ambas; início no mesmo minuto, sozinho, não prova duplicata~~ → o minuto de início deixa de ser marcação e vira **premissa**: um usuário tem no máximo um treino por minuto, fica o do relógio e, no empate, o menor `atividade_id` (T12). A cópia escolhida é arbitrária; o que ela garante é base única e reproduzível, não fidelidade ao treino | **decidido** (12/11/2026, T12 e N9) |
 
-**Comparação por plano (X2).** `artefatos/07_segmentos_por_plano.html` cruza as duas réguas
+**Comparação por plano (X2).** `artefatos/analises/07_segmentos_por_plano.html` cruza as duas réguas
 na mesma população: personas L com renovação não desligada em 31/07, por plano. Na janela
 01/08–29/09, sinal de saída inclui desligamento/cancelamento/expiração; término mede o fim da
 assinatura. São medidas diferentes, não causalidade nem previsão. Parados não tem assinantes
@@ -380,7 +380,7 @@ Aula 3 (29/10/2026), "Clusterização com k-means", trilha de Tecnologia.
 
 ---
 
-## Etapa 05 · A história da EDA (`artefatos/00_historia_da_eda.html`)
+## Etapa 05 · A história da EDA (`artefatos/analises/00_historia_da_eda.html`)
 
 **Pergunta.** Como contar a EDA para quem não vai ler as quatro páginas de detalhe: o professor, o
 mentor e a trilha de Negócios, que escreve o Customer Segmentation Report?
@@ -423,7 +423,7 @@ responde.
 
 ---
 
-## Etapa 08 · Validação com árvore de decisão (`artefatos/08_validacao_arvore.html`)
+## Etapa 08 · Validação com árvore de decisão (`artefatos/analises/08_validacao_arvore.html`)
 
 Pergunta: na persona Ativos ao ar livre · mensal, quanto um modelo simples acerta (precisão) e
 vê (recall) em cada corte, e quanto vale contatar conforme a oferta? Decisões H1–H7.
@@ -457,7 +457,7 @@ vê (recall) em cada corte, e quanto vale contatar conforme a oferta? Decisões 
 
 ---
 
-## Etapa 09 · Variáveis e personas revisadas (`artefatos/03b_variaveis.html`, `artefatos/09_personas.html`)
+## Etapa 09 · Variáveis e personas revisadas (`artefatos/analises/03b_variaveis.html`, `artefatos/analises/09_personas.html`)
 
 **Pergunta.** Tratadas a ausência de treino e a cauda longa, em quantos grupos os pagantes se dividem, e quem são?
 
@@ -482,7 +482,7 @@ vê (recall) em cada corte, e quanto vale contatar conforme a oferta? Decisões 
 | D09.3 | Segunda segmentação | corrigir · aposentar | aposentar; a recusa vira lista por regra | **aplicado** (Y5) |
 | D09.4 | Prioridade | taxa · volume · resposta à campanha | resposta à campanha (etapa 11) | **proposto** |
 
-## Etapa 10 · Modelo de churn: uma random forest para a base (`artefatos/10_floresta.html`)
+## Etapa 10 · Modelo de churn: uma random forest para a base (`artefatos/analises/10_floresta.html`)
 
 **Pergunta.** Entre todos os pagantes, quem deixa de ser assinante em 60 dias?
 
@@ -505,7 +505,7 @@ vê (recall) em cada corte, e quanto vale contatar conforme a oferta? Decisões 
 | D10.1 | Alvo | expirar · decidir sair | expirar, como nas aulas; no público mensal os dois quase se equivalem | **aplicado** (J2) |
 | D10.2 | Texto do objetivo no modelo | incluir · deixar fora | fora: o ganho (0,644 para 0,652 nos mensais) cabe no ruído. A escolha é instável | **aplicado** (J5) |
 
-## Etapa 11 · Campanha de agosto por persona (`artefatos/11_campanha_personas.html`)
+## Etapa 11 · Campanha de agosto por persona (`artefatos/analises/11_campanha_personas.html`)
 
 **Pergunta.** Em cada persona, o contato mudou a decisão de sair?
 

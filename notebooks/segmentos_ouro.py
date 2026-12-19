@@ -1,5 +1,5 @@
 """Prata -> ouro: segmentos.csv (um assinante pagante × data de referência) +
-artefatos/04_segmentos.html.
+artefatos/analises/04_segmentos.html.
 
 Pergunta (aula 3): entre os pagantes ativos em 31/07/2026, em quantos grupos os assinantes se
 dividem, o que distingue cada grupo e o que a Vitaliza faria diferente com cada um?

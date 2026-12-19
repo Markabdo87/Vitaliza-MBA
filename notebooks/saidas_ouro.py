@@ -1,4 +1,4 @@
-"""Prata -> ouro: saidas.csv (uma assinatura paga encerrada) + artefatos/03_por_que_saem.html.
+"""Prata -> ouro: saidas.csv (uma assinatura paga encerrada) + artefatos/analises/03_por_que_saem.html.
 
 Pergunta: de que tipo são as saídas, qual tipo explica a subida de 2026, com quanta
 antecedência o assinante avisa e o que ele diz quando sai?

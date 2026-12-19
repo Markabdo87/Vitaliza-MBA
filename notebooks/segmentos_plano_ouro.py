@@ -1,5 +1,5 @@
 """Ouro -> ouro: segmentos_plano.csv (persona L × plano em 31/07/2026) +
-artefatos/07_segmentos_por_plano.html.
+artefatos/analises/07_segmentos_por_plano.html.
 
 Pergunta: como as personas L se distribuem por plano e como os dois sinais de saída se
 comportam em cada grupo? A página é uma ponte entre a EDA e a segmentação, para a conversa

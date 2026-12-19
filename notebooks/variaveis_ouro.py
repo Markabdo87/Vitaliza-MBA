@@ -1,5 +1,5 @@
 """Ouro + prata -> ouro: variaveis.csv (uma variável × base × transformação) +
-artefatos/03b_variaveis.html.
+artefatos/analises/03b_variaveis.html.
 
 Pergunta: como se distribuem as variáveis candidatas à segmentação e quais pedem transformação
 antes de um método que mede distância (k-means)?

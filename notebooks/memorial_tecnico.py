@@ -103,10 +103,10 @@ que qualquer pessoa do grupo roda do zero e chega ao mesmo resultado.
 - **Prata** (`dados/2.prata`): uma tabela por arquivo de origem, mesmo grão, formatos e fusos
   corrigidos, duplicatas comprovadas removidas e suspeitas marcadas com colunas `flag_*`.
 - **Ouro** (`dados/3.ouro`): tabelas de análise, que cruzam a prata por `user_id` e agregam.
-- **Páginas** (`artefatos/`): HTML gerado pelo ouro, com só agregados; vão para o git.
+- **Páginas** (`artefatos/analises/`): HTML gerado pelo ouro, com só agregados; vão para o git.
 - **Relatório**: o Customer Segmentation Report é gerado por `notebooks/relatorio_segmentacao.py`
   a partir do ouro e do template de `estudos-analises/`, sai em
-  `artefatos/customer_segmentation_report.html` e é conferido número por número contra o ouro
+  `artefatos/analises/customer_segmentation_report.html` e é conferido número por número contra o ouro
   por `notebooks/confere_relatorio.py`.
 
 Toda decisão que muda um número tem um ID no `decisoes.md` (prefixo da seção + número): G

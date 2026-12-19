@@ -1,4 +1,4 @@
-"""Ouro + prata -> ouro: uplift_personas.csv (persona × plano × oferta), uplift_faixas.csv (regra 6) + artefatos/11_campanha_personas.html.
+"""Ouro + prata -> ouro: uplift_personas.csv (persona × plano × oferta), uplift_faixas.csv (regra 6) + artefatos/analises/11_campanha_personas.html.
 
 Pergunta: em cada persona, o contato da campanha de 10/08/2026 mudou a decisão de sair, oferta por oferta,
 contra o controle sorteado?

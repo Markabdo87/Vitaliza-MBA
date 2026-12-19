@@ -58,7 +58,7 @@ Todo código que gera tabela mora em `notebooks/`, um arquivo por tabela:
 Para ouro é o mesmo fluxo, com uma diferença: em vez de "problemas" você registra as
 definições (o que é churn, ativo, janela, filtro de população) e o número de referência.
 O ciclo completo de uma análise de ouro (conferir o glossário, gerar a página em
-`artefatos/`, apresentar e esperar a discussão) está na skill `etapa-de-analise`.
+`artefatos/analises/`, apresentar e esperar a discussão) está na skill `etapa-de-analise`.
 
 ## Antes de dizer que terminou
 

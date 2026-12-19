@@ -1,6 +1,6 @@
 ---
 name: etapa-de-analise
-description: Ciclo de uma etapa de análise do case Vitaliza na camada ouro - definir a métrica conferindo o glossário oficial, gerar a tabela de ouro e a página em artefatos/, conferir com os números do enunciado, apresentar ao grupo e registrar. Use ao fazer qualquer análise, gráfico, EDA, segmentação, AUC/correlação, modelo, ROI ou artefato de entrega, e sempre que alguém pedir "a próxima análise", "um gráfico", "o que está correlacionado com churn" ou algo para a entrega da semana 5 ou 10.
+description: Ciclo de uma etapa de análise do case Vitaliza na camada ouro - definir a métrica conferindo o glossário oficial, gerar a tabela de ouro e a página em artefatos/analises/, conferir com os números do enunciado, apresentar ao grupo e registrar. Use ao fazer qualquer análise, gráfico, EDA, segmentação, AUC/correlação, modelo, ROI ou artefato de entrega, e sempre que alguém pedir "a próxima análise", "um gráfico", "o que está correlacionado com churn" ou algo para a entrega da semana 5 ou 10.
 ---
 
 # Etapa de análise
@@ -14,7 +14,7 @@ Cada etapa produz três coisas, no mesmo commit:
 | Peça | Onde | Vai pro git? |
 |---|---|---|
 | Tabela de ouro | `dados/3.ouro/<tabela>.csv`, gerada por `notebooks/<tabela>_ouro.py` | não (recria rodando) |
-| Página com os gráficos | `artefatos/NN_<tabela>.html`, gerada pelo mesmo notebook | **sim**: o grupo abre sem rodar nada |
+| Página com os gráficos | `artefatos/analises/NN_<tabela>.html`, gerada pelo mesmo notebook | **sim**: o grupo abre sem rodar nada |
 | Definições e números de referência | seção própria no `decisoes.md` | sim |
 
 `NN` é a ordem da etapa (`01_churn_mensal`, `02_...`). Páginas de apoio que não são ouro
@@ -55,7 +55,7 @@ Cada etapa produz três coisas, no mesmo commit:
   na ordem, a mesma cor para o mesmo segmento em toda a página; meses em português com
   `eixo_meses`; marcos do negócio (reajuste 01/03/26, pico de GPS mai–jun/26, campanha
   10/08/26) como linha ou faixa quando a série passa por eles.
-- Antes de mostrar, **abra a página e olhe** (`browsin check artefatos/NN_x.html`): erro de
+- Antes de mostrar, **abra a página e olhe** (`browsin check artefatos/analises/NN_x.html`): erro de
   console, rótulo sobreposto, mês incompleto puxando a série.
 
 ## 3. Escreva o texto da página

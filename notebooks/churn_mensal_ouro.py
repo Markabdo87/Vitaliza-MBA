@@ -1,4 +1,4 @@
-"""Prata -> ouro: churn_mensal.csv (um mês × recorte × segmento) + artefatos/01_churn_mensal.html.
+"""Prata -> ouro: churn_mensal.csv (um mês × recorte × segmento) + artefatos/analises/01_churn_mensal.html.
 
 Regras (decisão G1 no decisoes.md):
   1. Base paga: assinaturas.csv da prata com flag_cortesia = 0 (sai a cortesia interna).
